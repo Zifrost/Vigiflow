@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Vigilanza Pro — Turni & Busta Paga CCNL</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -79,6 +80,21 @@
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .preset-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .preset-btn {
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 10px 6px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      transition: all 0.15s;
+    }
+    .preset-btn:active, .preset-btn.selected {
+      background: rgba(59, 130, 246, 0.2); border-color: var(--primary); color: #93c5fd;
+    }
+    .preset-btn span { font-size: 10px; font-weight: 500; color: var(--muted); }
+
     .stat-box {
       background: var(--surface-2); border: 1px solid rgba(255,255,255,0.06);
       border-radius: 12px; padding: 12px;
@@ -108,6 +124,7 @@
     }
     .btn:hover { background: var(--primary-hover); }
     .btn-secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-success { background: #059669; color: #fff; }
     .btn-danger { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; }
     .btn-sm { padding: 7px 11px; font-size: 12px; width: auto; }
 
@@ -146,6 +163,27 @@
     }
     .doc-item.warn { border-left-color: var(--warning); }
     .doc-item.exp { border-left-color: var(--danger); }
+
+    .pdf-dropzone {
+      border: 2px dashed var(--border); border-radius: 12px; padding: 16px;
+      text-align: center; background: rgba(30, 41, 59, 0.5); cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .pdf-dropzone:hover { border-color: var(--primary); }
+    .pdf-preview-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-top: 12px; display: none;
+    }
+    .pdf-preview-list {
+      max-height: 200px; overflow-y: auto; margin: 10px 0;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 6px 0; font-size: 12px;
+    }
+    .pdf-preview-row {
+      display: flex; justify-content: space-between; padding: 4px 2px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
 
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0;
@@ -251,13 +289,38 @@
       <div id="dashDocsAlert"></div>
     </div>
 
-    <button class="btn" onclick="switchTab('shifts')">+ Registra Turno / Giustificativo</button>
+    <button class="btn" onclick="switchTab('shifts')">+ Registra Turno / Importa PDF</button>
   </section>
 
-  <!-- 2. REGISTRO TURNI -->
+  <!-- 2. REGISTRO TURNI & IMPORT PDF -->
   <section id="sec-shifts" class="section">
     <div class="card">
       <div class="card-title"><span>Nuovo Turno o Giustificativo</span></div>
+
+      <label>Turni Rapidi Preimpostati</label>
+      <div class="preset-grid">
+        <button type="button" class="preset-btn" onclick="applyShiftPreset('06:00', '14:00', this)">
+          06:00 – 14:00
+          <span>8 ore</span>
+        </button>
+        <button type="button" class="preset-btn" onclick="applyShiftPreset('06:00', '18:00', this)">
+          06:00 – 18:00
+          <span>12 ore</span>
+        </button>
+        <button type="button" class="preset-btn" onclick="applyShiftPreset('08:00', '20:00', this)">
+          08:00 – 20:00
+          <span>12 ore</span>
+        </button>
+        <button type="button" class="preset-btn" onclick="applyShiftPreset('07:00', '14:00', this)">
+          07:00 – 14:00
+          <span>7 ore</span>
+        </button>
+        <button type="button" class="preset-btn" onclick="applyShiftPreset('14:00', '21:00', this)">
+          14:00 – 21:00
+          <span>7 ore</span>
+        </button>
+      </div>
+
       <div class="grid-2">
         <div class="form-group">
           <label>Data Inizio</label>
@@ -282,11 +345,11 @@
         <div class="grid-3">
           <div class="form-group">
             <label>Inizio Turno</label>
-            <input type="time" id="shiftStart" value="06:30" />
+            <input type="time" id="shiftStart" value="06:00" />
           </div>
           <div class="form-group">
             <label>Fine Turno</label>
-            <input type="time" id="shiftEnd" value="13:45" />
+            <input type="time" id="shiftEnd" value="14:00" />
           </div>
           <div class="form-group">
             <label>Pausa (min)</label>
@@ -321,6 +384,33 @@
       </div>
 
       <button class="btn" onclick="addShift()">Salva nel Registro</button>
+    </div>
+
+    <!-- IMPORTAZIONE PDF STORICO -->
+    <div class="card">
+      <div class="card-title">
+        <span>Importa Storico da PDF Calendario</span>
+        <span class="pill pill-purple">Mensile / Annuale</span>
+      </div>
+      <label class="pdf-dropzone" for="pdfFileInput">
+        <div style="font-size:22px; margin-bottom:4px;">📄</div>
+        <div style="font-weight:700; font-size:13px; color:var(--text);">Seleziona file PDF Turni (Mensile o Annuale)</div>
+        <div class="helper">Supporta esportazioni stile "dicembre 2026" (Giorno/Ora/Luogo) e griglie annuali "2026" (gen-dic)</div>
+        <input type="file" id="pdfFileInput" accept="application/pdf" onchange="handlePdfUpload(event)" style="display:none;" />
+      </label>
+
+      <div id="pdfPreviewBox" class="pdf-preview-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:13px;" id="pdfSummaryTitle">Anteprima Importazione</strong>
+          <button class="btn btn-danger btn-sm" onclick="cancelPdfPreview()">Annulla</button>
+        </div>
+        <div id="pdfPreviewList" class="pdf-preview-list"></div>
+        <div class="form-group" style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+          <input type="checkbox" id="pdfOverwrite" checked style="width:16px; height:16px;" />
+          <label for="pdfOverwrite" style="margin:0; font-size:12px; color:var(--text);">Sovrascrivi eventuali turni già presenti nelle stesse date</label>
+        </div>
+        <button class="btn btn-success" onclick="confirmPdfImport()">Importa nello Storico</button>
+      </div>
     </div>
 
     <div class="card">
@@ -522,8 +612,17 @@
 </nav>
 
 <script>
-  const STORAGE_KEY = 'vigilanza_pro_v2';
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
+  const STORAGE_KEY = 'vigilanza_pro_v3';
   const MONTHS_IT = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+  const MONTHS_FULL_MAP = {
+    gennaio: 1, gen: 1, febbraio: 2, feb: 2, marzo: 3, mar: 3, aprile: 4, apr: 4,
+    maggio: 5, mag: 5, giugno: 6, giu: 6, luglio: 7, lug: 7, agosto: 8, ago: 8,
+    settembre: 9, set: 9, ottobre: 10, ott: 10, novembre: 11, nov: 11, dicembre: 12, dic: 12
+  };
 
   // Festività nazionali italiane (MM-DD)
   const IT_HOLIDAYS = ['01-01', '01-06', '04-25', '05-01', '06-02', '08-15', '11-01', '12-08', '12-25', '12-26'];
@@ -544,10 +643,10 @@
     prestRiposo: 81.37,
     mancatoRiposo: 49.40,
     risarcRiposo: 17.44,
-    inpsPerc: 9.757,   // 9.190 IVS + 0.300 CIG + 0.267 FIS
-    fontePerc: 2.00,   // 2% su fisso (1511.14 -> 30.22)
-    fisseTratt: 17.63, // Confintesa 14.69 + Ass. Sanitaria 2.94
-    addizionali: 65.10,// Reg. 44.83 + Com. 13.70 + Acc. Com. 6.57
+    inpsPerc: 9.757,
+    fontePerc: 2.00,
+    fisseTratt: 17.63,
+    addizionali: 65.10,
     ferieInit: 29.67,
     exFestInit: 3.97
   };
@@ -564,8 +663,10 @@
     ]
   };
 
+  let pendingPdfShifts = [];
+
   function loadState() {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('vigilanza_pro_v2');
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
@@ -607,6 +708,16 @@
     if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
     if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
     renderAll();
+  }
+
+  function applyShiftPreset(start, end, btnEl) {
+    document.getElementById('shiftType').value = 'ordinario';
+    toggleShiftInputs();
+    document.getElementById('shiftStart').value = start;
+    document.getElementById('shiftEnd').value = end;
+    document.getElementById('shiftBreak').value = '0';
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
+    if (btnEl) btnEl.classList.add('selected');
   }
 
   function applyCyclePreset() {
@@ -676,7 +787,6 @@
     document.getElementById('permessoInputs').style.display = (type === 'permesso') ? 'block' : 'none';
   }
 
-  // Analisi minuto per minuto del turno
   function analyzeShiftMinutes(dateStr, startStr, endStr, breakMins) {
     const [y, m, d] = dateStr.split('-').map(Number);
     const [sh, sm] = startStr.split(':').map(Number);
@@ -684,7 +794,7 @@
 
     let start = new Date(y, m - 1, d, sh, sm, 0);
     let end = new Date(y, m - 1, d, eh, em, 0);
-    if (end <= start) end.setDate(end.getDate() + 1); // cavallo mezzanotte
+    if (end <= start) end.setDate(end.getDate() + 1);
 
     const totalRawMins = Math.round((end - start) / 60000);
     const netMins = Math.max(0, totalRawMins - (breakMins || 0));
@@ -697,11 +807,10 @@
     const mmdd = dateStr.slice(5);
     if (IT_HOLIDAYS.includes(mmdd)) festivoNaz = true;
 
-    // Scansione per minuto sull'arco lavorato netto
     for (let i = 0; i < netMins; i++) {
       const cur = new Date(start.getTime() + i * 60000);
       const h = cur.getHours();
-      const dow = cur.getDay(); // 0 = Domenica
+      const dow = cur.getDay();
       const curMmDd = String(cur.getMonth() + 1).padStart(2, '0') + '-' + String(cur.getDate()).padStart(2, '0');
 
       if (h >= 22 || h < 6) notturneMins++;
@@ -720,25 +829,19 @@
     };
   }
 
-  function addShift() {
-    const date = document.getElementById('shiftDate').value;
-    if (!date) return alert('Seleziona una data.');
-    const type = document.getElementById('shiftType').value;
-    const start = document.getElementById('shiftStart').value;
-    const end = document.getElementById('shiftEnd').value;
-    const breakMins = parseInt(document.getElementById('shiftBreak').value) || 0;
-    const otTier = document.getElementById('otTier').value;
-    const note = document.getElementById('shiftNote').value.trim();
-    const ticket = document.getElementById('shiftTicket').checked;
-    const permessoOre = parseFloat(document.getElementById('permessoOre').value) || 0;
-
+  function buildShiftObject({ date, type, start = '06:00', end = '14:00', breakMins = 0, otTier = '30', note = '', ticket = true, permessoOre = 0 }) {
     let calc = { totalHours: 0, diurneHours: 0, notturneHours: 0, domenicaliHours: 0, festivoNaz: false };
     if (type === 'ordinario' || type === 'riposo_lav') {
       calc = analyzeShiftMinutes(date, start, end, breakMins);
+      // Rileva automaticamente fascia 35% o 40% se notturno o festivo
+      if (otTier === 'auto') {
+        if (calc.festivoNaz || calc.domenicaliHours > 0) otTier = '40';
+        else if (calc.notturneHours > 0) otTier = '35';
+        else otTier = '30';
+      }
     }
-
-    state.shifts.push({
-      id: Date.now(),
+    return {
+      id: Date.now() + Math.floor(Math.random() * 100000),
       date,
       type,
       start,
@@ -749,8 +852,25 @@
       ticket: (type === 'ordinario' || type === 'riposo_lav') ? ticket : false,
       permessoOre: type === 'permesso' ? permessoOre : 0,
       calc
+    };
+  }
+
+  function addShift() {
+    const date = document.getElementById('shiftDate').value;
+    if (!date) return alert('Seleziona una data.');
+    const shiftObj = buildShiftObject({
+      date,
+      type: document.getElementById('shiftType').value,
+      start: document.getElementById('shiftStart').value,
+      end: document.getElementById('shiftEnd').value,
+      breakMins: parseInt(document.getElementById('shiftBreak').value) || 0,
+      otTier: document.getElementById('otTier').value,
+      note: document.getElementById('shiftNote').value.trim(),
+      ticket: document.getElementById('shiftTicket').checked,
+      permessoOre: parseFloat(document.getElementById('permessoOre').value) || 0
     });
 
+    state.shifts.push(shiftObj);
     state.shifts.sort((a, b) => b.date.localeCompare(a.date));
     saveState();
     renderAll();
@@ -771,10 +891,293 @@
     renderAll();
   }
 
+  // --- PARSER PDF CALENDARIO TURNI (MENSILE E ANNUALE) ---
+  function normalizeTimeStr(t) {
+    const parts = t.replace('.', ':').split(':');
+    const h = String(parseInt(parts[0], 10)).padStart(2, '0');
+    const m = parts[1] ? String(parseInt(parts[1], 10)).padStart(2, '0') : '00';
+    return `${h}:${m}`;
+  }
+
+  async function handlePdfUpload(ev) {
+    const file = ev.target.files[0];
+    if (!file) return;
+    if (!window.pdfjsLib) {
+      alert('Libreria PDF non caricata. Verifica la connessione internet.');
+      return;
+    }
+
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let allItems = [];
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const viewport = page.getViewport({ scale: 1.0 });
+        const content = await page.getTextContent();
+        content.items.forEach(item => {
+          const str = item.str.trim();
+          if (!str) return;
+          const x = item.transform[4];
+          const y = viewport.height - item.transform[5] + (p - 1) * 1000;
+          allItems.push({ str, x, y, page: p });
+        });
+      }
+
+      const parsed = parseCalendarPdfItems(allItems);
+      if (parsed.length === 0) {
+        alert('Nessun turno riconosciuto nel PDF. Assicurati che il PDF contenga testo selezionabile.');
+        return;
+      }
+
+      pendingPdfShifts = parsed;
+      renderPdfPreview(parsed);
+    } catch (err) {
+      console.error(err);
+      alert('Errore durante la lettura del file PDF: ' + err.message);
+    } finally {
+      ev.target.value = '';
+    }
+  }
+
+  function parseCalendarPdfItems(items) {
+    const fullText = items.map(i => i.str).join(' ');
+    const yearMatch = fullText.match(/\b(202\d|203\d)\b/);
+    const year = yearMatch ? parseInt(yearMatch[1], 10) : new Date().getFullYear();
+
+    // Verifica se è il layout annuale (contiene almeno 6 sigle mesi "gen", "feb", "mar"...)
+    const monthHeaders = items.filter(i => {
+      const low = i.str.toLowerCase();
+      return ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'].includes(low);
+    });
+
+    if (monthHeaders.length >= 6) {
+      return parseAnnualGridPdf(items, monthHeaders, year);
+    } else {
+      return parseMonthlyListPdf(items, fullText, year);
+    }
+  }
+
+  // Formato 1: Esportazione Mensile (es. "dicembre 2026" con righe "1 mar 14:00 - 22:00")
+  function parseMonthlyListPdf(items, fullText, year) {
+    let monthNum = null;
+    for (const [name, num] of Object.entries(MONTHS_FULL_MAP)) {
+      if (new RegExp(`\\b${name}\\b`, 'i').test(fullText)) {
+        monthNum = num;
+        break;
+      }
+    }
+    if (!monthNum) monthNum = state.viewMonth + 1;
+
+    // Raggruppa gli elementi per coordinata Y (stessa riga)
+    const sorted = [...items].sort((a, b) => a.y - b.y || a.x - b.x);
+    const rows = [];
+    sorted.forEach(it => {
+      const last = rows[rows.length - 1];
+      if (last && Math.abs(last.y - it.y) < 6) {
+        last.parts.push(it.str);
+      } else {
+        rows.push({ y: it.y, parts: [it.str] });
+      }
+    });
+
+    const results = [];
+    const dowSet = new Set(['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom']);
+
+    rows.forEach(r => {
+      const line = r.parts.join(' ').trim();
+      const m = line.match(/^(\d{1,2})\s+(lun|mar|mer|gio|ven|sab|dom)\b(.*)$/i);
+      if (!m) return;
+
+      const day = parseInt(m[1], 10);
+      if (day < 1 || day > 31) return;
+      const rest = m[3].trim();
+      const dateStr = `${year}-${String(monthNum).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+      // Cerca fasce orarie tipo 14:00 - 22:00 o 06:00-14:00
+      const timeMatches = [...rest.matchAll(/(\d{1,2}[:.]\d{2})\s*[-–]\s*(\d{1,2}[:.]\d{2})/g)];
+      if (timeMatches.length > 0) {
+        timeMatches.forEach(tm => {
+          const start = normalizeTimeStr(tm[1]);
+          const end = normalizeTimeStr(tm[2]);
+          const note = rest.replace(tm[0], '').replace(/Tutto il giorno/i, '').trim();
+          results.push(buildShiftObject({
+            date: dateStr,
+            type: 'ordinario',
+            start,
+            end,
+            otTier: 'auto',
+            note: note || 'Importato da PDF',
+            ticket: true
+          }));
+        });
+      } else if (/riposo/i.test(rest)) {
+        results.push(buildShiftObject({ date: dateStr, type: 'riposo', note: 'Riposo (PDF)' }));
+      } else if (/ferie/i.test(rest)) {
+        results.push(buildShiftObject({ date: dateStr, type: 'ferie', note: 'Ferie (PDF)' }));
+      } else if (/permesso/i.test(rest)) {
+        results.push(buildShiftObject({
+          date: dateStr,
+          type: 'permesso',
+          permessoOre: state.config.dailyHours,
+          note: 'Permesso (PDF)'
+        }));
+      } else if (/malattia/i.test(rest)) {
+        results.push(buildShiftObject({ date: dateStr, type: 'malattia', note: 'Malattia (PDF)' }));
+      }
+    });
+
+    return results;
+  }
+
+  // Formato 2: Esportazione Annuale a 12 colonne (gen - dic)
+  function parseAnnualGridPdf(items, monthHeaders, year) {
+    // Mappa le 12 colonne mese con la loro coordinata X
+    const cols = [];
+    monthHeaders.forEach(h => {
+      const mNum = MONTHS_FULL_MAP[h.str.toLowerCase()];
+      if (mNum && !cols.some(c => c.month === mNum)) {
+        cols.push({ month: mNum, x: h.x, yHeader: h.y });
+      }
+    });
+    cols.sort((a, b) => a.x - b.x);
+    if (cols.length === 0) return [];
+
+    const minHeaderY = Math.min(...cols.map(c => c.yHeader));
+    const bodyItems = items.filter(i => i.y > minHeaderY + 5);
+
+    // Assegna ogni elemento alla colonna mese più vicina
+    const colBuckets = {};
+    cols.forEach(c => colBuckets[c.month] = []);
+
+    bodyItems.forEach(it => {
+      let bestCol = cols[0];
+      let bestDist = Infinity;
+      cols.forEach(c => {
+        // I testi nella cella sono leggermente a destra del numero giorno (offset ~ +15px)
+        const dist = Math.abs(it.x - (c.x + 12));
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestCol = c;
+        }
+      });
+      if (bestDist < 65) {
+        colBuckets[bestCol.month].push(it);
+      }
+    });
+
+    const results = [];
+
+    Object.entries(colBuckets).forEach(([mStr, mItems]) => {
+      const monthNum = parseInt(mStr, 10);
+      mItems.sort((a, b) => a.y - b.y || a.x - b.x);
+
+      // Trova i numeri giorno 1..31 sul bordo sinistro della colonna
+      const dayMarkers = mItems.filter(it => /^\d{1,2}$/.test(it.str) && parseInt(it.str, 10) >= 1 && parseInt(it.str, 10) <= 31);
+      dayMarkers.sort((a, b) => a.y - b.y);
+
+      for (let idx = 0; idx < dayMarkers.length; idx++) {
+        const dm = dayMarkers[idx];
+        const day = parseInt(dm.str, 10);
+        const yMin = dm.y - 4;
+        const yMax = (idx + 1 < dayMarkers.length) ? dayMarkers[idx + 1].y - 3 : dm.y + 24;
+
+        const cellTexts = mItems
+          .filter(it => it !== dm && it.y >= yMin && it.y < yMax)
+          .map(it => it.str)
+          .join(' ')
+          .trim();
+
+        if (!cellTexts) continue;
+        const dateStr = `${year}-${String(monthNum).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+        // Riconosce turni compatti tipo 14-22, 06-14, 6-18, 8-20, 7-15, 9:30-13:30
+        const rangeMatches = [...cellTexts.matchAll(/(\d{1,2}(?:[:.]\d{2})?)\s*[-–]\s*(\d{1,2}(?:[:.]\d{2})?)/g)];
+        if (rangeMatches.length > 0) {
+          rangeMatches.forEach(rm => {
+            const start = normalizeTimeStr(rm[1]);
+            const end = normalizeTimeStr(rm[2]);
+            results.push(buildShiftObject({
+              date: dateStr,
+              type: 'ordinario',
+              start,
+              end,
+              otTier: 'auto',
+              note: 'Storico Annuale PDF',
+              ticket: true
+            }));
+          });
+        } else if (/riposo/i.test(cellTexts)) {
+          results.push(buildShiftObject({ date: dateStr, type: 'riposo', note: 'Riposo (PDF)' }));
+        } else if (/ferie/i.test(cellTexts)) {
+          results.push(buildShiftObject({ date: dateStr, type: 'ferie', note: 'Ferie (PDF)' }));
+        } else if (/permesso/i.test(cellTexts)) {
+          results.push(buildShiftObject({
+            date: dateStr,
+            type: 'permesso',
+            permessoOre: state.config.dailyHours,
+            note: 'Permesso (PDF)'
+          }));
+        }
+      }
+    });
+
+    return results;
+  }
+
+  function renderPdfPreview(list) {
+    const box = document.getElementById('pdfPreviewBox');
+    const title = document.getElementById('pdfSummaryTitle');
+    const listEl = document.getElementById('pdfPreviewList');
+
+    const workCount = list.filter(s => s.type === 'ordinario').length;
+    const restCount = list.filter(s => s.type === 'riposo').length;
+    const leaveCount = list.filter(s => ['ferie', 'permesso'].includes(s.type)).length;
+
+    title.textContent = `Trovati ${list.length} eventi (${workCount} turni, ${restCount} riposi, ${leaveCount} ferie/perm.)`;
+    listEl.innerHTML = list.slice(0, 60).map(s => {
+      const dFmt = s.date.split('-').reverse().join('/');
+      const desc = s.type === 'ordinario' ? `${s.start} - ${s.end} (${s.calc.totalHours}h)` : s.type.toUpperCase();
+      return `<div class="pdf-preview-row"><span><strong>${dFmt}</strong></span><span>${desc}</span></div>`;
+    }).join('') + (list.length > 60 ? `<div style="text-align:center; color:var(--muted); padding-top:6px;">...e altri ${list.length - 60} giorni</div>` : '');
+
+    box.style.display = 'block';
+  }
+
+  function cancelPdfPreview() {
+    pendingPdfShifts = [];
+    document.getElementById('pdfPreviewBox').style.display = 'none';
+  }
+
+  function confirmPdfImport() {
+    if (pendingPdfShifts.length === 0) return;
+    const overwrite = document.getElementById('pdfOverwrite').checked;
+
+    if (overwrite) {
+      const importedDates = new Set(pendingPdfShifts.map(s => s.date));
+      state.shifts = state.shifts.filter(s => !importedDates.has(s.date));
+    }
+
+    state.shifts.push(...pendingPdfShifts);
+    state.shifts.sort((a, b) => b.date.localeCompare(a.date));
+
+    // Sposta la vista sul primo mese importato
+    const firstDate = pendingPdfShifts[0].date.split('-');
+    state.viewYear = parseInt(firstDate[0], 10);
+    state.viewMonth = parseInt(firstDate[1], 10) - 1;
+
+    const count = pendingPdfShifts.length;
+    cancelPdfPreview();
+    saveState();
+    renderAll();
+    showToast(`Importati ${count} giorni nello storico!`);
+  }
+
   // Calcolo IRPEF mensile progressiva + Detrazioni Lavoro Dipendente (art. 13 TUIR)
   function calcMonthlyIrpef(imponibileFiscaleMese) {
     if (imponibileFiscaleMese <= 0) return 0;
-    const redditoAnnuo = imponibileFiscaleMese * 13; // proiezione annua con 13a
+    const redditoAnnuo = imponibileFiscaleMese * 13;
     let irpefLordaAnnua = 0;
     if (redditoAnnuo <= 28000) {
       irpefLordaAnnua = redditoAnnuo * 0.23;
@@ -784,7 +1187,6 @@
       irpefLordaAnnua = 14140 + (redditoAnnuo - 50000) * 0.43;
     }
 
-    // Detrazione lavoro dipendente annua
     let detrazioneAnnua = 0;
     if (redditoAnnuo <= 15000) {
       detrazioneAnnua = 1955;
@@ -833,7 +1235,6 @@
           else str40Hours += ot;
         }
 
-        // Indennità diurna normale (ore diurne ordinarie)
         const diurneOrd = Math.min(s.calc.diurneHours, ord);
         indDiurnaHours += diurneOrd;
         indDomHours += s.calc.domenicaliHours;
@@ -855,7 +1256,6 @@
       }
     });
 
-    // Competenze
     const compIndDom = +(indDomHours * c.indDom).toFixed(2);
     const compIndDiurna = +(indDiurnaHours * c.indDiurna).toFixed(2);
     const compStr30 = +(str30Hours * c.str30).toFixed(2);
@@ -872,16 +1272,13 @@
       compRiposoLav + compFestivoNaz + compMancatoRiposo + compRisarcRiposo
     ).toFixed(2);
 
-    // Imponibile INPS (arrotondato all'euro come su Zucchetti)
     const imponibileInps = Math.round(totaleLordo);
     const trattInps = +(imponibileInps * (c.inpsPerc / 100)).toFixed(2);
     const trattFonte = +(fissoMensile * (c.fontePerc / 100)).toFixed(2);
 
-    // Imposta sostitutiva turni 15% sulle maggiorazioni/indennità turni
     const baseImpSost = compIndDom + compIndDiurna;
     const impSostTurni = +(baseImpSost * 0.15).toFixed(2);
 
-    // Imponibile IRPEF ordinario
     const imponibileIrpef = Math.max(0, +(totaleLordo - trattInps - trattFonte - baseImpSost).toFixed(2));
     const trattIrpef = calcMonthlyIrpef(imponibileIrpef);
 
@@ -941,7 +1338,6 @@
 
     const p = computeMonthlyPayroll();
 
-    // Dashboard
     document.getElementById('dashNetto').textContent = fmtEur(p.nettoStipendio);
     document.getElementById('dashLordo').textContent = `Lordo: ${fmtEur(p.totaleLordo)}`;
     document.getElementById('dashOreTot').textContent = `${p.totalHours.toFixed(2)} h`;
@@ -955,7 +1351,6 @@
     document.getElementById('dashFerieSaldo').textContent = ferieSaldo.toFixed(2).replace('.', ',');
     document.getElementById('dashExFestSaldo').textContent = exFestSaldo.toFixed(2).replace('.', ',');
 
-    // Lista turni
     const listEl = document.getElementById('shiftsList');
     if (p.monthShifts.length === 0) {
       listEl.innerHTML = `<div style="color:var(--muted); font-size:13px; text-align:center; padding:16px;">Nessun turno inserito per ${mLabel}.</div>`;
@@ -1002,9 +1397,7 @@
       }).join('');
     }
 
-    // Cedolino
     updatePayslip(p);
-    // Scadenze
     renderDocs();
   }
 
@@ -1154,7 +1547,6 @@
     reader.readAsText(file);
   }
 
-  // Manifest PWA dinamico per installazione su Home smartphone
   const manifestData = {
     name: "Vigilanza Pro - CCNL Turni & Busta Paga",
     short_name: "Vigilanza Pro",
