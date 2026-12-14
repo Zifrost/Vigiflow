@@ -1,0 +1,1674 @@
+```html
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="description" content="Gestione Turni, Straordinari, Busta Paga CCNL Vigilanza Privata (5+1 / 6+1) e Scadenziario GpG">
+    <title>VigilanzaPro CCNL | Turni & Busta Paga</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono per i numeri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Stili custom per scrollbars, transizioni e tap mobile */
+        body {
+            background-color: #090d16;
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .tab-active {
+            color: #38bdf8;
+            border-top: 2px solid #38bdf8;
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.12) 0%, rgba(15, 23, 42, 0) 100%);
+        }
+        input[type="time"]::-webkit-calendar-picker-indicator,
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="month"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500 selection:text-white pb-24 md:pb-8">
+
+    <!-- HEADER PRINCIPALE -->
+    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 shadow-lg">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-md shadow-sky-500/20">
+                    <!-- Icona Scudo Vigilanza SVG -->
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-lg tracking-tight text-white">Vigilanza<span class="text-sky-400">Pro</span></h1>
+                        <span id="badge-regime" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">
+                            5+1
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400">CCNL Vigilanza & Servizi Fiduciari</p>
+                </div>
+            </div>
+
+            <!-- Selettore Mese Globale & Azione Rapida -->
+            <div class="flex items-center gap-2">
+                <input type="month" id="global-month-picker" class="bg-slate-800 border border-slate-700 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-sky-500 font-medium">
+                <button onclick="openShiftModal()" class="bg-sky-500 hover:bg-sky-400 active:scale-95 transition text-slate-950 font-bold text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-lg shadow-sky-500/20">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    <span class="hidden sm:inline">Nuovo Turno</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigazione Desktop -->
+        <nav class="hidden md:flex max-w-5xl mx-auto mt-3 pt-2 border-t border-slate-800/80 gap-2">
+            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">Dashboard</button>
+            <button onclick="switchTab('turni')" data-tab="turni" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">Registro Turni</button>
+            <button onclick="switchTab('cedolino')" data-tab="cedolino" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">Busta Paga</button>
+            <button onclick="switchTab('scadenze')" data-tab="scadenze" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 transition flex items-center gap-1.5">
+                Scadenze GpG
+                <span id="nav-badge-scadenze" class="hidden w-2 h-2 rounded-full bg-amber-500"></span>
+            </button>
+            <button onclick="switchTab('impostazioni')" data-tab="impostazioni" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">Parametri CCNL</button>
+        </nav>
+    </header>
+
+    <!-- CONTENUTO PRINCIPALE -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-5 space-y-6">
+
+        <!-- ========================================== -->
+        <!-- SEZIONE 1: DASHBOARD                       -->
+        <!-- ========================================== -->
+        <section id="tab-dashboard" class="tab-content space-y-5">
+            
+            <!-- Banner Alert Scadenze Imminenti -->
+            <div id="dashboard-alerts" class="hidden space-y-2"></div>
+
+            <!-- Card Principale Stima Netto & Ore -->
+            <div class="bg-gradient-to-br from-slate-850 to-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl relative overflow-hidden">
+                <div class="absolute -right-8 -top-8 w-36 h-36 bg-sky-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Stima Netto Busta Paga</span>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span id="dash-netto" class="text-3xl sm:text-4xl font-extrabold font-mono text-white">€ 0,00</span>
+                            <span id="dash-lordo" class="text-xs font-mono text-slate-400">(Lordo € 0,00)</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Esclusi buoni pasto: <span id="dash-buoni-valore" class="text-emerald-400 font-mono font-semibold">€ 0,00</span> (<span id="dash-buoni-num">0</span> ticket)</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="switchTab('cedolino')" class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-xl transition">
+                            Dettaglio Cedolino →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Barra Progresso Ore Ordinarie Mensili -->
+                <div class="mt-5 pt-4 border-t border-slate-800/80">
+                    <div class="flex justify-between text-xs mb-1.5">
+                        <span class="text-slate-400 font-medium">Avanzamento Ore Ordinarie Mensili</span>
+                        <span class="font-mono font-bold text-slate-200"><span id="dash-ore-ord">0.00</span> / <span id="dash-ore-target">173.00</span> h</span>
+                    </div>
+                    <div class="w-full bg-slate-950 rounded-full h-2.5 overflow-hidden border border-slate-800">
+                        <div id="dash-progress-bar" class="bg-gradient-to-r from-sky-500 to-cyan-400 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Griglia KPI Riepilogo -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <!-- Straordinari Totali -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <div class="flex items-center justify-between text-slate-400 mb-1">
+                        <span class="text-xs font-medium">Straordinari Tot.</span>
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    </div>
+                    <div id="dash-straord-tot" class="text-2xl font-bold font-mono text-amber-400">0.00 h</div>
+                    <div class="text-[11px] text-slate-400 mt-1 font-mono">
+                        D:<span id="dash-str-d">0</span> N:<span id="dash-str-n">0</span> F:<span id="dash-str-f">0</span>
+                    </div>
+                </div>
+
+                <!-- Ore Notturne Ordinarie -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <div class="flex items-center justify-between text-slate-400 mb-1">
+                        <span class="text-xs font-medium">Notturno Ord.</span>
+                        <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                    </div>
+                    <div id="dash-nott-ord" class="text-2xl font-bold font-mono text-indigo-400">0.00 h</div>
+                    <div class="text-[11px] text-slate-400 mt-1">Fascia 22:00 - 06:00</div>
+                </div>
+
+                <!-- Ore Festive / Domenicali -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <div class="flex items-center justify-between text-slate-400 mb-1">
+                        <span class="text-xs font-medium">Festivo / Dom.</span>
+                        <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                    </div>
+                    <div id="dash-fest-ord" class="text-2xl font-bold font-mono text-rose-400">0.00 h</div>
+                    <div class="text-[11px] text-slate-400 mt-1">Maggiorazione festiva</div>
+                </div>
+
+                <!-- Giorni Lavorati / Riposi -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <div class="flex items-center justify-between text-slate-400 mb-1">
+                        <span class="text-xs font-medium">Turni / Assenze</span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    </div>
+                    <div class="text-2xl font-bold font-mono text-emerald-400"><span id="dash-gg-lav">0</span> <span class="text-sm font-normal text-slate-400">gg</span></div>
+                    <div class="text-[11px] text-slate-400 mt-1">Riposi: <span id="dash-gg-rip">0</span> | Ferie/ROL: <span id="dash-gg-ferie">0</span></div>
+                </div>
+            </div>
+
+            <!-- Ultimi Turni Inseriti & Azioni Rapide -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Ultimi Turni del Mese</h2>
+                    <button onclick="switchTab('turni')" class="text-xs font-semibold text-sky-400 hover:underline">Vedi tutti →</button>
+                </div>
+                <div id="dash-recent-shifts" class="space-y-2.5">
+                    <!-- Popolato via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SEZIONE 2: REGISTRO TURNI                  -->
+        <!-- ========================================== -->
+        <section id="tab-turni" class="tab-content hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+                <div>
+                    <h2 class="text-base font-bold text-white">Registro Servizio Mensile</h2>
+                    <p class="text-xs text-slate-400">Scomposizione automatica CCNL (<span id="label-soglia-turni">7h 15m</span> ordinarie/giorno)</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="openShiftModal()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+                        + Aggiungi Turno
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filtri rapidi lista turni -->
+            <div class="flex gap-2 overflow-x-auto pb-1 text-xs">
+                <button onclick="filterShifts('ALL')" class="filter-shift-btn active bg-sky-500/20 text-sky-300 border border-sky-500/40 px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap">Tutti</button>
+                <button onclick="filterShifts('LAVORO')" class="filter-shift-btn bg-slate-900 text-slate-400 border border-slate-800 px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap">Solo Servizi</button>
+                <button onclick="filterShifts('STRAORD')" class="filter-shift-btn bg-slate-900 text-slate-400 border border-slate-800 px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap">Con Straordinari</button>
+                <button onclick="filterShifts('ASSENZE')" class="filter-shift-btn bg-slate-900 text-slate-400 border border-slate-800 px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap">Riposi / Ferie / Malattia</button>
+            </div>
+
+            <!-- Lista Turni -->
+            <div id="shifts-list-container" class="space-y-3">
+                <!-- Popolato via JS -->
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SEZIONE 3: SIMULATORE BUSTA PAGA           -->
+        <!-- ========================================== -->
+        <section id="tab-cedolino" class="tab-content hidden space-y-5">
+            
+            <!-- Intestazione Cedolino & Azioni -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+                <div>
+                    <h2 class="text-base font-bold text-white">Cedolino Previsionale CCNL</h2>
+                    <p class="text-xs text-slate-400">Calcolo basato sui turni registrati e parametri contrattuali</p>
+                </div>
+                <button onclick="copyMonthlyReport()" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 font-semibold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-2 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                    Copia Report Mensile
+                </button>
+            </div>
+
+            <!-- Tabella Competenze e Trattenute -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
+                <div class="bg-slate-850 px-4 py-3 border-b border-slate-800 flex justify-between items-center">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Voci Retributive (Competenze)</span>
+                    <span class="text-xs font-mono text-slate-400">Paga Oraria Base: <strong id="ced-paga-oraria" class="text-white">€ 0,00</strong></span>
+                </div>
+                
+                <div class="divide-y divide-slate-800/70 text-sm" id="cedolino-rows">
+                    <!-- Popolato dinamicamente via JS -->
+                </div>
+
+                <!-- Riepilogo Lordo, Trattenute e Netto -->
+                <div class="bg-slate-950/80 p-4 sm:p-5 border-t border-slate-800 space-y-2.5">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-400">Totale Competenze Lorde</span>
+                        <span id="ced-tot-lordo" class="font-mono font-bold text-white">€ 0,00</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-400">Trattenute INPS (<span id="ced-perc-inps">9.19</span>%)</span>
+                        <span id="ced-val-inps" class="font-mono text-rose-400">- € 0,00</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-400">Stima IRPEF + Addizionali (<span id="ced-perc-irpef">18.0</span>%)</span>
+                        <span id="ced-val-irpef" class="font-mono text-rose-400">- € 0,00</span>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800 flex justify-between items-center">
+                        <div>
+                            <span class="text-base font-bold text-white block">NETTO STIMATO IN BUSTA</span>
+                            <span class="text-[11px] text-slate-400">Esclusi Buoni Pasto (<span id="ced-buoni-extra" class="text-emerald-400 font-mono">€ 0,00</span>)</span>
+                        </div>
+                        <span id="ced-tot-netto" class="text-2xl sm:text-3xl font-extrabold font-mono text-sky-400">€ 0,00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Box Confronto con Cedolino Reale -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                    Verifica Scostamento con Cedolino Reale
+                </h3>
+                <p class="text-xs text-slate-400">Quando ricevi la busta paga dall'Istituto di Vigilanza, inserisci il netto accreditato per verificare eventuali differenze su straordinari o indennità.</p>
+                <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                    <div class="relative flex-1">
+                        <span class="absolute left-3.5 top-2.5 text-slate-400 font-mono text-sm">€</span>
+                        <input type="number" step="0.01" id="input-netto-reale" placeholder="Inserisci netto ricevuto (es. 1650.00)" oninput="updateScostamento()" class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-8 pr-4 py-2 text-sm font-mono text-white focus:outline-none focus:border-sky-500">
+                    </div>
+                    <div id="box-scostamento" class="px-4 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm font-mono flex items-center justify-between sm:justify-center gap-2 min-w-[180px]">
+                        <span class="text-slate-400 text-xs">Differenza:</span>
+                        <span id="val-scostamento" class="font-bold text-slate-300">€ 0,00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Box Informativo Ratei 13a / 14a -->
+            <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-3 text-xs">
+                <span class="text-slate-400">Ratei mensili maturati (accantonati per 13ª e 14ª mensilità):</span>
+                <span class="font-mono font-semibold text-slate-200">13ª: <span id="ced-rateo-13" class="text-sky-400">€ 0,00</span> | 14ª: <span id="ced-rateo-14" class="text-sky-400">€ 0,00</span></span>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SEZIONE 4: SCADENZIARIO DOCUMENTI GpG      -->
+        <!-- ========================================== -->
+        <section id="tab-scadenze" class="tab-content hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+                <div>
+                    <h2 class="text-base font-bold text-white">Scadenziario Titoli, Poligono & DPI</h2>
+                    <p class="text-xs text-slate-400">Monitoraggio scadenze operative Guardia Particolare Giurata</p>
+                </div>
+                <button onclick="openDeadlineModal()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl transition">
+                    + Nuova Scadenza
+                </button>
+            </div>
+
+            <div id="deadlines-container" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <!-- Popolato via JS -->
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SEZIONE 5: IMPOSTAZIONI & PARAMETRI CCNL   -->
+        <!-- ========================================== -->
+        <section id="tab-impostazioni" class="tab-content hidden space-y-5">
+            
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
+                <div>
+                    <h2 class="text-base font-bold text-white">Configurazione Regime Orario & CCNL</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Personalizza i parametri in base al tuo livello, turno (5+1 o 6+1) e integrativo provinciale.</p>
+                </div>
+
+                <!-- Scelta Regime 5+1 vs 6+1 -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-sky-400">Sistema Orario di Lavoro</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button type="button" onclick="selectRegime('5+1')" id="btn-regime-51" class="p-4 rounded-xl border text-left transition">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-white text-base">Ciclo 5 + 1</span>
+                                <span class="text-xs font-mono px-2 py-0.5 rounded bg-sky-500/20 text-sky-300">7h 15m / gg</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1">5 giorni lavorativi + 1 di riposo. Soglia ordinaria default 7.25h (modificabile sotto se turni da 8h).</p>
+                        </button>
+
+                        <button type="button" onclick="selectRegime('6+1')" id="btn-regime-61" class="p-4 rounded-xl border text-left transition">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-white text-base">Ciclo 6 + 1</span>
+                                <span class="text-xs font-mono px-2 py-0.5 rounded bg-sky-500/20 text-sky-300">6h 40m / gg</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1">6 giorni lavorativi + 1 di riposo. Soglia ordinaria standard 6.67h (40 ore settimanali).</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Parametri Orari e Retributivi -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 pt-2 border-t border-slate-800">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Soglia Ord. Giornaliera (ore dec.)</label>
+                        <input type="number" step="0.01" id="cfg-soglia-giornaliera" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                        <span class="text-[11px] text-slate-500">Es: 7.25 = 7h15m | 6.67 = 6h40m | 8.00 = 8h</span>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Ore Contrattuali Mensili</label>
+                        <input type="number" step="0.5" id="cfg-ore-mensili" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                        <span class="text-[11px] text-slate-500">Default: 173 (GpG) / 168 (Fiduciari)</span>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Divisore Orario CCNL</label>
+                        <input type="number" step="1" id="cfg-divisore" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                        <span class="text-[11px] text-slate-500">Default: 173</span>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Paga Base Conglobata (€)</label>
+                        <input type="number" step="0.01" id="cfg-paga-base" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Scatti Anzianità (€ mensili)</label>
+                        <input type="number" step="0.01" id="cfg-scatti" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Superminimo / Integrativo (€)</label>
+                        <input type="number" step="0.01" id="cfg-superminimo" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                    </div>
+                </div>
+
+                <!-- Maggiorazioni CCNL (%) -->
+                <div class="pt-4 border-t border-slate-800">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400 mb-3">Maggiorazioni CCNL (%)</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Notturno Ordinario (%)</label>
+                            <input type="number" step="1" id="cfg-magg-nott" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Festivo / Domenicale (%)</label>
+                            <input type="number" step="1" id="cfg-magg-fest" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Straord. Diurno (%)</label>
+                            <input type="number" step="1" id="cfg-str-diurno" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Straord. Notturno (%)</label>
+                            <input type="number" step="1" id="cfg-str-nott" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Straord. Festivo (%)</label>
+                            <input type="number" step="1" id="cfg-str-fest" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Straord. Nott. Festivo (%)</label>
+                            <input type="number" step="1" id="cfg-str-nott-fest" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Indennità, Ticket e Trattenute -->
+                <div class="pt-4 border-t border-slate-800">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400 mb-3">Indennità, Buoni Pasto & Aliquote Fiscali</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Ind. Presenza/Rischio (€/gg)</label>
+                            <input type="number" step="0.01" id="cfg-ind-presenza" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Ind. Trasporto (€/gg)</label>
+                            <input type="number" step="0.01" id="cfg-ind-trasporto" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Valore Buono Pasto (€)</label>
+                            <input type="number" step="0.01" id="cfg-buono-val" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Ore Min. per Buono Pasto</label>
+                            <input type="number" step="0.5" id="cfg-buono-ore" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Aliquota INPS (%)</label>
+                            <input type="number" step="0.01" id="cfg-inps" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Aliquota Media IRPEF+Add. (%)</label>
+                            <input type="number" step="0.1" id="cfg-irpef" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 flex justify-end">
+                    <button onclick="saveSettingsFromForm()" class="w-full sm:w-auto bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm px-6 py-3 rounded-xl shadow-lg shadow-sky-500/20 transition">
+                        Salva Configurazione CCNL
+                    </button>
+                </div>
+            </div>
+
+            <!-- Backup e Gestione Dati -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <div>
+                    <h3 class="text-sm font-bold text-white">Backup & Portabilità Dati (JSON)</h3>
+                    <p class="text-xs text-slate-400">I tuoi dati sono salvati localmente sul dispositivo. Esporta regolarmente un backup.</p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="exportBackupJSON()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition">
+                        ↓ Esporta Backup JSON
+                    </button>
+                    <label class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer">
+                        ↑ Importa Backup JSON
+                        <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                    </label>
+                    <button onclick="resetToDemoData()" class="bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 text-xs font-semibold px-4 py-2.5 rounded-xl transition ml-auto">
+                        Ripristina Dati Demo
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION BAR (MOBILE) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 grid grid-cols-5 h-16">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <span class="text-[10px] font-semibold">Home</span>
+        </button>
+        <button onclick="switchTab('turni')" data-tab="turni" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span class="text-[10px] font-semibold">Turni</span>
+        </button>
+        <button onclick="switchTab('cedolino')" data-tab="cedolino" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span class="text-[10px] font-semibold">Busta</span>
+        </button>
+        <button onclick="switchTab('scadenze')" data-tab="scadenze" class="mobile-nav-btn relative flex flex-col items-center justify-center gap-1 text-slate-400">
+            <span id="mob-badge-scadenze" class="hidden absolute top-2 right-5 w-2 h-2 rounded-full bg-amber-500"></span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            <span class="text-[10px] font-semibold">Scadenze</span>
+        </button>
+        <button onclick="switchTab('impostazioni')" data-tab="impostazioni" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span class="text-[10px] font-semibold">CCNL</span>
+        </button>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- MODAL INSERIMENTO / MODIFICA TURNO         -->
+    <!-- ========================================== -->
+    <div id="shift-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <h3 id="shift-modal-title" class="text-base font-bold text-white">Registra Nuovo Turno</h3>
+                <button onclick="closeShiftModal()" class="text-slate-400 hover:text-white p-1">✕</button>
+            </div>
+
+            <form id="shift-form" onsubmit="handleShiftSubmit(event)" class="space-y-4 mt-4">
+                <input type="hidden" id="shift-id">
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Data Servizio</label>
+                        <input type="date" id="shift-date" required onchange="autoDetectHoliday()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Tipo Giornata</label>
+                        <select id="shift-type" onchange="toggleTimeInputs()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                            <option value="LAVORO">Servizio Ordinario</option>
+                            <option value="RIPOSO_LAVORATO">Riposo Lavorato (100% Str.)</option>
+                            <option value="RIPOSO">Riposo Settimanale (5+1 / 6+1)</option>
+                            <option value="RIPOSO_COMP">Riposo Compensativo</option>
+                            <option value="FERIE">Ferie</option>
+                            <option value="ROL">Permesso / ROL</option>
+                            <option value="POLIGONO">Poligono / Formazione</option>
+                            <option value="MALATTIA">Malattia / Infortunio</option>
+                            <option value="FESTIVITA">Festività Goduta (non lav.)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Orari (nascosti se Riposo/Ferie) -->
+                <div id="shift-time-fields" class="space-y-4">
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Inizio Turno</label>
+                            <input type="time" id="shift-start" value="21:00" oninput="updateLiveShiftPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Fine Turno</label>
+                            <input type="time" id="shift-end" value="05:00" oninput="updateLiveShiftPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Pausa (min)</label>
+                            <input type="number" id="shift-break" value="0" min="0" max="180" step="5" oninput="updateLiveShiftPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                        </div>
+                    </div>
+
+                    <!-- Preset Orari Rapidi Vigilanza -->
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="text-[11px] text-slate-400 self-center mr-1">Preset:</span>
+                        <button type="button" onclick="applyShiftPreset('06:00','13:15',0)" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg font-mono">06:00-13:15</button>
+                        <button type="button" onclick="applyShiftPreset('13:45','21:00',0)" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg font-mono">13:45-21:00</button>
+                        <button type="button" onclick="applyShiftPreset('21:00','04:15',0)" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg font-mono">21:00-04:15</button>
+                        <button type="button" onclick="applyShiftPreset('22:00','06:00',0)" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg font-mono">22:00-06:00</button>
+                        <button type="button" onclick="applyShiftPreset('06:00','14:00',0)" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg font-mono">06:00-14:00</button>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Postazione / Servizio</label>
+                        <input type="text" id="shift-postazione" placeholder="Es. Piantonamento Banca, Pattuglia Zona Nord, Centrale..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                    </div>
+
+                    <div class="flex items-center justify-between bg-slate-950 border border-slate-800 p-3 rounded-xl">
+                        <div>
+                            <span class="text-xs font-semibold text-white block">Giorno Festivo / Domenicale</span>
+                            <span class="text-[11px] text-slate-400">Applica maggiorazioni festive CCNL</span>
+                        </div>
+                        <input type="checkbox" id="shift-holiday" onchange="updateLiveShiftPreview()" class="w-5 h-5 accent-sky-500 rounded cursor-pointer">
+                    </div>
+
+                    <!-- Anteprima Scomposizione Ore in Tempo Reale -->
+                    <div id="live-shift-preview" class="bg-sky-500/10 border border-sky-500/30 rounded-xl p-3 text-xs space-y-1">
+                        <!-- Popolato da JS -->
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Note di Servizio (opzionale)</label>
+                    <input type="text" id="shift-notes" placeholder="Es. Prolungamento 45 min per ritardo cambio" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeShiftModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm py-2.5 rounded-xl transition">Annulla</button>
+                    <button type="submit" class="flex-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm py-2.5 rounded-xl shadow-lg shadow-sky-500/20 transition">Salva Turno</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL SCADENZA DOCUMENTO / POLIGONO        -->
+    <!-- ========================================== -->
+    <div id="deadline-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <h3 id="deadline-modal-title" class="text-base font-bold text-white">Scadenza Documento / Titolo</h3>
+                <button onclick="closeDeadlineModal()" class="text-slate-400 hover:text-white p-1">✕</button>
+            </div>
+            <form id="deadline-form" onsubmit="handleDeadlineSubmit(event)" class="space-y-4 mt-4">
+                <input type="hidden" id="deadline-id">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Titolo / Documento</label>
+                    <input type="text" id="deadline-title" required placeholder="Es. Porto d'Armi Difesa Personale" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Data di Scadenza</label>
+                    <input type="date" id="deadline-date" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Note / Promemoria</label>
+                    <input type="text" id="deadline-note" placeholder="Es. Prenotare certificato anamnestico ASL" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeDeadlineModal()" class="flex-1 bg-slate-800 text-slate-300 font-semibold text-sm py-2.5 rounded-xl">Annulla</button>
+                    <button type="submit" class="flex-1 bg-sky-500 text-slate-950 font-bold text-sm py-2.5 rounded-xl">Salva Scadenza</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICA PERSONALIZZATO (No alert) -->
+    <div id="toast-box" class="fixed top-20 right-4 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-2">
+        <div id="toast-msg" class="bg-slate-800 border border-sky-500/40 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            <span id="toast-text">Operazione completata</span>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LOGICA JAVASCRIPT APPLICAZIONE             -->
+    <!-- ========================================== -->
+    <script>
+        // ------------------------------------------
+        // 1. PWA MANIFEST & SERVICE WORKER INLINE
+        // ------------------------------------------
+        (function setupPWA() {
+            const manifest = {
+                name: "VigilanzaPro CCNL",
+                short_name: "VigilanzaPro",
+                start_url: "./",
+                display: "standalone",
+                background_color: "#090d16",
+                theme_color: "#0f172a",
+                icons: [{
+                    src: "data:image/svg+xml;base64," + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#0284c7"/><path d="M50 18L22 30v20c0 18 12 34 28 38 16-4 28-20 28-38V30L50 18z" fill="none" stroke="#fff" stroke-width="7"/></svg>'),
+                    sizes: "192x192",
+                    type: "image/svg+xml"
+                }]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            const manifestURL = URL.createObjectURL(manifestBlob);
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = manifestURL;
+            document.head.appendChild(link);
+
+            // Registrazione Service Worker offline se supportato
+            if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+                const swCode = `
+                    const CACHE_NAME = 'vigilanzapro-v1';
+                    self.addEventListener('install', e => self.skipWaiting());
+                    self.addEventListener('fetch', e => {
+                        e.respondWith(
+                            fetch(e.request).catch(() => caches.match(e.request))
+                        );
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+            }
+        })();
+
+        // ------------------------------------------
+        // 2. STATO APPLICAZIONE & VALORI DEFAULT CCNL
+        // ------------------------------------------
+        const STORAGE_KEY = 'vigilanza_pro_ccnl_data_v1';
+
+        const DEFAULT_SETTINGS = {
+            regime: '5+1',              // '5+1' o '6+1'
+            sogliaGiornaliera: 7.25,    // 7h 15m per 5+1 (6.67 per 6+1)
+            oreMensili: 173,
+            divisore: 173,
+            pagaBase: 1485.00,          // IV Livello GpG indicativo
+            scatti: 32.50,
+            superminimo: 0.00,
+            maggNotturno: 15,           // +15% notturno ordinario
+            maggFestivo: 20,            // +20% festivo/domenicale
+            strDiurno: 25,              // +25% straordinario diurno
+            strNotturno: 35,            // +35% straordinario notturno
+            strFestivo: 35,             // +35% straordinario festivo
+            strNotturnoFestivo: 50,     // +50% straordinario notturno festivo
+            indPresenza: 3.50,          // €/giorno lavorato (rischio/presenza)
+            indTrasporto: 1.50,         // €/giorno lavorato
+            buonoValore: 7.00,          // € buono pasto
+            buonoOreMin: 6.0,           // Ore minime servizio per maturare buono pasto
+            aliquotaInps: 9.19,         // % INPS dipendente
+            aliquotaIrpef: 18.5         // % media IRPEF + addizionali
+        };
+
+        let appState = {
+            settings: { ...DEFAULT_SETTINGS },
+            shifts: [],
+            deadlines: [],
+            realNetByMonth: {}
+        };
+
+        let currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
+        let currentShiftFilter = 'ALL';
+
+        // Festività nazionali fisse italiane (MM-DD)
+        const ITALIAN_HOLIDAYS = [
+            '01-01', '01-06', '04-25', '05-01', '06-02',
+            '08-15', '11-01', '12-08', '12-25', '12-26'
+        ];
+
+        // ------------------------------------------
+        // 3. INIZIALIZZAZIONE & PERSISTENZA
+        // ------------------------------------------
+        function loadState() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    appState.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+                    appState.shifts = parsed.shifts || [];
+                    appState.deadlines = parsed.deadlines || [];
+                    appState.realNetByMonth = parsed.realNetByMonth || {};
+                } catch (e) {
+                    console.error('Errore parsing localStorage', e);
+                }
+            } else {
+                seedDemoData();
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        }
+
+        function seedDemoData() {
+            const ym = currentMonth;
+            const addDays = (days) => {
+                const d = new Date();
+                d.setDate(d.getDate() + days);
+                return d.toISOString().slice(0, 10);
+            };
+
+            appState.deadlines = [
+                { id: 'd1', title: "Porto d'Armi Difesa Personale", date: addDays(42), note: "Richiedere certificato medico anamnestico" },
+                { id: 'd2', title: "Tiro al Poligono (Quadrimestrale)", date: addDays(18), note: "Obbligatorio per mantenimento qualifica GpG" },
+                { id: 'd3', title: "Decreto di Nomina Prefettizio", date: addDays(310), note: "Rinnovo biennale tramite Istituto" },
+                { id: 'd4', title: "Visita Medica Sorveglianza Sanitaria", date: addDays(125), note: "Medico competente aziendale" }
+            ];
+
+            appState.shifts = [
+                { id: 's1', date: `${ym}-01`, type: 'LAVORO', start: '06:00', end: '13:15', breakMin: 0, postazione: 'Piantonamento Sede Centrale', holiday: false, notes: '' },
+                { id: 's2', date: `${ym}-02`, type: 'LAVORO', start: '13:45', end: '21:30', breakMin: 0, postazione: 'Piantonamento Sede Centrale', holiday: false, notes: 'Prolungamento 30m cambio' },
+                { id: 's3', date: `${ym}-03`, type: 'LAVORO', start: '21:00', end: '04:15', breakMin: 0, postazione: 'Pattuglia Radiomobile Zona B', holiday: false, notes: '' },
+                { id: 's4', date: `${ym}-04`, type: 'LAVORO', start: '22:00', end: '06:00', breakMin: 0, postazione: 'Centrale Operativa', holiday: false, notes: '' },
+                { id: 's5', date: `${ym}-05`, type: 'RIPOSO', start: '', end: '', breakMin: 0, postazione: '', holiday: false, notes: 'Riposo ciclo 5+1' },
+                { id: 's6', date: `${ym}-06`, type: 'LAVORO', start: '06:00', end: '14:00', breakMin: 0, postazione: 'Scorta Valori / Caveau', holiday: true, notes: 'Turno domenicale' }
+            ];
+            saveState();
+        }
+
+        function resetToDemoData() {
+            localStorage.removeItem(STORAGE_KEY);
+            appState = { settings: { ...DEFAULT_SETTINGS }, shifts: [], deadlines: [], realNetByMonth: {} };
+            seedDemoData();
+            populateSettingsForm();
+            renderAll();
+            showToast('Dati demo ripristinati con successo');
+        }
+
+        // ------------------------------------------
+        // 4. ALGORITMO SCOMPOSIZIONE ORE CCNL VIGILANZA
+        // ------------------------------------------
+        function timeToMinutes(tStr) {
+            if (!tStr) return 0;
+            const [h, m] = tStr.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        function isNightMinute(minuteOfDay) {
+            // Fascia notturna CCNL Vigilanza: 22:00 (1320) -> 06:00 (360)
+            const mod = minuteOfDay % 1440;
+            return mod >= 1320 || mod < 360;
+        }
+
+        function analyzeShiftCCNL(shift, settings) {
+            const result = {
+                totalHours: 0,
+                ordDiurno: 0,
+                ordNotturno: 0,
+                ordFestivo: 0,
+                ordNotturnoFestivo: 0,
+                strDiurno: 0,
+                strNotturno: 0,
+                strFestivo: 0,
+                strNotturnoFestivo: 0,
+                hasMealVoucher: false,
+                isWorkedDay: false
+            };
+
+            // Gestione assenze retribuite come ore ordinarie figurative
+            if (['FERIE', 'ROL', 'POLIGONO', 'MALATTIA', 'FESTIVITA'].includes(shift.type)) {
+                result.ordDiurno = settings.sogliaGiornaliera;
+                result.totalHours = settings.sogliaGiornaliera;
+                return result;
+            }
+
+            if (['RIPOSO', 'RIPOSO_COMP'].includes(shift.type)) {
+                return result;
+            }
+
+            // Calcolo minuto per minuto per LAVORO o RIPOSO_LAVORATO
+            let startMin = timeToMinutes(shift.start);
+            let endMin = timeToMinutes(shift.end);
+            if (endMin <= startMin) {
+                endMin += 1440; // Turno a cavallo della mezzanotte
+            }
+
+            const breakMin = parseInt(shift.breakMin || 0, 10);
+            const rawDuration = Math.max(0, endMin - startMin);
+            const workedMinutes = Math.max(0, rawDuration - breakMin);
+
+            if (workedMinutes === 0) return result;
+
+            result.isWorkedDay = true;
+            result.totalHours = workedMinutes / 60;
+            result.hasMealVoucher = result.totalHours >= settings.buonoOreMin;
+
+            // Soglia ordinaria in minuti (0 se è un Riposo Lavorato: tutto straordinario!)
+            const ordinaryThresholdMin = (shift.type === 'RIPOSO_LAVORATO')
+                ? 0
+                : Math.round(settings.sogliaGiornaliera * 60);
+
+            // Iteriamo sui minuti lavorati effettivi (sottraendo la pausa dalla fine)
+            const effectiveEndMin = startMin + workedMinutes;
+            let ordD = 0, ordN = 0, strD = 0, strN = 0;
+
+            for (let m = startMin; m < effectiveEndMin; m++) {
+                const elapsed = m - startMin;
+                const night = isNightMinute(m);
+                const isOvertime = elapsed >= ordinaryThresholdMin;
+
+                if (!isOvertime) {
+                    if (night) ordN++;
+                    else ordD++;
+                } else {
+                    if (night) strN++;
+                    else strD++;
+                }
+            }
+
+            const isHoliday = Boolean(shift.holiday);
+
+            if (!isHoliday) {
+                result.ordDiurno = ordD / 60;
+                result.ordNotturno = ordN / 60;
+                result.strDiurno = strD / 60;
+                result.strNotturno = strN / 60;
+            } else {
+                // Giorno Festivo / Domenicale
+                result.ordFestivo = ordD / 60;
+                result.ordNotturnoFestivo = ordN / 60;
+                result.strFestivo = strD / 60;
+                result.strNotturnoFestivo = strN / 60;
+            }
+
+            return result;
+        }
+
+        // ------------------------------------------
+        // 5. CALCOLO MENSILE & SIMULAZIONE CEDOLINO
+        // ------------------------------------------
+        function calculateMonthlySummary(monthStr) {
+            const s = appState.settings;
+            const monthShifts = appState.shifts
+                .filter(sh => sh.date && sh.date.startsWith(monthStr))
+                .sort((a, b) => a.date.localeCompare(b.date));
+
+            const totals = {
+                shiftsCount: monthShifts.length,
+                workedDays: 0,
+                restDays: 0,
+                absenceDays: 0,
+                mealVouchers: 0,
+                totalWorkedHours: 0,
+                ordDiurno: 0,
+                ordNotturno: 0,
+                ordFestivo: 0,
+                ordNotturnoFestivo: 0,
+                strDiurno: 0,
+                strNotturno: 0,
+                strFestivo: 0,
+                strNotturnoFestivo: 0
+            };
+
+            monthShifts.forEach(sh => {
+                const a = analyzeShiftCCNL(sh, s);
+                if (a.isWorkedDay) totals.workedDays++;
+                if (['RIPOSO', 'RIPOSO_COMP'].includes(sh.type)) totals.restDays++;
+                if (['FERIE', 'ROL', 'MALATTIA'].includes(sh.type)) totals.absenceDays++;
+                if (a.hasMealVoucher) totals.mealVouchers++;
+
+                totals.totalWorkedHours += a.totalHours;
+                totals.ordDiurno += a.ordDiurno;
+                totals.ordNotturno += a.ordNotturno;
+                totals.ordFestivo += a.ordFestivo;
+                totals.ordNotturnoFestivo += a.ordNotturnoFestivo;
+                totals.strDiurno += a.strDiurno;
+                totals.strNotturno += a.strNotturno;
+                totals.strFestivo += a.strFestivo;
+                totals.strNotturnoFestivo += a.strNotturnoFestivo;
+            });
+
+            // Calcolo Retribuzione Oraria e Voci Economiche
+            const retribuzioneMensileFissa = s.pagaBase + s.scatti + s.superminimo;
+            const pagaOraria = retribuzioneMensileFissa / (s.divisore || 173);
+
+            const oreOrdinarieTotali = totals.ordDiurno + totals.ordNotturno + totals.ordFestivo + totals.ordNotturnoFestivo;
+            
+            // Importi competenze
+            const impOrdBase = oreOrdinarieTotali * pagaOraria;
+            const impMaggNott = totals.ordNotturno * pagaOraria * (s.maggNotturno / 100);
+            const impMaggFest = totals.ordFestivo * pagaOraria * (s.maggFestivo / 100);
+            // Notturno + Festivo ordinario (somma maggiorazioni)
+            const impMaggNottFest = totals.ordNotturnoFestivo * pagaOraria * ((s.maggNotturno + s.maggFestivo) / 100);
+
+            const impStrDiurno = totals.strDiurno * pagaOraria * (1 + s.strDiurno / 100);
+            const impStrNotturno = totals.strNotturno * pagaOraria * (1 + s.strNotturno / 100);
+            const impStrFestivo = totals.strFestivo * pagaOraria * (1 + s.strFestivo / 100);
+            const impStrNottFest = totals.strNotturnoFestivo * pagaOraria * (1 + s.strNotturnoFestivo / 100);
+
+            const impIndPresenza = totals.workedDays * s.indPresenza;
+            const impIndTrasporto = totals.workedDays * s.indTrasporto;
+            const impBuoniPasto = totals.mealVouchers * s.buonoValore;
+
+            const lordo = impOrdBase + impMaggNott + impMaggFest + impMaggNottFest +
+                          impStrDiurno + impStrNotturno + impStrFestivo + impStrNottFest +
+                          impIndPresenza + impIndTrasporto;
+
+            const trattenuteInps = lordo * (s.aliquotaInps / 100);
+            const imponibileIrpef = Math.max(0, lordo - trattenuteInps);
+            const trattenuteIrpef = imponibileIrpef * (s.aliquotaIrpef / 100);
+            const netto = Math.max(0, lordo - trattenuteInps - trattenuteIrpef);
+
+            const rateo13 = retribuzioneMensileFissa / 12;
+            const rateo14 = retribuzioneMensileFissa / 12;
+
+            return {
+                monthShifts,
+                totals,
+                oreOrdinarieTotali,
+                pagaOraria,
+                competenze: {
+                    impOrdBase,
+                    impMaggNott,
+                    impMaggFest,
+                    impMaggNottFest,
+                    impStrDiurno,
+                    impStrNotturno,
+                    impStrFestivo,
+                    impStrNottFest,
+                    impIndPresenza,
+                    impIndTrasporto,
+                    impBuoniPasto
+                },
+                lordo,
+                trattenuteInps,
+                trattenuteIrpef,
+                netto,
+                rateo13,
+                rateo14
+            };
+        }
+
+        // ------------------------------------------
+        // 6. RENDERING INTERFACCIA UTENTE
+        // ------------------------------------------
+        function formatEuro(val) {
+            return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(val || 0);
+        }
+
+        function formatHours(val) {
+            return (val || 0).toFixed(2);
+        }
+
+        function renderAll() {
+            const summary = calculateMonthlySummary(currentMonth);
+            const s = appState.settings;
+
+            // Header Badges
+            document.getElementById('badge-regime').textContent = `${s.regime} (${s.sogliaGiornaliera}h)`;
+            document.getElementById('label-soglia-turni').textContent = `${s.sogliaGiornaliera}h`;
+
+            // 1. DASHBOARD
+            document.getElementById('dash-netto').textContent = formatEuro(summary.netto);
+            document.getElementById('dash-lordo').textContent = `(Lordo ${formatEuro(summary.lordo)})`;
+            document.getElementById('dash-buoni-valore').textContent = formatEuro(summary.competenze.impBuoniPasto);
+            document.getElementById('dash-buoni-num').textContent = summary.totals.mealVouchers;
+
+            document.getElementById('dash-ore-ord').textContent = formatHours(summary.oreOrdinarieTotali);
+            document.getElementById('dash-ore-target').textContent = formatHours(s.oreMensili);
+            const pct = Math.min(100, (summary.oreOrdinarieTotali / (s.oreMensili || 173)) * 100);
+            document.getElementById('dash-progress-bar').style.width = `${pct}%`;
+
+            const strTot = summary.totals.strDiurno + summary.totals.strNotturno + summary.totals.strFestivo + summary.totals.strNotturnoFestivo;
+            document.getElementById('dash-straord-tot').textContent = `${formatHours(strTot)} h`;
+            document.getElementById('dash-str-d').textContent = formatHours(summary.totals.strDiurno);
+            document.getElementById('dash-str-n').textContent = formatHours(summary.totals.strNotturno);
+            document.getElementById('dash-str-f').textContent = formatHours(summary.totals.strFestivo + summary.totals.strNotturnoFestivo);
+
+            document.getElementById('dash-nott-ord').textContent = `${formatHours(summary.totals.ordNotturno + summary.totals.ordNotturnoFestivo)} h`;
+            document.getElementById('dash-fest-ord').textContent = `${formatHours(summary.totals.ordFestivo + summary.totals.ordNotturnoFestivo)} h`;
+            document.getElementById('dash-gg-lav').textContent = summary.totals.workedDays;
+            document.getElementById('dash-gg-rip').textContent = summary.totals.restDays;
+            document.getElementById('dash-gg-ferie').textContent = summary.totals.absenceDays;
+
+            // Ultimi turni in dashboard
+            const recentContainer = document.getElementById('dash-recent-shifts');
+            const recentShifts = [...summary.monthShifts].reverse().slice(0, 4);
+            if (recentShifts.length === 0) {
+                recentContainer.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Nessun turno registrato per questo mese. Tocca "+ Nuovo Turno" per iniziare.</p>`;
+            } else {
+                recentContainer.innerHTML = recentShifts.map(sh => renderShiftCardHTML(sh, true)).join('');
+            }
+
+            // 2. LISTA TURNI COMPLETA
+            renderShiftsList(summary.monthShifts);
+
+            // 3. CEDOLINO PREVISIONALE
+            renderCedolino(summary);
+
+            // 4. SCADENZE GpG & ALERT DASHBOARD
+            renderDeadlines();
+        }
+
+        function renderShiftCardHTML(sh, compact = false) {
+            const a = analyzeShiftCCNL(sh, appState.settings);
+            const dateObj = new Date(sh.date + 'T00:00:00');
+            const dayName = dateObj.toLocaleDateString('it-IT', { weekday: 'short', day: '2-digit', month: 'short' });
+            const strTotal = a.strDiurno + a.strNotturno + a.strFestivo + a.strNotturnoFestivo;
+
+            const typeBadges = {
+                'LAVORO': { label: 'Servizio', cls: 'bg-sky-500/15 text-sky-400 border-sky-500/30' },
+                'RIPOSO_LAVORATO': { label: 'Riposo Lav.', cls: 'bg-amber-500/15 text-amber-400 border-amber-500/30' },
+                'RIPOSO': { label: 'Riposo', cls: 'bg-slate-800 text-slate-400 border-slate-700' },
+                'RIPOSO_COMP': { label: 'Rip. Comp.', cls: 'bg-slate-800 text-slate-400 border-slate-700' },
+                'FERIE': { label: 'Ferie', cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' },
+                'ROL': { label: 'ROL / Perm.', cls: 'bg-teal-500/15 text-teal-400 border-teal-500/30' },
+                'POLIGONO': { label: 'Poligono', cls: 'bg-purple-500/15 text-purple-400 border-purple-500/30' },
+                'MALATTIA': { label: 'Malattia', cls: 'bg-rose-500/15 text-rose-400 border-rose-500/30' },
+                'FESTIVITA': { label: 'Festività', cls: 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30' }
+            };
+            const badge = typeBadges[sh.type] || typeBadges['LAVORO'];
+
+            return `
+                <div class="bg-slate-950/90 border ${sh.holiday ? 'border-rose-500/30' : 'border-slate-800'} rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-bold text-sm text-white capitalize">${dayName}</span>
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${badge.cls}">${badge.label}</span>
+                            ${sh.holiday ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400">FESTIVO</span>' : ''}
+                            ${a.isWorkedDay ? `<span class="font-mono text-xs text-slate-300 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">${sh.start} → ${sh.end}</span>` : ''}
+                        </div>
+                        ${sh.postazione ? `<div class="text-xs text-slate-300 font-medium">${sh.postazione}</div>` : ''}
+                        ${sh.notes ? `<div class="text-[11px] text-slate-400 italic">Note: ${sh.notes}</div>` : ''}
+                        
+                        ${a.isWorkedDay ? `
+                        <div class="flex flex-wrap gap-2 pt-1 text-[11px] font-mono">
+                            <span class="text-slate-400">Tot: <strong class="text-white">${formatHours(a.totalHours)}h</strong></span>
+                            ${(a.ordNotturno + a.ordNotturnoFestivo) > 0 ? `<span class="text-indigo-400">Nott: ${formatHours(a.ordNotturno + a.ordNotturnoFestivo)}h</span>` : ''}
+                            ${strTotal > 0 ? `<span class="text-amber-400 font-bold">Straord: +${formatHours(strTotal)}h</span>` : ''}
+                            ${a.hasMealVoucher ? `<span class="text-emerald-400">+1 Ticket</span>` : ''}
+                        </div>` : ''}
+                    </div>
+
+                    ${!compact ? `
+                    <div class="flex items-center gap-2 self-end sm:self-center">
+                        <button onclick="editShift('${sh.id}')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg font-medium transition">Modifica</button>
+                        <button onclick="deleteShift('${sh.id}')" class="text-xs bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 px-3 py-1.5 rounded-lg font-medium transition">Elimina</button>
+                    </div>` : ''}
+                </div>
+            `;
+        }
+
+        function renderShiftsList(monthShifts) {
+            const container = document.getElementById('shifts-list-container');
+            let filtered = monthShifts;
+
+            if (currentShiftFilter === 'LAVORO') {
+                filtered = monthShifts.filter(sh => ['LAVORO', 'RIPOSO_LAVORATO'].includes(sh.type));
+            } else if (currentShiftFilter === 'STRAORD') {
+                filtered = monthShifts.filter(sh => {
+                    const a = analyzeShiftCCNL(sh, appState.settings);
+                    return (a.strDiurno + a.strNotturno + a.strFestivo + a.strNotturnoFestivo) > 0;
+                });
+            } else if (currentShiftFilter === 'ASSENZE') {
+                filtered = monthShifts.filter(sh => !['LAVORO', 'RIPOSO_LAVORATO'].includes(sh.type));
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center">
+                        <p class="text-sm text-slate-400">Nessun turno trovato con i filtri selezionati.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(sh => renderShiftCardHTML(sh, false)).join('');
+        }
+
+        function filterShifts(filterType) {
+            currentShiftFilter = filterType;
+            document.querySelectorAll('.filter-shift-btn').forEach(btn => {
+                btn.className = 'filter-shift-btn bg-slate-900 text-slate-400 border border-slate-800 px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap';
+            });
+            event.target.className = 'filter-shift-btn active bg-sky-500/20 text-sky-300 border border-sky-500/40 px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap';
+            renderAll();
+        }
+
+        function renderCedolino(summary) {
+            const s = appState.settings;
+            const t = summary.totals;
+            const c = summary.competenze;
+
+            document.getElementById('ced-paga-oraria').textContent = formatEuro(summary.pagaOraria);
+
+            const rows = [
+                { label: 'Retribuzione Ordinaria Base', qty: `${formatHours(summary.oreOrdinarieTotali)} h`, val: c.impOrdBase },
+                { label: `Magg. Notturno Ordinario (+${s.maggNotturno}%)`, qty: `${formatHours(t.ordNotturno)} h`, val: c.impMaggNott },
+                { label: `Magg. Festivo / Domenicale (+${s.maggFestivo}%)`, qty: `${formatHours(t.ordFestivo)} h`, val: c.impMaggFest },
+                { label: `Magg. Notturno Festivo (+${s.maggNotturno + s.maggFestivo}%)`, qty: `${formatHours(t.ordNotturnoFestivo)} h`, val: c.impMaggNottFest },
+                { label: `Straordinario Diurno (+${s.strDiurno}%)`, qty: `${formatHours(t.strDiurno)} h`, val: c.impStrDiurno, highlight: true },
+                { label: `Straordinario Notturno (+${s.strNotturno}%)`, qty: `${formatHours(t.strNotturno)} h`, val: c.impStrNotturno, highlight: true },
+                { label: `Straordinario Festivo (+${s.strFestivo}%)`, qty: `${formatHours(t.strFestivo)} h`, val: c.impStrFestivo, highlight: true },
+                { label: `Straord. Notturno Festivo (+${s.strNotturnoFestivo}%)`, qty: `${formatHours(t.strNotturnoFestivo)} h`, val: c.impStrNottFest, highlight: true },
+                { label: 'Indennità Presenza / Rischio', qty: `${t.workedDays} gg`, val: c.impIndPresenza },
+                { label: 'Indennità Trasporto', qty: `${t.workedDays} gg`, val: c.impIndTrasporto }
+            ];
+
+            document.getElementById('cedolino-rows').innerHTML = rows.map(r => `
+                <div class="px-4 py-3 flex items-center justify-between ${r.highlight && r.val > 0 ? 'bg-amber-500/5' : ''}">
+                    <div>
+                        <span class="text-slate-200 font-medium block">${r.label}</span>
+                        <span class="text-xs font-mono text-slate-400">${r.qty}</span>
+                    </div>
+                    <span class="font-mono font-semibold ${r.val > 0 ? 'text-white' : 'text-slate-600'}">${formatEuro(r.val)}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('ced-tot-lordo').textContent = formatEuro(summary.lordo);
+            document.getElementById('ced-perc-inps').textContent = s.aliquotaInps;
+            document.getElementById('ced-val-inps').textContent = `- ${formatEuro(summary.trattenuteInps)}`;
+            document.getElementById('ced-perc-irpef').textContent = s.aliquotaIrpef;
+            document.getElementById('ced-val-irpef').textContent = `- ${formatEuro(summary.trattenuteIrpef)}`;
+            document.getElementById('ced-tot-netto').textContent = formatEuro(summary.netto);
+            document.getElementById('ced-buoni-extra').textContent = `${formatEuro(c.impBuoniPasto)} (${t.mealVouchers} buoni)`;
+            document.getElementById('ced-rateo-13').textContent = formatEuro(summary.rateo13);
+            document.getElementById('ced-rateo-14').textContent = formatEuro(summary.rateo14);
+
+            // Ripristina netto reale salvato per il mese
+            const savedReal = appState.realNetByMonth[currentMonth] || '';
+            document.getElementById('input-netto-reale').value = savedReal;
+            updateScostamento();
+        }
+
+        function updateScostamento() {
+            const summary = calculateMonthlySummary(currentMonth);
+            const rawVal = document.getElementById('input-netto-reale').value;
+            const scostEl = document.getElementById('val-scostamento');
+
+            if (!rawVal) {
+                delete appState.realNetByMonth[currentMonth];
+                saveState();
+                scostEl.textContent = '€ 0,00';
+                scostEl.className = 'font-bold text-slate-400';
+                return;
+            }
+
+            const realNet = parseFloat(rawVal);
+            appState.realNetByMonth[currentMonth] = realNet;
+            saveState();
+
+            const diff = realNet - summary.netto;
+            const sign = diff > 0 ? '+' : '';
+            scostEl.textContent = `${sign}${formatEuro(diff)}`;
+            if (Math.abs(diff) < 5) {
+                scostEl.className = 'font-bold text-emerald-400';
+            } else if (diff < 0) {
+                scostEl.className = 'font-bold text-rose-400';
+            } else {
+                scostEl.className = 'font-bold text-sky-400';
+            }
+        }
+
+        function renderDeadlines() {
+            const container = document.getElementById('deadlines-container');
+            const alertBox = document.getElementById('dashboard-alerts');
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            let urgentCount = 0;
+            let alertsHTML = '';
+
+            const sorted = [...appState.deadlines].sort((a, b) => a.date.localeCompare(b.date));
+
+            container.innerHTML = sorted.map(item => {
+                const exp = new Date(item.date + 'T00:00:00');
+                const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+
+                let statusBadge = '';
+                let borderCls = 'border-slate-800';
+
+                if (diffDays < 0) {
+                    urgentCount++;
+                    statusBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30">SCADUTO (${Math.abs(diffDays)}gg fa)</span>`;
+                    borderCls = 'border-rose-500/50';
+                    alertsHTML += `<div class="bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs px-4 py-2.5 rounded-xl flex justify-between items-center"><span>⚠️ <strong>${item.title}</strong> è SCADUTO!</span><button onclick="switchTab('scadenze')" class="underline font-bold">Verifica</button></div>`;
+                } else if (diffDays <= 30) {
+                    urgentCount++;
+                    statusBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30">URGENTE: ${diffDays} gg</span>`;
+                    borderCls = 'border-rose-500/40';
+                    alertsHTML += `<div class="bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs px-4 py-2.5 rounded-xl flex justify-between items-center"><span>⚠️ <strong>${item.title}</strong> scade tra <strong>${diffDays} giorni</strong></span><button onclick="switchTab('scadenze')" class="underline font-bold">Apri</button></div>`;
+                } else if (diffDays <= 60) {
+                    urgentCount++;
+                    statusBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">IN SCADENZA: ${diffDays} gg</span>`;
+                    borderCls = 'border-amber-500/40';
+                    alertsHTML += `<div class="bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs px-4 py-2.5 rounded-xl flex justify-between items-center"><span>🔔 <strong>${item.title}</strong> in scadenza tra ${diffDays} giorni</span><button onclick="switchTab('scadenze')" class="underline font-bold">Apri</button></div>`;
+                } else {
+                    statusBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">VALIDO (${diffDays} gg)</span>`;
+                }
+
+                return `
+                    <div class="bg-slate-900 border ${borderCls} rounded-2xl p-4 flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <h4 class="font-bold text-sm text-white">${item.title}</h4>
+                                ${statusBadge}
+                            </div>
+                            <p class="text-xs font-mono text-slate-400 mt-1">Scadenza: ${new Date(item.date + 'T00:00:00').toLocaleDateString('it-IT')}</p>
+                            ${item.note ? `<p class="text-xs text-slate-400 mt-1.5">${item.note}</p>` : ''}
+                        </div>
+                        <div class="flex justify-end gap-2 pt-2 border-t border-slate-800/80">
+                            <button onclick="editDeadline('${item.id}')" class="text-xs text-sky-400 hover:underline font-medium">Aggiorna Data</button>
+                            <button onclick="deleteDeadline('${item.id}')" class="text-xs text-rose-400 hover:underline font-medium ml-2">Elimina</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Gestione visibilità alert in dashboard e pallini nav
+            if (urgentCount > 0) {
+                alertBox.innerHTML = alertsHTML;
+                alertBox.classList.remove('hidden');
+                document.getElementById('nav-badge-scadenze').classList.remove('hidden');
+                document.getElementById('mob-badge-scadenze').classList.remove('hidden');
+            } else {
+                alertBox.classList.add('hidden');
+                document.getElementById('nav-badge-scadenze').classList.add('hidden');
+                document.getElementById('mob-badge-scadenze').classList.add('hidden');
+            }
+        }
+
+        // ------------------------------------------
+        // 7. GESTIONE MODAL TURNI & DEADLINES
+        // ------------------------------------------
+        function openShiftModal(shiftToEdit = null) {
+            const modal = document.getElementById('shift-modal');
+            const todayStr = new Date().toISOString().slice(0, 10);
+            const defaultDate = todayStr.startsWith(currentMonth) ? todayStr : `${currentMonth}-01`;
+
+            if (shiftToEdit) {
+                document.getElementById('shift-modal-title').textContent = 'Modifica Turno';
+                document.getElementById('shift-id').value = shiftToEdit.id;
+                document.getElementById('shift-date').value = shiftToEdit.date;
+                document.getElementById('shift-type').value = shiftToEdit.type;
+                document.getElementById('shift-start').value = shiftToEdit.start || '21:00';
+                document.getElementById('shift-end').value = shiftToEdit.end || '04:15';
+                document.getElementById('shift-break').value = shiftToEdit.breakMin || 0;
+                document.getElementById('shift-postazione').value = shiftToEdit.postazione || '';
+                document.getElementById('shift-holiday').checked = Boolean(shiftToEdit.holiday);
+                document.getElementById('shift-notes').value = shiftToEdit.notes || '';
+            } else {
+                document.getElementById('shift-modal-title').textContent = 'Registra Nuovo Turno';
+                document.getElementById('shift-id').value = '';
+                document.getElementById('shift-date').value = defaultDate;
+                document.getElementById('shift-type').value = 'LAVORO';
+                document.getElementById('shift-start').value = '21:00';
+                document.getElementById('shift-end').value = appState.settings.regime === '5+1' ? '04:15' : '03:40';
+                document.getElementById('shift-break').value = 0;
+                document.getElementById('shift-postazione').value = '';
+                document.getElementById('shift-notes').value = '';
+                autoDetectHoliday();
+            }
+
+            toggleTimeInputs();
+            updateLiveShiftPreview();
+            modal.classList.remove('hidden');
+        }
+
+        function closeShiftModal() {
+            document.getElementById('shift-modal').classList.add('hidden');
+        }
+
+        function toggleTimeInputs() {
+            const type = document.getElementById('shift-type').value;
+            const timeFields = document.getElementById('shift-time-fields');
+            if (['LAVORO', 'RIPOSO_LAVORATO'].includes(type)) {
+                timeFields.classList.remove('hidden');
+            } else {
+                timeFields.classList.add('hidden');
+            }
+        }
+
+        function applyShiftPreset(start, end, breakMin) {
+            document.getElementById('shift-start').value = start;
+            document.getElementById('shift-end').value = end;
+            document.getElementById('shift-break').value = breakMin;
+            updateLiveShiftPreview();
+        }
+
+        function autoDetectHoliday() {
+            const dStr = document.getElementById('shift-date').value;
+            if (!dStr) return;
+            const d = new Date(dStr + 'T00:00:00');
+            const isSunday = d.getDay() === 0;
+            const mmdd = dStr.slice(5, 10);
+            const isFixedHoliday = ITALIAN_HOLIDAYS.includes(mmdd);
+            document.getElementById('shift-holiday').checked = isSunday || isFixedHoliday;
+            updateLiveShiftPreview();
+        }
+
+        function updateLiveShiftPreview() {
+            const mockShift = {
+                type: document.getElementById('shift-type').value,
+                start: document.getElementById('shift-start').value,
+                end: document.getElementById('shift-end').value,
+                breakMin: document.getElementById('shift-break').value,
+                holiday: document.getElementById('shift-holiday').checked
+            };
+            const a = analyzeShiftCCNL(mockShift, appState.settings);
+            const strTot = a.strDiurno + a.strNotturno + a.strFestivo + a.strNotturnoFestivo;
+
+            document.getElementById('live-shift-preview').innerHTML = `
+                <div class="flex justify-between font-semibold text-sky-300">
+                    <span>Scomposizione Automatica CCNL:</span>
+                    <span class="font-mono">Totale: ${formatHours(a.totalHours)} h</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1 text-slate-300 font-mono text-[11px] pt-1">
+                    <span>Ord. Diurno: ${formatHours(a.ordDiurno + a.ordFestivo)}h</span>
+                    <span>Ord. Notturno: ${formatHours(a.ordNotturno + a.ordNotturnoFestivo)}h</span>
+                    <span class="text-amber-400">Straord. Diurno: ${formatHours(a.strDiurno + a.strFestivo)}h</span>
+                    <span class="text-amber-400">Straord. Nott.: ${formatHours(a.strNotturno + a.strNotturnoFestivo)}h</span>
+                </div>
+            `;
+        }
+
+        function handleShiftSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('shift-id').value;
+            const shiftData = {
+                id: id || 'sh_' + Date.now(),
+                date: document.getElementById('shift-date').value,
+                type: document.getElementById('shift-type').value,
+                start: document.getElementById('shift-start').value,
+                end: document.getElementById('shift-end').value,
+                breakMin: parseInt(document.getElementById('shift-break').value || 0, 10),
+                postazione: document.getElementById('shift-postazione').value.trim(),
+                holiday: document.getElementById('shift-holiday').checked,
+                notes: document.getElementById('shift-notes').value.trim()
+            };
+
+            if (id) {
+                const idx = appState.shifts.findIndex(s => s.id === id);
+                if (idx !== -1) appState.shifts[idx] = shiftData;
+                showToast('Turno aggiornato');
+            } else {
+                appState.shifts.push(shiftData);
+                showToast('Turno registrato in busta');
+            }
+
+            // Aggiorna mese corrente se l'utente ha inserito in un mese diverso
+            currentMonth = shiftData.date.slice(0, 7);
+            document.getElementById('global-month-picker').value = currentMonth;
+
+            saveState();
+            closeShiftModal();
+            renderAll();
+        }
+
+        function editShift(id) {
+            const sh = appState.shifts.find(s => s.id === id);
+            if (sh) openShiftModal(sh);
+        }
+
+        function deleteShift(id) {
+            appState.shifts = appState.shifts.filter(s => s.id !== id);
+            saveState();
+            renderAll();
+            showToast('Turno rimosso');
+        }
+
+        // Modal Scadenze
+        function openDeadlineModal(item = null) {
+            document.getElementById('deadline-id').value = item ? item.id : '';
+            document.getElementById('deadline-title').value = item ? item.title : '';
+            document.getElementById('deadline-date').value = item ? item.date : '';
+            document.getElementById('deadline-note').value = item ? item.note : '';
+            document.getElementById('deadline-modal').classList.remove('hidden');
+        }
+
+        function closeDeadlineModal() {
+            document.getElementById('deadline-modal').classList.add('hidden');
+        }
+
+        function handleDeadlineSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('deadline-id').value;
+            const item = {
+                id: id || 'dl_' + Date.now(),
+                title: document.getElementById('deadline-title').value.trim(),
+                date: document.getElementById('deadline-date').value,
+                note: document.getElementById('deadline-note').value.trim()
+            };
+
+            if (id) {
+                const idx = appState.deadlines.findIndex(d => d.id === id);
+                if (idx !== -1) appState.deadlines[idx] = item;
+            } else {
+                appState.deadlines.push(item);
+            }
+
+            saveState();
+            closeDeadlineModal();
+            renderDeadlines();
+            showToast('Scadenza salvata');
+        }
+
+        function editDeadline(id) {
+            const item = appState.deadlines.find(d => d.id === id);
+            if (item) openDeadlineModal(item);
+        }
+
+        function deleteDeadline(id) {
+            appState.deadlines = appState.deadlines.filter(d => d.id !== id);
+            saveState();
+            renderDeadlines();
+            showToast('Scadenza eliminata');
+        }
+
+        // ------------------------------------------
+        // 8. IMPOSTAZIONI CCNL & BACKUP
+        // ------------------------------------------
+        function selectRegime(regime) {
+            appState.settings.regime = regime;
+            if (regime === '5+1') {
+                document.getElementById('cfg-soglia-giornaliera').value = 7.25;
+            } else {
+                document.getElementById('cfg-soglia-giornaliera').value = 6.67;
+            }
+            updateRegimeButtonsUI(regime);
+        }
+
+        function updateRegimeButtonsUI(regime) {
+            const b51 = document.getElementById('btn-regime-51');
+            const b61 = document.getElementById('btn-regime-61');
+            if (regime === '5+1') {
+                b51.className = 'p-4 rounded-xl border-2 border-sky-500 bg-sky-500/10 text-left transition';
+                b61.className = 'p-4 rounded-xl border border-slate-800 bg-slate-950 text-left transition opacity-75';
+            } else {
+                b61.className = 'p-4 rounded-xl border-2 border-sky-500 bg-sky-500/10 text-left transition';
+                b51.className = 'p-4 rounded-xl border border-slate-800 bg-slate-950 text-left transition opacity-75';
+            }
+        }
+
+        function populateSettingsForm() {
+            const s = appState.settings;
+            updateRegimeButtonsUI(s.regime);
+            document.getElementById('cfg-soglia-giornaliera').value = s.sogliaGiornaliera;
+            document.getElementById('cfg-ore-mensili').value = s.oreMensili;
+            document.getElementById('cfg-divisore').value = s.divisore;
+            document.getElementById('cfg-paga-base').value = s.pagaBase;
+            document.getElementById('cfg-scatti').value = s.scatti;
+            document.getElementById('cfg-superminimo').value = s.superminimo;
+            document.getElementById('cfg-magg-nott').value = s.maggNotturno;
+            document.getElementById('cfg-magg-fest').value = s.maggFestivo;
+            document.getElementById('cfg-str-diurno').value = s.strDiurno;
+            document.getElementById('cfg-str-nott').value = s.strNotturno;
+            document.getElementById('cfg-str-fest').value = s.strFestivo;
+            document.getElementById('cfg-str-nott-fest').value = s.strNotturnoFestivo;
+            document.getElementById('cfg-ind-presenza').value = s.indPresenza;
+            document.getElementById('cfg-ind-trasporto').value = s.indTrasporto;
+            document.getElementById('cfg-buono-val').value = s.buonoValore;
+            document.getElementById('cfg-buono-ore').value = s.buonoOreMin;
+            document.getElementById('cfg-inps').value = s.aliquotaInps;
+            document.getElementById('cfg-irpef').value = s.aliquotaIrpef;
+        }
+
+        function saveSettingsFromForm() {
+            appState.settings = {
+                ...appState.settings,
+                sogliaGiornaliera: parseFloat(document.getElementById('cfg-soglia-giornaliera').value) || 7.25,
+                oreMensili: parseFloat(document.getElementById('cfg-ore-mensili').value) || 173,
+                divisore: parseFloat(document.getElementById('cfg-divisore').value) || 173,
+                pagaBase: parseFloat(document.getElementById('cfg-paga-base').value) || 0,
+                scatti: parseFloat(document.getElementById('cfg-scatti').value) || 0,
+                superminimo: parseFloat(document.getElementById('cfg-superminimo').value) || 0,
+                maggNotturno: parseFloat(document.getElementById('cfg-magg-nott').value) || 0,
+                maggFestivo: parseFloat(document.getElementById('cfg-magg-fest').value) || 0,
+                strDiurno: parseFloat(document.getElementById('cfg-str-diurno').value) || 0,
+                strNotturno: parseFloat(document.getElementById('cfg-str-nott').value) || 0,
+                strFestivo: parseFloat(document.getElementById('cfg-str-fest').value) || 0,
+                strNotturnoFestivo: parseFloat(document.getElementById('cfg-str-nott-fest').value) || 0,
+                indPresenza: parseFloat(document.getElementById('cfg-ind-presenza').value) || 0,
+                indTrasporto: parseFloat(document.getElementById('cfg-ind-trasporto').value) || 0,
+                buonoValore: parseFloat(document.getElementById('cfg-buono-val').value) || 0,
+                buonoOreMin: parseFloat(document.getElementById('cfg-buono-ore').value) || 6,
+                aliquotaInps: parseFloat(document.getElementById('cfg-inps').value) || 9.19,
+                aliquotaIrpef: parseFloat(document.getElementById('cfg-irpef').value) || 18
+            };
+            saveState();
+            renderAll();
+            showToast('Parametri CCNL salvati e ricalcolati');
+        }
+
+        function exportBackupJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
+            const a = document.createElement('a');
+            a.setAttribute("href", dataStr);
+            a.setAttribute("download", `VigilanzaPro_Backup_${new Date().toISOString().slice(0,10)}.json`);
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast('Backup JSON scaricato');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && imported.settings && Array.isArray(imported.shifts)) {
+                        appState = imported;
+                        saveState();
+                        populateSettingsForm();
+                        renderAll();
+                        showToast('Backup ripristinato correttamente');
+                    } else {
+                        showToast('File JSON non valido');
+                    }
+                } catch (err) {
+                    showToast('Errore durante la lettura del file');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function copyMonthlyReport() {
+            const sum = calculateMonthlySummary(currentMonth);
+            const t = sum.totals;
+            const strTot = t.strDiurno + t.strNotturno + t.strFestivo + t.strNotturnoFestivo;
+
+            const text = `🛡️ REPORT SERVIZIO CCNL VIGILANZA - ${currentMonth}\n` +
+                `Regime: ${appState.settings.regime} | Giorni Lav: ${t.workedDays}\n` +
+                `-----------------------------\n` +
+                `• Ore Ordinarie: ${formatHours(sum.oreOrdinarieTotali)} h\n` +
+                `• Notturno Ord.: ${formatHours(t.ordNotturno + t.ordNotturnoFestivo)} h\n` +
+                `• Festivo Ord.: ${formatHours(t.ordFestivo + t.ordNotturnoFestivo)} h\n` +
+                `• Straordinari Tot: ${formatHours(strTot)} h (D:${formatHours(t.strDiurno)} N:${formatHours(t.strNotturno)} F:${formatHours(t.strFestivo + t.strNotturnoFestivo)})\n` +
+                `• Buoni Pasto: ${t.mealVouchers} (${formatEuro(sum.competenze.impBuoniPasto)})\n` +
+                `-----------------------------\n` +
+                `💰 Lordo Stimato: ${formatEuro(sum.lordo)}\n` +
+                `💳 Netto Stimato: ${formatEuro(sum.netto)}`;
+
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('Report mensile copiato negli appunti!');
+        }
+
+        // ------------------------------------------
+        // 9. NAVIGAZIONE TAB & TOAST
+        // ------------------------------------------
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.add('bg-sky-500/15', 'text-sky-400');
+                    btn.classList.remove('text-slate-300');
+                } else {
+                    btn.classList.remove('bg-sky-500/15', 'text-sky-400');
+                    btn.classList.add('text-slate-300');
+                }
+            });
+
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.add('tab-active', 'text-sky-400');
+                    btn.classList.remove('text-slate-400');
+                } else {
+                    btn.classList.remove('tab-active', 'text-sky-400');
+                    btn.classList.add('text-slate-400');
+                }
+            });
+        }
+
+        function showToast(message) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-text').textContent = message;
+            box.classList.remove('opacity-0', 'translate-y-2');
+            setTimeout(() => {
+                box.classList.add('opacity-0', 'translate-y-2');
+            }, 2600);
+        }
+
+        // ------------------------------------------
+        // 10. AVVIO APPLICAZIONE
+        // ------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            const monthPicker = document.getElementById('global-month-picker');
+            monthPicker.value = currentMonth;
+            monthPicker.addEventListener('change', (e) => {
+                currentMonth = e.target.value;
+                renderAll();
+            });
+
+            populateSettingsForm();
+            switchTab('dashboard');
+            renderAll();
+        });
+    </script>
+</body>
+</html>
+```
