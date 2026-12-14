@@ -174,6 +174,9 @@
       background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px; margin-top: 12px; display: none;
     }
+    .pdf-month-chips {
+      display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0;
+    }
     .pdf-preview-list {
       max-height: 200px; overflow-y: auto; margin: 10px 0;
       border-top: 1px solid rgba(255,255,255,0.08);
@@ -390,12 +393,12 @@
     <div class="card">
       <div class="card-title">
         <span>Importa Storico da PDF Calendario</span>
-        <span class="pill pill-purple">Mensile / Annuale</span>
+        <span class="pill pill-purple">Annuale Gen–Dic / Mensile</span>
       </div>
       <label class="pdf-dropzone" for="pdfFileInput">
         <div style="font-size:22px; margin-bottom:4px;">📄</div>
-        <div style="font-weight:700; font-size:13px; color:var(--text);">Seleziona file PDF Turni (Mensile o Annuale)</div>
-        <div class="helper">Supporta esportazioni stile "dicembre 2026" (Giorno/Ora/Luogo) e griglie annuali "2026" (gen-dic)</div>
+        <div style="font-weight:700; font-size:13px; color:var(--text);">Seleziona file PDF Turni (Annuale 12 mesi o Mensile)</div>
+        <div class="helper">Legge tutte le 12 colonne da Gennaio a Dicembre (turni singoli/doppi, riposi, ferie, permessi, festività)</div>
         <input type="file" id="pdfFileInput" accept="application/pdf" onchange="handlePdfUpload(event)" style="display:none;" />
       </label>
 
@@ -404,12 +407,13 @@
           <strong style="font-size:13px;" id="pdfSummaryTitle">Anteprima Importazione</strong>
           <button class="btn btn-danger btn-sm" onclick="cancelPdfPreview()">Annulla</button>
         </div>
+        <div id="pdfMonthChips" class="pdf-month-chips"></div>
         <div id="pdfPreviewList" class="pdf-preview-list"></div>
         <div class="form-group" style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
           <input type="checkbox" id="pdfOverwrite" checked style="width:16px; height:16px;" />
           <label for="pdfOverwrite" style="margin:0; font-size:12px; color:var(--text);">Sovrascrivi eventuali turni già presenti nelle stesse date</label>
         </div>
-        <button class="btn btn-success" onclick="confirmPdfImport()">Importa nello Storico</button>
+        <button class="btn btn-success" onclick="confirmPdfImport()">Importa Tutto nello Storico</button>
       </div>
     </div>
 
@@ -616,7 +620,7 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   }
 
-  const STORAGE_KEY = 'vigilanza_pro_v3';
+  const STORAGE_KEY = 'vigilanza_pro_v4';
   const MONTHS_IT = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
   const MONTHS_FULL_MAP = {
     gennaio: 1, gen: 1, febbraio: 2, feb: 2, marzo: 3, mar: 3, aprile: 4, apr: 4,
@@ -624,7 +628,6 @@
     settembre: 9, set: 9, ottobre: 10, ott: 10, novembre: 11, nov: 11, dicembre: 12, dic: 12
   };
 
-  // Festività nazionali italiane (MM-DD)
   const IT_HOLIDAYS = ['01-01', '01-06', '04-25', '05-01', '06-02', '08-15', '11-01', '12-08', '12-25', '12-26'];
 
   const DEFAULT_CONFIG = {
@@ -666,7 +669,7 @@
   let pendingPdfShifts = [];
 
   function loadState() {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('vigilanza_pro_v2');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('vigilanza_pro_v3') || localStorage.getItem('vigilanza_pro_v2');
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
@@ -692,7 +695,7 @@
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.style.display = 'block';
-    setTimeout(() => t.style.display = 'none', 2200);
+    setTimeout(() => t.style.display = 'none', 2400);
   }
 
   function switchTab(tabId) {
@@ -833,7 +836,6 @@
     let calc = { totalHours: 0, diurneHours: 0, notturneHours: 0, domenicaliHours: 0, festivoNaz: false };
     if (type === 'ordinario' || type === 'riposo_lav') {
       calc = analyzeShiftMinutes(date, start, end, breakMins);
-      // Rileva automaticamente fascia 35% o 40% se notturno o festivo
       if (otTier === 'auto') {
         if (calc.festivoNaz || calc.domenicaliHours > 0) otTier = '40';
         else if (calc.notturneHours > 0) otTier = '35';
@@ -841,7 +843,7 @@
       }
     }
     return {
-      id: Date.now() + Math.floor(Math.random() * 100000),
+      id: Date.now() + Math.floor(Math.random() * 1000000),
       date,
       type,
       start,
@@ -891,7 +893,7 @@
     renderAll();
   }
 
-  // --- PARSER PDF CALENDARIO TURNI (MENSILE E ANNUALE) ---
+  // --- PARSER PDF CALENDARIO TURNI (ANNUALE 12 MESI E MENSILE) ---
   function normalizeTimeStr(t) {
     const parts = t.replace('.', ':').split(':');
     const h = String(parseInt(parts[0], 10)).padStart(2, '0');
@@ -920,8 +922,9 @@
           const str = item.str.trim();
           if (!str) return;
           const x = item.transform[4];
-          const y = viewport.height - item.transform[5] + (p - 1) * 1000;
-          allItems.push({ str, x, y, page: p });
+          const y = viewport.height - item.transform[5] + (p - 1) * 1500;
+          const w = item.width || (str.length * 4);
+          allItems.push({ str, x, y, w, page: p });
         });
       }
 
@@ -946,7 +949,7 @@
     const yearMatch = fullText.match(/\b(202\d|203\d)\b/);
     const year = yearMatch ? parseInt(yearMatch[1], 10) : new Date().getFullYear();
 
-    // Verifica se è il layout annuale (contiene almeno 6 sigle mesi "gen", "feb", "mar"...)
+    // Rileva le intestazioni dei mesi ("gen", "feb", "mar", ..., "dic")
     const monthHeaders = items.filter(i => {
       const low = i.str.toLowerCase();
       return ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'].includes(low);
@@ -970,7 +973,6 @@
     }
     if (!monthNum) monthNum = state.viewMonth + 1;
 
-    // Raggruppa gli elementi per coordinata Y (stessa riga)
     const sorted = [...items].sort((a, b) => a.y - b.y || a.x - b.x);
     const rows = [];
     sorted.forEach(it => {
@@ -983,8 +985,6 @@
     });
 
     const results = [];
-    const dowSet = new Set(['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom']);
-
     rows.forEach(r => {
       const line = r.parts.join(' ').trim();
       const m = line.match(/^(\d{1,2})\s+(lun|mar|mer|gio|ven|sab|dom)\b(.*)$/i);
@@ -995,7 +995,6 @@
       const rest = m[3].trim();
       const dateStr = `${year}-${String(monthNum).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
-      // Cerca fasce orarie tipo 14:00 - 22:00 o 06:00-14:00
       const timeMatches = [...rest.matchAll(/(\d{1,2}[:.]\d{2})\s*[-–]\s*(\d{1,2}[:.]\d{2})/g)];
       if (timeMatches.length > 0) {
         timeMatches.forEach(tm => {
@@ -1031,116 +1030,142 @@
     return results;
   }
 
-  // Formato 2: Esportazione Annuale a 12 colonne (gen - dic)
+  // Formato 2: Esportazione Annuale a 12 colonne (gen - dic completo)
   function parseAnnualGridPdf(items, monthHeaders, year) {
-    // Mappa le 12 colonne mese con la loro coordinata X
-    const cols = [];
-    monthHeaders.forEach(h => {
-      const mNum = MONTHS_FULL_MAP[h.str.toLowerCase()];
-      if (mNum && !cols.some(c => c.month === mNum)) {
-        cols.push({ month: mNum, x: h.x, yHeader: h.y });
-      }
-    });
-    cols.sort((a, b) => a.x - b.x);
-    if (cols.length === 0) return [];
-
-    const minHeaderY = Math.min(...cols.map(c => c.yHeader));
-    const bodyItems = items.filter(i => i.y > minHeaderY + 5);
-
-    // Assegna ogni elemento alla colonna mese più vicina
-    const colBuckets = {};
-    cols.forEach(c => colBuckets[c.month] = []);
-
-    bodyItems.forEach(it => {
-      let bestCol = cols[0];
-      let bestDist = Infinity;
-      cols.forEach(c => {
-        // I testi nella cella sono leggermente a destra del numero giorno (offset ~ +15px)
-        const dist = Math.abs(it.x - (c.x + 12));
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestCol = c;
-        }
-      });
-      if (bestDist < 65) {
-        colBuckets[bestCol.month].push(it);
-      }
-    });
-
+    // Raggruppa per pagina nel caso il PDF annuale abbia più pagine
+    const pages = [...new Set(monthHeaders.map(h => h.page))];
     const results = [];
 
-    Object.entries(colBuckets).forEach(([mStr, mItems]) => {
-      const monthNum = parseInt(mStr, 10);
-      mItems.sort((a, b) => a.y - b.y || a.x - b.x);
+    pages.forEach(pageNum => {
+      const pageHeaders = monthHeaders.filter(h => h.page === pageNum);
+      const cols = [];
+      pageHeaders.forEach(h => {
+        const mNum = MONTHS_FULL_MAP[h.str.toLowerCase()];
+        if (mNum && !cols.some(c => c.month === mNum)) {
+          cols.push({ month: mNum, x: h.x, yHeader: h.y });
+        }
+      });
+      cols.sort((a, b) => a.x - b.x);
+      if (cols.length === 0) return;
 
-      // Trova i numeri giorno 1..31 sul bordo sinistro della colonna
-      const dayMarkers = mItems.filter(it => /^\d{1,2}$/.test(it.str) && parseInt(it.str, 10) >= 1 && parseInt(it.str, 10) <= 31);
-      dayMarkers.sort((a, b) => a.y - b.y);
+      // Calcola i bordi esatti (xMin, xMax) di ogni colonna mese usando il punto medio tra intestazioni adiacenti
+      const avgStep = cols.length > 1 ? (cols[cols.length - 1].x - cols[0].x) / (cols.length - 1) : 65;
+      for (let i = 0; i < cols.length; i++) {
+        cols[i].xMin = i === 0 ? cols[i].x - avgStep * 0.25 : (cols[i - 1].x + cols[i].x) / 2 - 2;
+        cols[i].xMax = i === cols.length - 1 ? cols[i].x + avgStep * 1.15 : (cols[i].x + cols[i + 1].x) / 2 - 2;
+      }
 
-      for (let idx = 0; idx < dayMarkers.length; idx++) {
-        const dm = dayMarkers[idx];
-        const day = parseInt(dm.str, 10);
-        const yMin = dm.y - 4;
-        const yMax = (idx + 1 < dayMarkers.length) ? dayMarkers[idx + 1].y - 3 : dm.y + 24;
+      const minHeaderY = Math.min(...cols.map(c => c.yHeader));
+      const bodyItems = items.filter(i => i.page === pageNum && i.y > minHeaderY + 4);
 
-        const cellTexts = mItems
-          .filter(it => it !== dm && it.y >= yMin && it.y < yMax)
-          .map(it => it.str)
-          .join(' ')
-          .trim();
+      cols.forEach(col => {
+        const colItems = bodyItems.filter(it => it.x >= col.xMin && it.x < col.xMax);
+        if (colItems.length === 0) return;
 
-        if (!cellTexts) continue;
-        const dateStr = `${year}-${String(monthNum).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        // Trova la coordinata X tipica dei numeri giorno (1..31) sul bordo sinistro della colonna
+        const pureNums = colItems.filter(it => /^\d{1,2}$/.test(it.str) && parseInt(it.str, 10) >= 1 && parseInt(it.str, 10) <= 31);
+        pureNums.sort((a, b) => a.x - b.x);
+        const dayAnchorX = pureNums.length > 0 ? pureNums[0].x : col.x;
 
-        // Riconosce turni compatti tipo 14-22, 06-14, 6-18, 8-20, 7-15, 9:30-13:30
-        const rangeMatches = [...cellTexts.matchAll(/(\d{1,2}(?:[:.]\d{2})?)\s*[-–]\s*(\d{1,2}(?:[:.]\d{2})?)/g)];
-        if (rangeMatches.length > 0) {
-          rangeMatches.forEach(rm => {
-            const start = normalizeTimeStr(rm[1]);
-            const end = normalizeTimeStr(rm[2]);
+        // I marker giorno sono i numeri 1..31 vicini al bordo sinistro della colonna (entro +8px)
+        const dayMarkers = pureNums
+          .filter(it => Math.abs(it.x - dayAnchorX) <= 8)
+          .sort((a, b) => a.y - b.y);
+
+        // Deduplica eventuali doppi marker sulla stessa riga Y
+        const uniqueMarkers = [];
+        dayMarkers.forEach(dm => {
+          const last = uniqueMarkers[uniqueMarkers.length - 1];
+          if (!last || Math.abs(last.y - dm.y) > 4) {
+            uniqueMarkers.push(dm);
+          }
+        });
+
+        for (let idx = 0; idx < uniqueMarkers.length; idx++) {
+          const dm = uniqueMarkers[idx];
+          const day = parseInt(dm.str, 10);
+          const yMin = dm.y - 4.5;
+          const yMax = (idx + 1 < uniqueMarkers.length) ? uniqueMarkers[idx + 1].y - 3.5 : dm.y + 26;
+
+          const cellItems = colItems
+            .filter(it => it !== dm && it.y >= yMin && it.y < yMax)
+            .sort((a, b) => a.y - b.y || a.x - b.x);
+
+          const cellText = cellItems.map(it => it.str).join(' ').trim();
+          if (!cellText) continue;
+
+          const dateStr = `${year}-${String(col.month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+          // 1. Cerca uno o più turni orari (es. "14-22", "06-14", "6-18", "8:30-13:30 14:30-16:45")
+          const rangeMatches = [...cellText.matchAll(/(\d{1,2}(?:[:.]\d{2})?)\s*[-–]\s*(\d{1,2}(?:[:.]\d{2})?)/g)];
+          if (rangeMatches.length > 0) {
+            rangeMatches.forEach(rm => {
+              const start = normalizeTimeStr(rm[1]);
+              const end = normalizeTimeStr(rm[2]);
+              results.push(buildShiftObject({
+                date: dateStr,
+                type: 'ordinario',
+                start,
+                end,
+                otTier: 'auto',
+                note: 'Storico Annuale PDF',
+                ticket: true
+              }));
+            });
+          } else if (/riposo/i.test(cellText)) {
+            results.push(buildShiftObject({ date: dateStr, type: 'riposo', note: 'Riposo (PDF)' }));
+          } else if (/ferie/i.test(cellText)) {
+            results.push(buildShiftObject({ date: dateStr, type: 'ferie', note: 'Ferie (PDF)' }));
+          } else if (/permesso/i.test(cellText)) {
             results.push(buildShiftObject({
               date: dateStr,
-              type: 'ordinario',
-              start,
-              end,
-              otTier: 'auto',
-              note: 'Storico Annuale PDF',
-              ticket: true
+              type: 'permesso',
+              permessoOre: state.config.dailyHours,
+              note: 'Permesso (PDF)'
             }));
-          });
-        } else if (/riposo/i.test(cellTexts)) {
-          results.push(buildShiftObject({ date: dateStr, type: 'riposo', note: 'Riposo (PDF)' }));
-        } else if (/ferie/i.test(cellTexts)) {
-          results.push(buildShiftObject({ date: dateStr, type: 'ferie', note: 'Ferie (PDF)' }));
-        } else if (/permesso/i.test(cellTexts)) {
-          results.push(buildShiftObject({
-            date: dateStr,
-            type: 'permesso',
-            permessoOre: state.config.dailyHours,
-            note: 'Permesso (PDF)'
-          }));
+          } else if (/festivit/i.test(cellText)) {
+            results.push(buildShiftObject({
+              date: dateStr,
+              type: 'permesso',
+              permessoOre: state.config.dailyHours,
+              note: 'Festività goduta (PDF)'
+            }));
+          }
         }
-      }
+      });
     });
 
+    results.sort((a, b) => a.date.localeCompare(b.date));
     return results;
   }
 
   function renderPdfPreview(list) {
     const box = document.getElementById('pdfPreviewBox');
     const title = document.getElementById('pdfSummaryTitle');
+    const chipsEl = document.getElementById('pdfMonthChips');
     const listEl = document.getElementById('pdfPreviewList');
 
     const workCount = list.filter(s => s.type === 'ordinario').length;
     const restCount = list.filter(s => s.type === 'riposo').length;
     const leaveCount = list.filter(s => ['ferie', 'permesso'].includes(s.type)).length;
 
-    title.textContent = `Trovati ${list.length} eventi (${workCount} turni, ${restCount} riposi, ${leaveCount} ferie/perm.)`;
-    listEl.innerHTML = list.slice(0, 60).map(s => {
+    // Riepilogo conteggio per ogni mese letto (Gen..Dic)
+    const perMonth = {};
+    list.forEach(s => {
+      const mIdx = parseInt(s.date.split('-')[1], 10) - 1;
+      perMonth[mIdx] = (perMonth[mIdx] || 0) + 1;
+    });
+    chipsEl.innerHTML = Object.keys(perMonth)
+      .sort((a, b) => Number(a) - Number(b))
+      .map(mIdx => `<span class="pill pill-blue">${MONTHS_IT[mIdx]}: ${perMonth[mIdx]}</span>`)
+      .join('');
+
+    title.textContent = `Letti ${list.length} eventi (${workCount} turni, ${restCount} riposi, ${leaveCount} ferie/perm.)`;
+    listEl.innerHTML = list.slice(0, 80).map(s => {
       const dFmt = s.date.split('-').reverse().join('/');
-      const desc = s.type === 'ordinario' ? `${s.start} - ${s.end} (${s.calc.totalHours}h)` : s.type.toUpperCase();
+      const desc = s.type === 'ordinario' ? `${s.start} - ${s.end} (${s.calc.totalHours}h)` : `${s.type.toUpperCase()} (${s.note})`;
       return `<div class="pdf-preview-row"><span><strong>${dFmt}</strong></span><span>${desc}</span></div>`;
-    }).join('') + (list.length > 60 ? `<div style="text-align:center; color:var(--muted); padding-top:6px;">...e altri ${list.length - 60} giorni</div>` : '');
+    }).join('') + (list.length > 80 ? `<div style="text-align:center; color:var(--muted); padding-top:6px;">...e altri ${list.length - 80} giorni</div>` : '');
 
     box.style.display = 'block';
   }
@@ -1162,7 +1187,6 @@
     state.shifts.push(...pendingPdfShifts);
     state.shifts.sort((a, b) => b.date.localeCompare(a.date));
 
-    // Sposta la vista sul primo mese importato
     const firstDate = pendingPdfShifts[0].date.split('-');
     state.viewYear = parseInt(firstDate[0], 10);
     state.viewMonth = parseInt(firstDate[1], 10) - 1;
@@ -1171,7 +1195,7 @@
     cancelPdfPreview();
     saveState();
     renderAll();
-    showToast(`Importati ${count} giorni nello storico!`);
+    showToast(`Importati ${count} eventi da Gen a Dic!`);
   }
 
   // Calcolo IRPEF mensile progressiva + Detrazioni Lavoro Dipendente (art. 13 TUIR)
@@ -1378,10 +1402,13 @@
           detail = s.note || 'Indennità V030GR';
         } else if (s.type === 'ferie') {
           badge = `<span class="pill pill-green">Ferie Godute (1 gg)</span>`;
+          detail = s.note || '';
         } else if (s.type === 'permesso') {
           badge = `<span class="pill pill-purple">Permesso / Ex-Fest (${s.permessoOre}h)</span>`;
+          detail = s.note || '';
         } else {
           badge = `<span class="pill pill-blue">${s.type.toUpperCase()}</span>`;
+          detail = s.note || '';
         }
 
         return `
