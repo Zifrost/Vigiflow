@@ -2,1597 +2,781 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Vigilanza Pro — Turni & Busta Paga CCNL</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dublino 4 Giorni • Itinerario Interattivo (19–22)</title>
+  <meta name="theme-color" content="#065f46" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-2: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --accent: #8b5cf6;
-      --radius: 14px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 84px;
-      line-height: 1.45;
-      -webkit-tap-highlight-color: transparent;
-    }
-    header {
-      background: rgba(17, 24, 39, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .badge-shield {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: linear-gradient(135deg, #1d4ed8, #3b82f6);
-      display: grid; place-items: center; font-weight: 800; font-size: 16px;
-      box-shadow: 0 4px 12px rgba(59,130,246,0.35);
-    }
-    .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
-    .brand span { font-size: 11px; color: var(--muted); display: block; }
-    .month-picker {
-      display: flex; align-items: center; gap: 6px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      padding: 6px 10px; border-radius: 10px; font-size: 13px; font-weight: 600;
-    }
-    .month-picker button {
-      background: none; border: none; color: var(--text); font-size: 16px; cursor: pointer; padding: 0 4px;
-    }
-    main { max-width: 760px; margin: 0 auto; padding: 16px; }
-    .section { display: none; animation: fadeIn 0.2s ease; }
-    .section.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .card-title {
-      font-size: 13px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.6px; color: var(--muted); margin-bottom: 12px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .preset-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
-    }
-    .preset-btn {
-      background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text); border-radius: 10px; padding: 10px 6px;
-      font-size: 13px; font-weight: 700; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-      transition: all 0.15s;
-    }
-    .preset-btn:active, .preset-btn.selected {
-      background: rgba(59, 130, 246, 0.2); border-color: var(--primary); color: #93c5fd;
-    }
-    .preset-btn span { font-size: 10px; font-weight: 500; color: var(--muted); }
-
-    .stat-box {
-      background: var(--surface-2); border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 12px; padding: 12px;
-    }
-    .stat-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-    .stat-val { font-size: 19px; font-weight: 800; color: var(--text); }
-    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .text-success { color: var(--success); }
-    .text-warning { color: var(--warning); }
-    .text-danger { color: var(--danger); }
-    .text-primary { color: #60a5fa; }
-
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
-    input, select, textarea {
-      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text); padding: 10px 12px; border-radius: 10px;
-      font-size: 14px; outline: none; transition: border 0.15s;
-    }
-    input:focus, select:focus { border-color: var(--primary); }
-    .form-group { margin-bottom: 12px; }
-
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      background: var(--primary); color: #fff; border: none; border-radius: 10px;
-      padding: 11px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
-      width: 100%; transition: background 0.15s;
-    }
-    .btn:hover { background: var(--primary-hover); }
-    .btn-secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
-    .btn-success { background: #059669; color: #fff; }
-    .btn-danger { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; }
-    .btn-sm { padding: 7px 11px; font-size: 12px; width: auto; }
-
-    .shift-item {
-      background: var(--surface-2); border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 12px; padding: 12px; margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .shift-date { font-weight: 700; font-size: 14px; }
-    .shift-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
-    .pill {
-      display: inline-block; padding: 2px 8px; border-radius: 999px;
-      font-size: 11px; font-weight: 600; margin-right: 4px; margin-top: 4px;
-    }
-    .pill-blue { background: rgba(59,130,246,0.2); color: #93c5fd; }
-    .pill-purple { background: rgba(139,92,246,0.2); color: #c4b5fd; }
-    .pill-amber { background: rgba(245,158,11,0.2); color: #fcd34d; }
-    .pill-green { background: rgba(16,185,129,0.2); color: #6ee7b7; }
-    .pill-red { background: rgba(239,68,68,0.2); color: #fca5a5; }
-
-    .pay-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
-      font-size: 13px;
-    }
-    .pay-row:last-child { border-bottom: none; }
-    .pay-row.total {
-      font-weight: 800; font-size: 15px; border-top: 1px solid var(--border);
-      padding-top: 12px; margin-top: 4px;
-    }
-
-    .doc-item {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--surface-2); padding: 12px; border-radius: 12px;
-      margin-bottom: 10px; border-left: 4px solid var(--success);
-    }
-    .doc-item.warn { border-left-color: var(--warning); }
-    .doc-item.exp { border-left-color: var(--danger); }
-
-    .pdf-dropzone {
-      border: 2px dashed var(--border); border-radius: 12px; padding: 16px;
-      text-align: center; background: rgba(30, 41, 59, 0.5); cursor: pointer;
-      transition: border-color 0.2s;
-    }
-    .pdf-dropzone:hover { border-color: var(--primary); }
-    .pdf-preview-box {
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px; margin-top: 12px; display: none;
-    }
-    .pdf-month-chips {
-      display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0;
-    }
-    .pdf-preview-list {
-      max-height: 200px; overflow-y: auto; margin: 10px 0;
-      border-top: 1px solid rgba(255,255,255,0.08);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      padding: 6px 0; font-size: 12px;
-    }
-    .pdf-preview-row {
-      display: flex; justify-content: space-between; padding: 4px 2px;
-      border-bottom: 1px solid rgba(255,255,255,0.04);
-    }
-
-    nav.bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(17, 24, 39, 0.96); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 8px 4px 12px; z-index: 50;
-    }
-    .nav-btn {
-      background: none; border: none; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 11px; font-weight: 600; cursor: pointer;
-    }
-    .nav-btn.active { color: #60a5fa; }
-    .nav-icon { font-size: 18px; }
-    .toast {
-      position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
-      background: #10b981; color: #064e3b; font-weight: 700; font-size: 13px;
-      padding: 9px 16px; border-radius: 999px; z-index: 100;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.4); display: none;
-    }
-    .helper { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .tab-active { background-color: #065f46; color: #ffffff; box-shadow: 0 4px 12px rgba(6, 95, 70, 0.25); }
+    .card-completed { opacity: 0.72; background-color: #f1f5f9; }
+    .card-completed h3 { text-decoration: line-through; color: #64748b; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col">
 
-<header>
-  <div class="brand">
-    <div class="badge-shield">GP</div>
-    <div>
-      <h1>Vigilanza Pro</h1>
-      <span id="headerSubtitle">CCNL Vigilanza • Ciclo 5+1</span>
-    </div>
-  </div>
-  <div class="month-picker">
-    <button onclick="changeMonth(-1)">‹</button>
-    <span id="currentMonthLabel">Dic 2026</span>
-    <button onclick="changeMonth(1)">›</button>
-  </div>
-</header>
-
-<div id="toast" class="toast">Salvato!</div>
-
-<main>
-  <!-- 1. DASHBOARD -->
-  <section id="sec-home" class="section active">
-    <div class="card">
-      <div class="card-title">
-        <span>Riepilogo Mese Corrente</span>
-        <span id="cycleBadge" class="pill pill-blue">5+1 (7h15m)</span>
-      </div>
-      <div class="grid-2" style="margin-bottom:10px;">
-        <div class="stat-box">
-          <div class="stat-label">Netto Stimato</div>
-          <div class="stat-val text-success" id="dashNetto">€ 0,00</div>
-          <div class="stat-sub" id="dashLordo">Lordo: € 0,00</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Ore Lavorate</div>
-          <div class="stat-val" id="dashOreTot">0,00 h</div>
-          <div class="stat-sub" id="dashStraord">Straord: 0,00 h</div>
-        </div>
-      </div>
-      <div class="grid-3">
-        <div class="stat-box">
-          <div class="stat-label">Diurna / Dom.</div>
-          <div class="stat-val text-primary" id="dashIndOre" style="font-size:15px;">0h / 0h</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Ticket Pasto</div>
-          <div class="stat-val text-warning" id="dashTicket" style="font-size:15px;">0 gg</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Turni Inseriti</div>
-          <div class="stat-val" id="dashTurniCount" style="font-size:15px;">0</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>Ratei Residui (Ferie & Ex-Festività)</span>
-      </div>
-      <div class="grid-2">
-        <div class="stat-box">
-          <div class="stat-label">Saldo Ferie (gg)</div>
-          <div class="stat-val text-primary" id="dashFerieSaldo">29,67</div>
-          <div class="stat-sub">+2,167 gg/mese</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Saldo Ex-Festività (ore)</div>
-          <div class="stat-val text-primary" id="dashExFestSaldo">3,97</div>
-          <div class="stat-sub">+2,667 h/mese</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>Stato Titoli & Scadenze GpG</span>
-        <button class="btn btn-secondary btn-sm" onclick="switchTab('docs')">Gestisci</button>
-      </div>
-      <div id="dashDocsAlert"></div>
-    </div>
-
-    <button class="btn" onclick="switchTab('shifts')">+ Registra Turno / Importa PDF</button>
-  </section>
-
-  <!-- 2. REGISTRO TURNI & IMPORT PDF -->
-  <section id="sec-shifts" class="section">
-    <div class="card">
-      <div class="card-title"><span>Nuovo Turno o Giustificativo</span></div>
-
-      <label>Turni Rapidi Preimpostati</label>
-      <div class="preset-grid">
-        <button type="button" class="preset-btn" onclick="applyShiftPreset('06:00', '14:00', this)">
-          06:00 – 14:00
-          <span>8 ore</span>
-        </button>
-        <button type="button" class="preset-btn" onclick="applyShiftPreset('06:00', '18:00', this)">
-          06:00 – 18:00
-          <span>12 ore</span>
-        </button>
-        <button type="button" class="preset-btn" onclick="applyShiftPreset('08:00', '20:00', this)">
-          08:00 – 20:00
-          <span>12 ore</span>
-        </button>
-        <button type="button" class="preset-btn" onclick="applyShiftPreset('07:00', '14:00', this)">
-          07:00 – 14:00
-          <span>7 ore</span>
-        </button>
-        <button type="button" class="preset-btn" onclick="applyShiftPreset('14:00', '21:00', this)">
-          14:00 – 21:00
-          <span>7 ore</span>
-        </button>
-      </div>
-
-      <div class="grid-2">
-        <div class="form-group">
-          <label>Data Inizio</label>
-          <input type="date" id="shiftDate" />
-        </div>
-        <div class="form-group">
-          <label>Tipologia Giornata</label>
-          <select id="shiftType" onchange="toggleShiftInputs()">
-            <option value="ordinario">Turno Ordinario Lavorato</option>
-            <option value="riposo_lav">Prestazione su Riposo (V141GR)</option>
-            <option value="mancato_riposo">Mancato Riposo (V08500)</option>
-            <option value="risarc_riposo">Risarcimento Riposo Rec. 30%</option>
-            <option value="riposo">Riposo Settimanale / Compensativo</option>
-            <option value="ferie">Ferie Godute (1 gg)</option>
-            <option value="permesso">Permesso / Ex-Festività (ore)</option>
-            <option value="malattia">Malattia / Infortunio</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="timeInputs">
-        <div class="grid-3">
-          <div class="form-group">
-            <label>Inizio Turno</label>
-            <input type="time" id="shiftStart" value="06:00" />
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-4 sm:py-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 text-emerald-200 text-xs font-semibold uppercase tracking-wider">
+            <span>🇮🇪 Guida di Viaggio Interattiva</span>
+            <span>•</span>
+            <span>4 Giorni / 3 Notti</span>
           </div>
-          <div class="form-group">
-            <label>Fine Turno</label>
-            <input type="time" id="shiftEnd" value="14:00" />
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">Dublino Express: 19 – 22</h1>
+          <p class="text-emerald-100 text-xs sm:text-sm mt-0.5">Arrivo il 19 mattina • Partenza il 22 pomeriggio</p>
+        </div>
+
+        <!-- Progress & Quick Actions -->
+        <div class="flex items-center gap-3 bg-emerald-950/50 border border-emerald-700/60 rounded-xl px-3.5 py-2.5">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold">Avanzamento Tappe</div>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span id="progress-text" class="text-lg font-bold">0 / 0</span>
+              <span id="progress-pct" class="text-xs bg-emerald-500/20 text-emerald-200 px-2 py-0.5 rounded-full font-semibold">0%</span>
+            </div>
           </div>
-          <div class="form-group">
-            <label>Pausa (min)</label>
-            <input type="number" id="shiftBreak" value="0" min="0" step="5" />
+          <div class="h-8 w-px bg-emerald-700/60 mx-1"></div>
+          <div class="text-right">
+            <div class="text-[11px] uppercase tracking-wider text-amber-300 font-semibold">Stima Extra</div>
+            <div id="budget-total" class="text-lg font-bold text-amber-200">€0</div>
           </div>
         </div>
-        <div class="grid-2">
-          <div class="form-group">
-            <label>Fascia Straordinario</label>
-            <select id="otTier">
-              <option value="30">Straordinario Diurno 30% (€ 11,36/h)</option>
-              <option value="35">Straordinario Notturno/Fest. 35% (€ 11,79/h)</option>
-              <option value="40">Straordinario Festivo/Notturno 40% (€ 12,23/h)</option>
+      </div>
+
+      <!-- Day Selector Tabs -->
+      <nav class="flex gap-2 overflow-x-auto no-scrollbar pt-4 pb-1" id="day-tabs" aria-label="Giorni itinerario"></nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+    <!-- Filter & Search Bar -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-1.5" id="category-filters">
+        <button data-cat="all" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition">Tutte</button>
+        <button data-cat="cultura" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🏛️ Cultura & Storia</button>
+        <button data-cat="food" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🍺 Pub & Cibo</button>
+        <button data-cat="natura" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🌊 Passeggiate & Costa</button>
+        <button data-cat="logistica" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">✈️ Logistica</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openChecklistModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+          🎒 Checklist & Info Utili
+        </button>
+        <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 transition shadow-sm">
+          + Aggiungi Tappa
+        </button>
+      </div>
+    </section>
+
+    <!-- Day Overview Banner -->
+    <section id="day-header" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5"></section>
+
+    <!-- Timeline List -->
+    <section id="timeline-container" class="space-y-3.5"></section>
+
+    <!-- Personal Notes for the Day -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+          📝 Note Personali del Giorno
+        </h3>
+        <span id="note-saved-badge" class="text-xs text-emerald-600 font-medium opacity-0 transition-opacity">Salvato in locale ✓</span>
+      </div>
+      <textarea id="day-notes" rows="3" placeholder="Scrivi qui orari voli, indirizzo alloggio, ristoranti prenotati o promemoria..." class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition"></textarea>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-10">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Dati salvati automaticamente nel browser (LocalStorage) • Pronto per GitHub Pages</span>
+      <button onclick="resetItinerary()" class="text-rose-600 hover:underline font-medium">Ripristina itinerario originale</button>
+    </div>
+  </footer>
+
+  <!-- Modal: Add Custom Stop -->
+  <div id="add-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Aggiungi Tappa Personalizzata</h3>
+        <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <form id="add-stop-form" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Orario</label>
+            <input type="text" id="new-time" placeholder="es. 16:30" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Categoria</label>
+            <select id="new-cat" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+              <option value="cultura">🏛️ Cultura & Storia</option>
+              <option value="food">🍺 Pub & Cibo</option>
+              <option value="natura">🌊 Passeggiate & Costa</option>
+              <option value="logistica">✈️ Logistica</option>
             </select>
           </div>
-          <div class="form-group">
-            <label>Postazione / Note</label>
-            <input type="text" id="shiftNote" placeholder="Es. Generali Lingotto P4" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Titolo Tappa</label>
+          <input type="text" id="new-title" placeholder="es. Visita a St. Michan's Church" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Zona / Indirizzo (per Google Maps)</label>
+          <input type="text" id="new-location" placeholder="es. Church Street, Dublin 7" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Costo Stimato (€)</label>
+            <input type="number" id="new-cost" value="0" min="0" step="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Prenotazione?</label>
+            <select id="new-booking" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+              <option value="No">Libero / Sul posto</option>
+              <option value="Consigliata">Consigliata online</option>
+              <option value="Obbligatoria">Obbligatoria online</option>
+            </select>
           </div>
         </div>
-        <div class="form-group" style="display:flex; align-items:center; gap:8px;">
-          <input type="checkbox" id="shiftTicket" checked style="width:18px; height:18px;" />
-          <label for="shiftTicket" style="margin:0; color:var(--text);">Matura Ticket Restaurant (€ <span id="ticketValPreview">7,00</span>)</label>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Descrizione / Consigli</label>
+          <textarea id="new-desc" rows="2" placeholder="Dettagli utili, cosa vedere o ordinare..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
         </div>
-      </div>
-
-      <div id="permessoInputs" style="display:none;">
-        <div class="form-group">
-          <label>Ore Permesso / Ex-Festività usufruite</label>
-          <input type="number" id="permessoOre" value="7.25" step="0.25" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100">Annulla</button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-700 text-white hover:bg-emerald-800">Salva Tappa</button>
         </div>
-      </div>
-
-      <button class="btn" onclick="addShift()">Salva nel Registro</button>
+      </form>
     </div>
+  </div>
 
-    <!-- IMPORTAZIONE PDF STORICO -->
-    <div class="card">
-      <div class="card-title">
-        <span>Importa Storico da PDF Calendario</span>
-        <span class="pill pill-purple">Annuale Gen–Dic / Mensile</span>
+  <!-- Modal: Checklist & Dublin Tips -->
+  <div id="checklist-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">🎒 Checklist & Consigli Pratici Dublino</h3>
+        <button onclick="closeChecklistModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
       </div>
-      <label class="pdf-dropzone" for="pdfFileInput">
-        <div style="font-size:22px; margin-bottom:4px;">📄</div>
-        <div style="font-weight:700; font-size:13px; color:var(--text);">Seleziona file PDF Turni (Annuale 12 mesi o Mensile)</div>
-        <div class="helper">Legge tutte le 12 colonne da Gennaio a Dicembre (turni singoli/doppi, riposi, ferie, permessi, festività)</div>
-        <input type="file" id="pdfFileInput" accept="application/pdf" onchange="handlePdfUpload(event)" style="display:none;" />
-      </label>
 
-      <div id="pdfPreviewBox" class="pdf-preview-box">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="font-size:13px;" id="pdfSummaryTitle">Anteprima Importazione</strong>
-          <button class="btn btn-danger btn-sm" onclick="cancelPdfPreview()">Annulla</button>
+      <div class="space-y-4 text-sm">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+          <h4 class="font-bold text-emerald-900 mb-1.5">🎟️ Prenotazioni da fare in anticipo</h4>
+          <ul class="space-y-1 text-emerald-800 text-xs list-disc pl-4">
+            <li><strong>Trinity College (Book of Kells):</strong> Fascia oraria obbligatoria online.</li>
+            <li><strong>Guinness Storehouse:</strong> Biglietti con prezzo dinamico, conviene bloccare lo slot online.</li>
+            <li><strong>Kilmainham Gaol (opzionale):</strong> Esaurisce con settimane di anticipo (rilasciano alcuni biglietti la mattina stessa alle 9:00).</li>
+          </ul>
         </div>
-        <div id="pdfMonthChips" class="pdf-month-chips"></div>
-        <div id="pdfPreviewList" class="pdf-preview-list"></div>
-        <div class="form-group" style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-          <input type="checkbox" id="pdfOverwrite" checked style="width:16px; height:16px;" />
-          <label for="pdfOverwrite" style="margin:0; font-size:12px; color:var(--text);">Sovrascrivi eventuali turni già presenti nelle stesse date</label>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+          <h4 class="font-bold text-amber-900 mb-1.5">🚌 Trasporti Aeroporto & Città</h4>
+          <ul class="space-y-1 text-amber-900 text-xs list-disc pl-4">
+            <li><strong>Aeroporto ↔ Centro:</strong> Bus espressi <em>Dublin Express</em> o <em>Aircoach</em> (circa 25–35 min fino a O'Connell St / Temple Bar / Trinity).</li>
+            <li><strong>TFI Leap Card:</strong> Ricaricabile (o Leap Visitor Card 72h) valida su bus, tram Luas e treni costieri DART (incluso Howth).</li>
+          </ul>
         </div>
-        <button class="btn btn-success" onclick="confirmPdfImport()">Importa Tutto nello Storico</button>
-      </div>
-    </div>
 
-    <div class="card">
-      <div class="card-title">
-        <span>Turni del Mese (<span id="listMonthLabel"></span>)</span>
-        <button class="btn btn-danger btn-sm" onclick="clearMonthShifts()">Svuota Mese</button>
-      </div>
-      <div id="shiftsList"></div>
-    </div>
-  </section>
-
-  <!-- 3. SIMULATORE BUSTA PAGA -->
-  <section id="sec-pay" class="section">
-    <div class="card">
-      <div class="card-title">
-        <span>Cedolino Previsionale (Modello Sicuritalia / CCNL)</span>
-        <button class="btn btn-secondary btn-sm" onclick="copyReport()">Copia Report</button>
-      </div>
-      <div id="payslipBreakdown"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span>Confronto con Busta Paga Reale</span></div>
-      <div class="grid-2">
-        <div class="form-group">
-          <label>Netto Ricevuto sul Conto (€)</label>
-          <input type="number" id="realNetInput" placeholder="Es. 1697.00" step="0.01" oninput="updatePayslip()" />
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Differenza (Reale - Stimato)</div>
-          <div class="stat-val" id="diffNetVal">€ 0,00</div>
-          <div class="stat-sub" id="diffNetHint">Inserisci il netto accreditato</div>
+        <div>
+          <h4 class="font-bold text-slate-800 mb-2">✅ Cosa mettere nello zaino</h4>
+          <div id="checklist-items" class="space-y-2"></div>
         </div>
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- 4. SCADENZIARIO GPG -->
-  <section id="sec-docs" class="section">
-    <div class="card">
-      <div class="card-title"><span>Nuova Scadenza Operativa / Titolo</span></div>
-      <div class="grid-2">
-        <div class="form-group">
-          <label>Documento / Adempimento</label>
-          <input type="text" id="docName" placeholder="Es. Poligono Quadrimestrale" />
-        </div>
-        <div class="form-group">
-          <label>Data Scadenza</label>
-          <input type="date" id="docDate" />
-        </div>
-      </div>
-      <button class="btn" onclick="addDoc()">Aggiungi Scadenza</button>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span>Scadenze Monitorate</span></div>
-      <div id="docsList"></div>
-    </div>
-  </section>
-
-  <!-- 5. PARAMETRI CCNL & BUSTA PAGA -->
-  <section id="sec-settings" class="section">
-    <div class="card">
-      <div class="card-title"><span>Regime Orario CCNL</span></div>
-      <div class="grid-2">
-        <div class="form-group">
-          <label>Sistema Turnazione</label>
-          <select id="cfgCycle" onchange="applyCyclePreset()">
-            <option value="5+1">Ciclo 5+1 (7h 15m = 7,25h/gg)</option>
-            <option value="6+1">Ciclo 6+1 (6h 40m = 6,67h/gg)</option>
-            <option value="custom">Personalizzato (es. 8,00h/gg)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Ore Ordinarie Giornaliere</label>
-          <input type="number" id="cfgDailyHours" step="0.01" value="7.25" />
-        </div>
-      </div>
-      <div class="helper">Nel 5+1 l'orario ordinario standard è 7,25 ore (7h 15m); oltre tale soglia scatta lo straordinario.</div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span>Elementi Retributivi (Calibrati su Cedolino)</span></div>
-      <div class="grid-2">
-        <div class="form-group">
-          <label>Stipendio Base Mensile (€)</label>
-          <input type="number" id="cfgBase" step="0.01" value="1468.88" />
-        </div>
-        <div class="form-group">
-          <label>Scatti Anzianità (€)</label>
-          <input type="number" id="cfgScatti" step="0.01" value="42.26" />
-        </div>
-        <div class="form-group">
-          <label>Divisore Orario</label>
-          <input type="number" id="cfgDivOrario" step="1" value="173" />
-        </div>
-        <div class="form-group">
-          <label>Divisore Giornaliero</label>
-          <input type="number" id="cfgDivGiorni" step="1" value="26" />
-        </div>
-      </div>
-
-      <div class="card-title" style="margin-top:10px;"><span>Indennità & Tariffe Straordinari</span></div>
-      <div class="grid-2">
-        <div class="form-group">
-          <label>Ind. Diurna Normale (€/h)</label>
-          <input type="number" id="cfgIndDiurna" step="0.01" value="2.53" />
-        </div>
-        <div class="form-group">
-          <label>Ind. Ore Domenicali (€/h)</label>
-          <input type="number" id="cfgIndDom" step="0.01" value="0.71" />
-        </div>
-        <div class="form-group">
-          <label>Straordinario 30% (€/h)</label>
-          <input type="number" id="cfgStr30" step="0.00001" value="11.35539" />
-        </div>
-        <div class="form-group">
-          <label>Straordinario 35% (€/h)</label>
-          <input type="number" id="cfgStr35" step="0.00001" value="11.79213" />
-        </div>
-        <div class="form-group">
-          <label>Straordinario 40% (€/h)</label>
-          <input type="number" id="cfgStr40" step="0.00001" value="12.22888" />
-        </div>
-        <div class="form-group">
-          <label>Valore Buono Pasto (€)</label>
-          <input type="number" id="cfgTicketVal" step="0.01" value="7.00" />
-        </div>
-        <div class="form-group">
-          <label>Prestaz. Riposo / Festivo (€/gg)</label>
-          <input type="number" id="cfgPrestRiposo" step="0.01" value="81.37" />
-        </div>
-        <div class="form-group">
-          <label>Mancato Riposo (€/gg)</label>
-          <input type="number" id="cfgMancatoRiposo" step="0.01" value="49.40" />
-        </div>
-      </div>
-
-      <div class="card-title" style="margin-top:10px;"><span>Trattenute Previdenziali, Fondi & Fisco</span></div>
-      <div class="grid-2">
-        <div class="form-group">
-          <label>INPS Totale % (IVS+CIG+FIS)</label>
-          <input type="number" id="cfgInpsPerc" step="0.001" value="9.757" />
-        </div>
-        <div class="form-group">
-          <label>FON.TE. Dipendente %</label>
-          <input type="number" id="cfgFontePerc" step="0.01" value="2.00" />
-        </div>
-        <div class="form-group">
-          <label>Sindacato + Ass. Sanitaria (€/mese)</label>
-          <input type="number" id="cfgFisseTratt" step="0.01" value="17.63" />
-        </div>
-        <div class="form-group">
-          <label>Addizionali Reg. + Com. (€/mese)</label>
-          <input type="number" id="cfgAddizionali" step="0.01" value="65.10" />
-        </div>
-        <div class="form-group">
-          <label>Saldo Ferie Iniziale (gg)</label>
-          <input type="number" id="cfgFerieInit" step="0.01" value="29.67" />
-        </div>
-        <div class="form-group">
-          <label>Saldo Ex-Festività Iniziale (h)</label>
-          <input type="number" id="cfgExFestInit" step="0.01" value="3.97" />
-        </div>
-      </div>
-
-      <button class="btn" onclick="saveSettings()">Salva Parametri CCNL</button>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span>Backup & Ripristino Dati</span></div>
-      <div class="grid-2">
-        <button class="btn btn-secondary" onclick="exportBackup()">Esporta JSON</button>
-        <label class="btn btn-secondary" style="margin:0; cursor:pointer;">
-          Importa JSON
-          <input type="file" accept=".json" onchange="importBackup(event)" style="display:none;" />
-        </label>
-      </div>
-    </div>
-  </section>
-</main>
-
-<nav class="bottom-nav">
-  <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
-    <span class="nav-icon">🛡️</span><span>Home</span>
-  </button>
-  <button class="nav-btn" data-tab="shifts" onclick="switchTab('shifts')">
-    <span class="nav-icon">🕒</span><span>Turni</span>
-  </button>
-  <button class="nav-btn" data-tab="pay" onclick="switchTab('pay')">
-    <span class="nav-icon">💶</span><span>Busta</span>
-  </button>
-  <button class="nav-btn" data-tab="docs" onclick="switchTab('docs')">
-    <span class="nav-icon">📋</span><span>Scadenze</span>
-  </button>
-  <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
-    <span class="nav-icon">⚙️</span><span>CCNL</span>
-  </button>
-</nav>
-
-<script>
-  if (window.pdfjsLib) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  }
-
-  const STORAGE_KEY = 'vigilanza_pro_v4';
-  const MONTHS_IT = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
-  const MONTHS_FULL_MAP = {
-    gennaio: 1, gen: 1, febbraio: 2, feb: 2, marzo: 3, mar: 3, aprile: 4, apr: 4,
-    maggio: 5, mag: 5, giugno: 6, giu: 6, luglio: 7, lug: 7, agosto: 8, ago: 8,
-    settembre: 9, set: 9, ottobre: 10, ott: 10, novembre: 11, nov: 11, dicembre: 12, dic: 12
-  };
-
-  const IT_HOLIDAYS = ['01-01', '01-06', '04-25', '05-01', '06-02', '08-15', '11-01', '12-08', '12-25', '12-26'];
-
-  const DEFAULT_CONFIG = {
-    cycle: '5+1',
-    dailyHours: 7.25,
-    base: 1468.88,
-    scatti: 42.26,
-    divOrario: 173,
-    divGiorni: 26,
-    indDiurna: 2.53,
-    indDom: 0.71,
-    str30: 11.35539,
-    str35: 11.79213,
-    str40: 12.22888,
-    ticketVal: 7.00,
-    prestRiposo: 81.37,
-    mancatoRiposo: 49.40,
-    risarcRiposo: 17.44,
-    inpsPerc: 9.757,
-    fontePerc: 2.00,
-    fisseTratt: 17.63,
-    addizionali: 65.10,
-    ferieInit: 29.67,
-    exFestInit: 3.97
-  };
-
-  let state = {
-    viewYear: new Date().getFullYear(),
-    viewMonth: new Date().getMonth(),
-    config: { ...DEFAULT_CONFIG },
-    shifts: [],
-    docs: [
-      { id: 1, name: 'Esercitazione Poligono (Quadrimestrale)', date: '2027-02-15' },
-      { id: 2, name: 'Rinnovo Porto d\'Armi Difesa Personale', date: '2027-06-30' },
-      { id: 3, name: 'Visita Medica Sorveglianza Sanitaria', date: '2027-09-10' }
-    ]
-  };
-
-  let pendingPdfShifts = [];
-
-  function loadState() {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('vigilanza_pro_v3') || localStorage.getItem('vigilanza_pro_v2');
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw);
-        state.config = { ...DEFAULT_CONFIG, ...(parsed.config || {}) };
-        state.shifts = parsed.shifts || [];
-        state.docs = parsed.docs || state.docs;
-      } catch (e) { console.error(e); }
-    }
-    document.getElementById('shiftDate').valueAsDate = new Date();
-    populateSettingsForm();
-    renderAll();
-  }
-
-  function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      config: state.config,
-      shifts: state.shifts,
-      docs: state.docs
-    }));
-  }
-
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.style.display = 'block';
-    setTimeout(() => t.style.display = 'none', 2400);
-  }
-
-  function switchTab(tabId) {
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('sec-' + tabId).classList.add('active');
-    document.querySelector(`.nav-btn[data-tab="${tabId}"]`).classList.add('active');
-    renderAll();
-  }
-
-  function changeMonth(delta) {
-    state.viewMonth += delta;
-    if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
-    if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
-    renderAll();
-  }
-
-  function applyShiftPreset(start, end, btnEl) {
-    document.getElementById('shiftType').value = 'ordinario';
-    toggleShiftInputs();
-    document.getElementById('shiftStart').value = start;
-    document.getElementById('shiftEnd').value = end;
-    document.getElementById('shiftBreak').value = '0';
-    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
-    if (btnEl) btnEl.classList.add('selected');
-  }
-
-  function applyCyclePreset() {
-    const c = document.getElementById('cfgCycle').value;
-    const hInput = document.getElementById('cfgDailyHours');
-    if (c === '5+1') hInput.value = '7.25';
-    else if (c === '6+1') hInput.value = '6.67';
-  }
-
-  function populateSettingsForm() {
-    const c = state.config;
-    document.getElementById('cfgCycle').value = c.cycle;
-    document.getElementById('cfgDailyHours').value = c.dailyHours;
-    document.getElementById('cfgBase').value = c.base;
-    document.getElementById('cfgScatti').value = c.scatti;
-    document.getElementById('cfgDivOrario').value = c.divOrario;
-    document.getElementById('cfgDivGiorni').value = c.divGiorni;
-    document.getElementById('cfgIndDiurna').value = c.indDiurna;
-    document.getElementById('cfgIndDom').value = c.indDom;
-    document.getElementById('cfgStr30').value = c.str30;
-    document.getElementById('cfgStr35').value = c.str35;
-    document.getElementById('cfgStr40').value = c.str40;
-    document.getElementById('cfgTicketVal').value = c.ticketVal;
-    document.getElementById('cfgPrestRiposo').value = c.prestRiposo;
-    document.getElementById('cfgMancatoRiposo').value = c.mancatoRiposo;
-    document.getElementById('cfgInpsPerc').value = c.inpsPerc;
-    document.getElementById('cfgFontePerc').value = c.fontePerc;
-    document.getElementById('cfgFisseTratt').value = c.fisseTratt;
-    document.getElementById('cfgAddizionali').value = c.addizionali;
-    document.getElementById('cfgFerieInit').value = c.ferieInit;
-    document.getElementById('cfgExFestInit').value = c.exFestInit;
-    document.getElementById('ticketValPreview').textContent = c.ticketVal.toFixed(2).replace('.', ',');
-  }
-
-  function saveSettings() {
-    const c = state.config;
-    c.cycle = document.getElementById('cfgCycle').value;
-    c.dailyHours = parseFloat(document.getElementById('cfgDailyHours').value) || 7.25;
-    c.base = parseFloat(document.getElementById('cfgBase').value) || 1468.88;
-    c.scatti = parseFloat(document.getElementById('cfgScatti').value) || 42.26;
-    c.divOrario = parseInt(document.getElementById('cfgDivOrario').value) || 173;
-    c.divGiorni = parseInt(document.getElementById('cfgDivGiorni').value) || 26;
-    c.indDiurna = parseFloat(document.getElementById('cfgIndDiurna').value) || 2.53;
-    c.indDom = parseFloat(document.getElementById('cfgIndDom').value) || 0.71;
-    c.str30 = parseFloat(document.getElementById('cfgStr30').value) || 11.35539;
-    c.str35 = parseFloat(document.getElementById('cfgStr35').value) || 11.79213;
-    c.str40 = parseFloat(document.getElementById('cfgStr40').value) || 12.22888;
-    c.ticketVal = parseFloat(document.getElementById('cfgTicketVal').value) || 7.00;
-    c.prestRiposo = parseFloat(document.getElementById('cfgPrestRiposo').value) || 81.37;
-    c.mancatoRiposo = parseFloat(document.getElementById('cfgMancatoRiposo').value) || 49.40;
-    c.inpsPerc = parseFloat(document.getElementById('cfgInpsPerc').value) || 9.757;
-    c.fontePerc = parseFloat(document.getElementById('cfgFontePerc').value) || 2.00;
-    c.fisseTratt = parseFloat(document.getElementById('cfgFisseTratt').value) || 17.63;
-    c.addizionali = parseFloat(document.getElementById('cfgAddizionali').value) || 65.10;
-    c.ferieInit = parseFloat(document.getElementById('cfgFerieInit').value) || 29.67;
-    c.exFestInit = parseFloat(document.getElementById('cfgExFestInit').value) || 3.97;
-    saveState();
-    populateSettingsForm();
-    renderAll();
-    showToast('Parametri CCNL aggiornati!');
-  }
-
-  function toggleShiftInputs() {
-    const type = document.getElementById('shiftType').value;
-    const showTime = ['ordinario', 'riposo_lav'].includes(type);
-    document.getElementById('timeInputs').style.display = showTime ? 'block' : 'none';
-    document.getElementById('permessoInputs').style.display = (type === 'permesso') ? 'block' : 'none';
-  }
-
-  function analyzeShiftMinutes(dateStr, startStr, endStr, breakMins) {
-    const [y, m, d] = dateStr.split('-').map(Number);
-    const [sh, sm] = startStr.split(':').map(Number);
-    const [eh, em] = endStr.split(':').map(Number);
-
-    let start = new Date(y, m - 1, d, sh, sm, 0);
-    let end = new Date(y, m - 1, d, eh, em, 0);
-    if (end <= start) end.setDate(end.getDate() + 1);
-
-    const totalRawMins = Math.round((end - start) / 60000);
-    const netMins = Math.max(0, totalRawMins - (breakMins || 0));
-
-    let diurneMins = 0;
-    let notturneMins = 0;
-    let domenicaliMins = 0;
-    let festivoNaz = false;
-
-    const mmdd = dateStr.slice(5);
-    if (IT_HOLIDAYS.includes(mmdd)) festivoNaz = true;
-
-    for (let i = 0; i < netMins; i++) {
-      const cur = new Date(start.getTime() + i * 60000);
-      const h = cur.getHours();
-      const dow = cur.getDay();
-      const curMmDd = String(cur.getMonth() + 1).padStart(2, '0') + '-' + String(cur.getDate()).padStart(2, '0');
-
-      if (h >= 22 || h < 6) notturneMins++;
-      else diurneMins++;
-
-      if (dow === 0) domenicaliMins++;
-      if (IT_HOLIDAYS.includes(curMmDd)) festivoNaz = true;
-    }
-
-    return {
-      totalHours: +(netMins / 60).toFixed(2),
-      diurneHours: +(diurneMins / 60).toFixed(2),
-      notturneHours: +(notturneMins / 60).toFixed(2),
-      domenicaliHours: +(domenicaliMins / 60).toFixed(2),
-      festivoNaz
+  <script>
+    const DEFAULT_DATA = {
+      days: [
+        {
+          id: 1,
+          dateLabel: "Giorno 1 • 19",
+          title: "Arrivo, Cuore Storico & Atmosfera Pub",
+          subtitle: "Arrivo in mattinata, deposito bagagli, passeggiata tra Trinity College, Grafton Street e prima pinta a Temple Bar.",
+          tip: "Se arrivi prima del check-in (solitamente ore 15:00), lascia subito i bagagli in hotel/ostello o usa un deposito luggage nel centro vicino a O'Connell St / Connolly.",
+          stops: [
+            {
+              id: "d1-1",
+              time: "09:30",
+              title: "Arrivo a Dublin Airport (DUB) & Transfer in Centro",
+              location: "Dublin Airport Terminal 1",
+              category: "logistica",
+              cost: 10,
+              booking: "Consigliata",
+              desc: "Prendi Dublin Express (linea 782/784) o Aircoach verso il centro città (30 min circa). Ritira o attiva la TFI Leap Card.",
+              done: false
+            },
+            {
+              id: "d1-2",
+              time: "11:00",
+              title: "Deposito Bagagli & Caffè/Snack di Benvenuto",
+              location: "Grafton Street, Dublin",
+              category: "logistica",
+              cost: 8,
+              booking: "No",
+              desc: "Lascia i bagagli in struttura. Passeggiata lungo Grafton Street tra artisti di strada e ingresso nella storica galleria coperta George's Street Arcade.",
+              done: false
+            },
+            {
+              id: "d1-3",
+              time: "12:30",
+              title: "Trinity College & Book of Kells Experience",
+              location: "Trinity College Dublin",
+              category: "cultura",
+              cost: 22,
+              booking: "Obbligatoria",
+              desc: "Visita il campus universitario più famoso d'Irlanda, il manoscritto miniato del IX secolo e la scenografica Long Room.",
+              done: false
+            },
+            {
+              id: "d1-4",
+              time: "14:30",
+              title: "Pranzo Veloce al Pub & St. Stephen's Green",
+              location: "St Stephen's Green, Dublin",
+              category: "food",
+              cost: 18,
+              booking: "No",
+              desc: "Pranzo informale nei dintorni di Dawson Street / South Anne Street, seguito da una passeggiata rilassante nel parco vittoriano di St. Stephen's Green.",
+              done: false
+            },
+            {
+              id: "d1-5",
+              time: "16:30",
+              title: "Molly Malone, Dublin Castle (esterni) & Check-in",
+              location: "Dame Street, Dublin",
+              category: "cultura",
+              cost: 0,
+              booking: "No",
+              desc: "Foto di rito alla statua di Molly Malone su Suffolk Street, passaggio nei cortili del Castello di Dublino e rientro in hotel per sistemarsi.",
+              done: false
+            },
+            {
+              id: "d1-6",
+              time: "19:30",
+              title: "Cena Tradizionale & Musica Live",
+              location: "The Brazen Head, Dublin",
+              category: "food",
+              cost: 30,
+              booking: "Consigliata",
+              desc: "Cena al The Brazen Head (il pub più antico d'Irlanda, 1198) con Irish Stew o Fish & Chips. A seguire passeggiata serale attraversando l'Ha'penny Bridge.",
+              done: false
+            }
+          ]
+        },
+        {
+          id: 2,
+          dateLabel: "Giorno 2 • 20",
+          title: "Dublino Medievale, Cattedrali & Guinness",
+          subtitle: "Alla scoperta del quartiere The Liberties, le due cattedrali storiche e la vista a 360° dal Gravity Bar.",
+          tip: "Tutto l'itinerario di oggi si sviluppa nel quadrante sud-ovest (Dublin 8) ed è comodamente percorribile interamente a piedi.",
+          stops: [
+            {
+              id: "d2-1",
+              time: "09:30",
+              title: "Christ Church Cathedral & Dublinia",
+              location: "Christchurch Place, Dublin 8",
+              category: "cultura",
+              cost: 12,
+              booking: "No",
+              desc: "Ammira la cattedrale medievale fondata nell'XI secolo e scendi nella cripta sotterranea. Accanto trovi anche il museo interattivo vichingo Dublinia.",
+              done: false
+            },
+            {
+              id: "d2-2",
+              time: "11:15",
+              title: "St. Patrick's Cathedral & Marsh's Library",
+              location: "St Patrick's Close, Dublin 8",
+              category: "cultura",
+              cost: 11,
+              booking: "Consigliata",
+              desc: "La più grande cattedrale d'Irlanda, legata a Jonathan Swift (autore de I viaggi di Gulliver). Subito accanto merita una sosta la storica Marsh's Library.",
+              done: false
+            },
+            {
+              id: "d2-3",
+              time: "13:15",
+              title: "Pranzo nel Quartiere The Liberties",
+              location: "Thomas Street, Dublin 8",
+              category: "food",
+              cost: 18,
+              booking: "No",
+              desc: "Sosta pranzo lungo Thomas Street o Francis Street (quartiere degli antiquari) prima di raggiungere la fabbrica della Guinness.",
+              done: false
+            },
+            {
+              id: "d2-4",
+              time: "14:45",
+              title: "Guinness Storehouse & Gravity Bar",
+              location: "St. James's Gate, Dublin 8",
+              category: "cultura",
+              cost: 28,
+              booking: "Obbligatoria",
+              desc: "Sette piani di storia, luppolo e pubblicità iconiche. Inclusa una pinta di Guinness (o analcolica) al Gravity Bar al 7° piano con panorama su tutta Dublino.",
+              done: false
+            },
+            {
+              id: "d2-5",
+              time: "17:30",
+              title: "Distilleria Jameson Bow St. (o Teeling Whiskey)",
+              location: "Bow Street, Smithfield, Dublin 7",
+              category: "food",
+              cost: 26,
+              booking: "Consigliata",
+              desc: "Attraversa il fiume Liffey verso Smithfield per una degustazione guidata di whiskey irlandese.",
+              done: false
+            },
+            {
+              id: "d2-6",
+              time: "20:00",
+              title: "Serata Trad Session a Smithfield",
+              location: "The Cobblestone, Smithfield, Dublin",
+              category: "food",
+              cost: 25,
+              booking: "No",
+              desc: "Cena informale in zona e pinta al The Cobblestone, celebre pub frequentato dai locali per la musica tradizionale irlandese autentica (senza trappole per turisti).",
+              done: false
+            }
+          ]
+        },
+        {
+          id: 3,
+          dateLabel: "Giorno 3 • 21",
+          title: "Scogliere di Howth & Musei Gratuiti",
+          subtitle: "Mattinata sul Mare d'Irlanda tra falesie e foche nel porto di Howth; pomeriggio culturale in centro.",
+          tip: "Controlla il meteo al mattino: se piove forte, inverti la giornata visitando i musei nazionali al mattino e Howth nel pomeriggio.",
+          stops: [
+            {
+              id: "d3-1",
+              time: "09:15",
+              title: "Treno Costiero DART verso Howth",
+              location: "Dublin Connolly Station",
+              category: "logistica",
+              cost: 6,
+              booking: "No",
+              desc: "Prendi il treno verde DART direzione Howth (circa 25–30 min dalle stazioni di Connolly, Tara Street o Pearse).",
+              done: false
+            },
+            {
+              id: "d3-2",
+              time: "10:00",
+              title: "Howth Cliff Walk (Sentiero delle Scogliere)",
+              location: "Howth Cliff Walk, Co. Dublin",
+              category: "natura",
+              cost: 0,
+              booking: "No",
+              desc: "Percorso panoramico ad anello facile/medio (circa 1h30–2h) lungo la penisola con vista sulla baia di Dublino e sul faro di Baily.",
+              done: false
+            },
+            {
+              id: "d3-3",
+              time: "12:45",
+              title: "Pranzo di Pesce sul Porto di Howth",
+              location: "West Pier, Howth",
+              category: "food",
+              cost: 22,
+              booking: "No",
+              desc: "Fish & chips appena fritto o zuppa di pesce (Seafood Chowder) sul molo, tenendo d'occhio le foche che nuotano vicino alle barche.",
+              done: false
+            },
+            {
+              id: "d3-4",
+              time: "15:00",
+              title: "Rientro in Centro & National Museum of Ireland",
+              location: "Kildare Street, Dublin 2",
+              category: "cultura",
+              cost: 0,
+              booking: "No",
+              desc: "Ingresso gratuito al Museo Archeologico su Kildare Street: imperdibile la sala dei tesori celtici in oro e le misteriose 'Bog Bodies'.",
+              done: false
+            },
+            {
+              id: "d3-5",
+              time: "17:00",
+              title: "Porte Georgiane di Merrion Square & Oscar Wilde",
+              location: "Merrion Square, Dublin 2",
+              category: "cultura",
+              cost: 0,
+              booking: "No",
+              desc: "Passeggiata tra le celebri porte colorate in stile georgiano di Merrion Square e saluto alla statua policroma di Oscar Wilde.",
+              done: false
+            },
+            {
+              id: "d3-6",
+              time: "20:00",
+              title: "Ultima Cena Irlandese & Pub Storici",
+              location: "Baggot Street / Drury Street, Dublin",
+              category: "food",
+              cost: 32,
+              booking: "Consigliata",
+              desc: "Cena tra Drury Street e South William Street, poi brindisi finale in pub storici come O'Donoghue's o Kehoe's.",
+              done: false
+            }
+          ]
+        },
+        {
+          id: 4,
+          dateLabel: "Giorno 4 • 22",
+          title: "Fiume Liffey, Shopping & Partenza Pomeridiana",
+          subtitle: "Ultime ore senza fretta tra librerie, storia contemporanea su O'Connell Street e trasferimento in aeroporto.",
+          tip: "Calcola di partire dal centro verso l'aeroporto almeno 2 ore e 45 minuti prima del volo pomeridiano (il traffico sulla M1 può rallentare il bus).",
+          stops: [
+            {
+              id: "d4-1",
+              time: "09:30",
+              title: "Check-out & Deposito Bagagli in Hotel",
+              location: "O'Connell Street, Dublin",
+              category: "logistica",
+              cost: 0,
+              booking: "No",
+              desc: "Lascia i bagagli in reception dopo il check-out per goderti la mattinata a mani libere.",
+              done: false
+            },
+            {
+              id: "d4-2",
+              time: "10:00",
+              title: "EPIC The Irish Emigration Museum (o National Gallery)",
+              location: "Custom House Quay, Dublin 1",
+              category: "cultura",
+              cost: 21,
+              booking: "Consigliata",
+              desc: "Museo interattivo pluripremiato sulla storia dell'emigrazione irlandese nel mondo (in alternativa: National Gallery of Ireland, ingresso gratuito).",
+              done: false
+            },
+            {
+              id: "d4-3",
+              time: "12:00",
+              title: "O'Connell Street, GPO & Ultimi Souvenir",
+              location: "General Post Office, O'Connell St",
+              category: "cultura",
+              cost: 15,
+              booking: "No",
+              desc: "Passaggio davanti al General Post Office (simbolo della Rivolta di Pasqua del 1916), The Spire e acquisto di ultimi souvenir (tè Barry's, cioccolato Butlers, lana).",
+              done: false
+            },
+            {
+              id: "d4-4",
+              time: "13:15",
+              title: "Ultimo Pranzo Veloce in Centro",
+              location: "Abbey Street / Henry Street, Dublin",
+              category: "food",
+              cost: 16,
+              booking: "No",
+              desc: "Pranzo comodo vicino alle fermate dei bus aeroportuali lungo il fiume Liffey o O'Connell Street.",
+              done: false
+            },
+            {
+              id: "d4-5",
+              time: "14:30",
+              title: "Ritiro Bagagli & Bus per Dublin Airport (DUB)",
+              location: "Dublin Airport Terminal 1",
+              category: "logistica",
+              cost: 10,
+              booking: "Consigliata",
+              desc: "Recupera i bagagli e sali sul bus diretto per l'aeroporto (30–40 min). Controlli di sicurezza e volo di rientro nel pomeriggio. Slán go fóill!",
+              done: false
+            }
+          ]
+        }
+      ],
+      notes: { 1: "", 2: "", 3: "", 4: "" },
+      checklist: [
+        { id: "c1", text: "Adattatore presa elettrica tipo G (3 lamelle UK/Irlanda)", done: false },
+        { id: "c2", text: "Giacca antivento / impermeabile leggera con cappuccio", done: false },
+        { id: "c3", text: "Scarpe comode e impermeabili (per sampietrini e scogliere di Howth)", done: false },
+        { id: "c4", text: "Documento d'identità / Passaporto valido + Tessera Sanitaria TEAM", done: false },
+        { id: "c5", text: "Carta contactless / Apple Pay / Google Pay (contanti quasi mai necessari)", done: false },
+        { id: "c6", text: "Biglietti prenotati salvati offline sul telefono (Trinity, Guinness)", done: false }
+      ]
     };
-  }
 
-  function buildShiftObject({ date, type, start = '06:00', end = '14:00', breakMins = 0, otTier = '30', note = '', ticket = true, permessoOre = 0 }) {
-    let calc = { totalHours: 0, diurneHours: 0, notturneHours: 0, domenicaliHours: 0, festivoNaz: false };
-    if (type === 'ordinario' || type === 'riposo_lav') {
-      calc = analyzeShiftMinutes(date, start, end, breakMins);
-      if (otTier === 'auto') {
-        if (calc.festivoNaz || calc.domenicaliHours > 0) otTier = '40';
-        else if (calc.notturneHours > 0) otTier = '35';
-        else otTier = '30';
-      }
-    }
-    return {
-      id: Date.now() + Math.floor(Math.random() * 1000000),
-      date,
-      type,
-      start,
-      end,
-      breakMins,
-      otTier,
-      note,
-      ticket: (type === 'ordinario' || type === 'riposo_lav') ? ticket : false,
-      permessoOre: type === 'permesso' ? permessoOre : 0,
-      calc
+    const STORAGE_KEY = "dublin_4day_itinerary_v1";
+    let appState = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(DEFAULT_DATA);
+    let activeDayId = 1;
+    let activeCategory = "all";
+
+    const CATEGORY_STYLES = {
+      cultura: { label: "🏛️ Cultura", badge: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+      food: { label: "🍺 Pub & Cibo", badge: "bg-amber-50 text-amber-800 border-amber-200" },
+      natura: { label: "🌊 Costa & Natura", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+      logistica: { label: "✈️ Logistica", badge: "bg-slate-100 text-slate-700 border-slate-300" }
     };
-  }
 
-  function addShift() {
-    const date = document.getElementById('shiftDate').value;
-    if (!date) return alert('Seleziona una data.');
-    const shiftObj = buildShiftObject({
-      date,
-      type: document.getElementById('shiftType').value,
-      start: document.getElementById('shiftStart').value,
-      end: document.getElementById('shiftEnd').value,
-      breakMins: parseInt(document.getElementById('shiftBreak').value) || 0,
-      otTier: document.getElementById('otTier').value,
-      note: document.getElementById('shiftNote').value.trim(),
-      ticket: document.getElementById('shiftTicket').checked,
-      permessoOre: parseFloat(document.getElementById('permessoOre').value) || 0
-    });
-
-    state.shifts.push(shiftObj);
-    state.shifts.sort((a, b) => b.date.localeCompare(a.date));
-    saveState();
-    renderAll();
-    showToast('Turno registrato!');
-  }
-
-  function deleteShift(id) {
-    state.shifts = state.shifts.filter(s => s.id !== id);
-    saveState();
-    renderAll();
-  }
-
-  function clearMonthShifts() {
-    if (!confirm('Eliminare tutti i turni del mese visualizzato?')) return;
-    const prefix = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}`;
-    state.shifts = state.shifts.filter(s => !s.date.startsWith(prefix));
-    saveState();
-    renderAll();
-  }
-
-  // --- PARSER PDF CALENDARIO TURNI (ANNUALE 12 MESI E MENSILE) ---
-  function normalizeTimeStr(t) {
-    const parts = t.replace('.', ':').split(':');
-    const h = String(parseInt(parts[0], 10)).padStart(2, '0');
-    const m = parts[1] ? String(parseInt(parts[1], 10)).padStart(2, '0') : '00';
-    return `${h}:${m}`;
-  }
-
-  async function handlePdfUpload(ev) {
-    const file = ev.target.files[0];
-    if (!file) return;
-    if (!window.pdfjsLib) {
-      alert('Libreria PDF non caricata. Verifica la connessione internet.');
-      return;
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      updateStats();
     }
 
-    try {
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      let allItems = [];
-
-      for (let p = 1; p <= pdf.numPages; p++) {
-        const page = await pdf.getPage(p);
-        const viewport = page.getViewport({ scale: 1.0 });
-        const content = await page.getTextContent();
-        content.items.forEach(item => {
-          const str = item.str.trim();
-          if (!str) return;
-          const x = item.transform[4];
-          const y = viewport.height - item.transform[5] + (p - 1) * 1500;
-          const w = item.width || (str.length * 4);
-          allItems.push({ str, x, y, w, page: p });
+    function updateStats() {
+      let total = 0, completed = 0, totalCost = 0;
+      appState.days.forEach(d => {
+        d.stops.forEach(s => {
+          total++;
+          if (s.done) completed++;
+          totalCost += Number(s.cost || 0);
         });
-      }
+      });
+      const pct = total ? Math.round((completed / total) * 100) : 0;
+      document.getElementById("progress-text").textContent = `${completed} / ${total}`;
+      document.getElementById("progress-pct").textContent = `${pct}%`;
+      document.getElementById("budget-total").textContent = `€${totalCost}`;
+    }
 
-      const parsed = parseCalendarPdfItems(allItems);
-      if (parsed.length === 0) {
-        alert('Nessun turno riconosciuto nel PDF. Assicurati che il PDF contenga testo selezionabile.');
+    function renderDayTabs() {
+      const nav = document.getElementById("day-tabs");
+      nav.innerHTML = appState.days.map(day => {
+        const isActive = day.id === activeDayId;
+        const doneCount = day.stops.filter(s => s.done).length;
+        return `
+          <button onclick="selectDay(${day.id})"
+            class="shrink-0 px-4 py-2 rounded-xl text-left transition flex items-center gap-2.5 border ${
+              isActive
+                ? "tab-active border-emerald-500"
+                : "bg-emerald-950/40 text-emerald-100 border-emerald-700/50 hover:bg-emerald-800/60"
+            }">
+            <div>
+              <div class="text-xs font-bold">${day.dateLabel}</div>
+              <div class="text-[11px] opacity-80">${doneCount}/${day.stops.length} tappe</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderDayHeader(day) {
+      const dayCost = day.stops.reduce((acc, s) => acc + Number(s.cost || 0), 0);
+      document.getElementById("day-header").innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200 mb-1.5">
+              ${day.dateLabel}
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${day.title}</h2>
+            <p class="text-sm text-slate-600 mt-1">${day.subtitle}</p>
+          </div>
+          <div class="shrink-0 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-right">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase">Budget Giorno</div>
+            <div class="text-base font-extrabold text-slate-800">~ €${dayCost}</div>
+          </div>
+        </div>
+        <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-start gap-2 text-xs text-slate-600">
+          <span class="text-amber-500 text-sm">💡</span>
+          <span><strong>Consiglio pratico:</strong> ${day.tip}</span>
+        </div>
+      `;
+    }
+
+    function renderTimeline(day) {
+      const container = document.getElementById("timeline-container");
+      const filteredStops = day.stops.filter(s => activeCategory === "all" || s.category === activeCategory);
+
+      if (!filteredStops.length) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+            Nessuna tappa in questa categoria per il ${day.dateLabel}.
+          </div>
+        `;
         return;
       }
 
-      pendingPdfShifts = parsed;
-      renderPdfPreview(parsed);
-    } catch (err) {
-      console.error(err);
-      alert('Errore durante la lettura del file PDF: ' + err.message);
-    } finally {
-      ev.target.value = '';
-    }
-  }
-
-  function parseCalendarPdfItems(items) {
-    const fullText = items.map(i => i.str).join(' ');
-    const yearMatch = fullText.match(/\b(202\d|203\d)\b/);
-    const year = yearMatch ? parseInt(yearMatch[1], 10) : new Date().getFullYear();
-
-    // Rileva le intestazioni dei mesi ("gen", "feb", "mar", ..., "dic")
-    const monthHeaders = items.filter(i => {
-      const low = i.str.toLowerCase();
-      return ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'].includes(low);
-    });
-
-    if (monthHeaders.length >= 6) {
-      return parseAnnualGridPdf(items, monthHeaders, year);
-    } else {
-      return parseMonthlyListPdf(items, fullText, year);
-    }
-  }
-
-  // Formato 1: Esportazione Mensile (es. "dicembre 2026" con righe "1 mar 14:00 - 22:00")
-  function parseMonthlyListPdf(items, fullText, year) {
-    let monthNum = null;
-    for (const [name, num] of Object.entries(MONTHS_FULL_MAP)) {
-      if (new RegExp(`\\b${name}\\b`, 'i').test(fullText)) {
-        monthNum = num;
-        break;
-      }
-    }
-    if (!monthNum) monthNum = state.viewMonth + 1;
-
-    const sorted = [...items].sort((a, b) => a.y - b.y || a.x - b.x);
-    const rows = [];
-    sorted.forEach(it => {
-      const last = rows[rows.length - 1];
-      if (last && Math.abs(last.y - it.y) < 6) {
-        last.parts.push(it.str);
-      } else {
-        rows.push({ y: it.y, parts: [it.str] });
-      }
-    });
-
-    const results = [];
-    rows.forEach(r => {
-      const line = r.parts.join(' ').trim();
-      const m = line.match(/^(\d{1,2})\s+(lun|mar|mer|gio|ven|sab|dom)\b(.*)$/i);
-      if (!m) return;
-
-      const day = parseInt(m[1], 10);
-      if (day < 1 || day > 31) return;
-      const rest = m[3].trim();
-      const dateStr = `${year}-${String(monthNum).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-
-      const timeMatches = [...rest.matchAll(/(\d{1,2}[:.]\d{2})\s*[-–]\s*(\d{1,2}[:.]\d{2})/g)];
-      if (timeMatches.length > 0) {
-        timeMatches.forEach(tm => {
-          const start = normalizeTimeStr(tm[1]);
-          const end = normalizeTimeStr(tm[2]);
-          const note = rest.replace(tm[0], '').replace(/Tutto il giorno/i, '').trim();
-          results.push(buildShiftObject({
-            date: dateStr,
-            type: 'ordinario',
-            start,
-            end,
-            otTier: 'auto',
-            note: note || 'Importato da PDF',
-            ticket: true
-          }));
-        });
-      } else if (/riposo/i.test(rest)) {
-        results.push(buildShiftObject({ date: dateStr, type: 'riposo', note: 'Riposo (PDF)' }));
-      } else if (/ferie/i.test(rest)) {
-        results.push(buildShiftObject({ date: dateStr, type: 'ferie', note: 'Ferie (PDF)' }));
-      } else if (/permesso/i.test(rest)) {
-        results.push(buildShiftObject({
-          date: dateStr,
-          type: 'permesso',
-          permessoOre: state.config.dailyHours,
-          note: 'Permesso (PDF)'
-        }));
-      } else if (/malattia/i.test(rest)) {
-        results.push(buildShiftObject({ date: dateStr, type: 'malattia', note: 'Malattia (PDF)' }));
-      }
-    });
-
-    return results;
-  }
-
-  // Formato 2: Esportazione Annuale a 12 colonne (gen - dic completo)
-  function parseAnnualGridPdf(items, monthHeaders, year) {
-    // Raggruppa per pagina nel caso il PDF annuale abbia più pagine
-    const pages = [...new Set(monthHeaders.map(h => h.page))];
-    const results = [];
-
-    pages.forEach(pageNum => {
-      const pageHeaders = monthHeaders.filter(h => h.page === pageNum);
-      const cols = [];
-      pageHeaders.forEach(h => {
-        const mNum = MONTHS_FULL_MAP[h.str.toLowerCase()];
-        if (mNum && !cols.some(c => c.month === mNum)) {
-          cols.push({ month: mNum, x: h.x, yHeader: h.y });
-        }
-      });
-      cols.sort((a, b) => a.x - b.x);
-      if (cols.length === 0) return;
-
-      // Calcola i bordi esatti (xMin, xMax) di ogni colonna mese usando il punto medio tra intestazioni adiacenti
-      const avgStep = cols.length > 1 ? (cols[cols.length - 1].x - cols[0].x) / (cols.length - 1) : 65;
-      for (let i = 0; i < cols.length; i++) {
-        cols[i].xMin = i === 0 ? cols[i].x - avgStep * 0.25 : (cols[i - 1].x + cols[i].x) / 2 - 2;
-        cols[i].xMax = i === cols.length - 1 ? cols[i].x + avgStep * 1.15 : (cols[i].x + cols[i + 1].x) / 2 - 2;
-      }
-
-      const minHeaderY = Math.min(...cols.map(c => c.yHeader));
-      const bodyItems = items.filter(i => i.page === pageNum && i.y > minHeaderY + 4);
-
-      cols.forEach(col => {
-        const colItems = bodyItems.filter(it => it.x >= col.xMin && it.x < col.xMax);
-        if (colItems.length === 0) return;
-
-        // Trova la coordinata X tipica dei numeri giorno (1..31) sul bordo sinistro della colonna
-        const pureNums = colItems.filter(it => /^\d{1,2}$/.test(it.str) && parseInt(it.str, 10) >= 1 && parseInt(it.str, 10) <= 31);
-        pureNums.sort((a, b) => a.x - b.x);
-        const dayAnchorX = pureNums.length > 0 ? pureNums[0].x : col.x;
-
-        // I marker giorno sono i numeri 1..31 vicini al bordo sinistro della colonna (entro +8px)
-        const dayMarkers = pureNums
-          .filter(it => Math.abs(it.x - dayAnchorX) <= 8)
-          .sort((a, b) => a.y - b.y);
-
-        // Deduplica eventuali doppi marker sulla stessa riga Y
-        const uniqueMarkers = [];
-        dayMarkers.forEach(dm => {
-          const last = uniqueMarkers[uniqueMarkers.length - 1];
-          if (!last || Math.abs(last.y - dm.y) > 4) {
-            uniqueMarkers.push(dm);
-          }
-        });
-
-        for (let idx = 0; idx < uniqueMarkers.length; idx++) {
-          const dm = uniqueMarkers[idx];
-          const day = parseInt(dm.str, 10);
-          const yMin = dm.y - 4.5;
-          const yMax = (idx + 1 < uniqueMarkers.length) ? uniqueMarkers[idx + 1].y - 3.5 : dm.y + 26;
-
-          const cellItems = colItems
-            .filter(it => it !== dm && it.y >= yMin && it.y < yMax)
-            .sort((a, b) => a.y - b.y || a.x - b.x);
-
-          const cellText = cellItems.map(it => it.str).join(' ').trim();
-          if (!cellText) continue;
-
-          const dateStr = `${year}-${String(col.month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-
-          // 1. Cerca uno o più turni orari (es. "14-22", "06-14", "6-18", "8:30-13:30 14:30-16:45")
-          const rangeMatches = [...cellText.matchAll(/(\d{1,2}(?:[:.]\d{2})?)\s*[-–]\s*(\d{1,2}(?:[:.]\d{2})?)/g)];
-          if (rangeMatches.length > 0) {
-            rangeMatches.forEach(rm => {
-              const start = normalizeTimeStr(rm[1]);
-              const end = normalizeTimeStr(rm[2]);
-              results.push(buildShiftObject({
-                date: dateStr,
-                type: 'ordinario',
-                start,
-                end,
-                otTier: 'auto',
-                note: 'Storico Annuale PDF',
-                ticket: true
-              }));
-            });
-          } else if (/riposo/i.test(cellText)) {
-            results.push(buildShiftObject({ date: dateStr, type: 'riposo', note: 'Riposo (PDF)' }));
-          } else if (/ferie/i.test(cellText)) {
-            results.push(buildShiftObject({ date: dateStr, type: 'ferie', note: 'Ferie (PDF)' }));
-          } else if (/permesso/i.test(cellText)) {
-            results.push(buildShiftObject({
-              date: dateStr,
-              type: 'permesso',
-              permessoOre: state.config.dailyHours,
-              note: 'Permesso (PDF)'
-            }));
-          } else if (/festivit/i.test(cellText)) {
-            results.push(buildShiftObject({
-              date: dateStr,
-              type: 'permesso',
-              permessoOre: state.config.dailyHours,
-              note: 'Festività goduta (PDF)'
-            }));
-          }
-        }
-      });
-    });
-
-    results.sort((a, b) => a.date.localeCompare(b.date));
-    return results;
-  }
-
-  function renderPdfPreview(list) {
-    const box = document.getElementById('pdfPreviewBox');
-    const title = document.getElementById('pdfSummaryTitle');
-    const chipsEl = document.getElementById('pdfMonthChips');
-    const listEl = document.getElementById('pdfPreviewList');
-
-    const workCount = list.filter(s => s.type === 'ordinario').length;
-    const restCount = list.filter(s => s.type === 'riposo').length;
-    const leaveCount = list.filter(s => ['ferie', 'permesso'].includes(s.type)).length;
-
-    // Riepilogo conteggio per ogni mese letto (Gen..Dic)
-    const perMonth = {};
-    list.forEach(s => {
-      const mIdx = parseInt(s.date.split('-')[1], 10) - 1;
-      perMonth[mIdx] = (perMonth[mIdx] || 0) + 1;
-    });
-    chipsEl.innerHTML = Object.keys(perMonth)
-      .sort((a, b) => Number(a) - Number(b))
-      .map(mIdx => `<span class="pill pill-blue">${MONTHS_IT[mIdx]}: ${perMonth[mIdx]}</span>`)
-      .join('');
-
-    title.textContent = `Letti ${list.length} eventi (${workCount} turni, ${restCount} riposi, ${leaveCount} ferie/perm.)`;
-    listEl.innerHTML = list.slice(0, 80).map(s => {
-      const dFmt = s.date.split('-').reverse().join('/');
-      const desc = s.type === 'ordinario' ? `${s.start} - ${s.end} (${s.calc.totalHours}h)` : `${s.type.toUpperCase()} (${s.note})`;
-      return `<div class="pdf-preview-row"><span><strong>${dFmt}</strong></span><span>${desc}</span></div>`;
-    }).join('') + (list.length > 80 ? `<div style="text-align:center; color:var(--muted); padding-top:6px;">...e altri ${list.length - 80} giorni</div>` : '');
-
-    box.style.display = 'block';
-  }
-
-  function cancelPdfPreview() {
-    pendingPdfShifts = [];
-    document.getElementById('pdfPreviewBox').style.display = 'none';
-  }
-
-  function confirmPdfImport() {
-    if (pendingPdfShifts.length === 0) return;
-    const overwrite = document.getElementById('pdfOverwrite').checked;
-
-    if (overwrite) {
-      const importedDates = new Set(pendingPdfShifts.map(s => s.date));
-      state.shifts = state.shifts.filter(s => !importedDates.has(s.date));
-    }
-
-    state.shifts.push(...pendingPdfShifts);
-    state.shifts.sort((a, b) => b.date.localeCompare(a.date));
-
-    const firstDate = pendingPdfShifts[0].date.split('-');
-    state.viewYear = parseInt(firstDate[0], 10);
-    state.viewMonth = parseInt(firstDate[1], 10) - 1;
-
-    const count = pendingPdfShifts.length;
-    cancelPdfPreview();
-    saveState();
-    renderAll();
-    showToast(`Importati ${count} eventi da Gen a Dic!`);
-  }
-
-  // Calcolo IRPEF mensile progressiva + Detrazioni Lavoro Dipendente (art. 13 TUIR)
-  function calcMonthlyIrpef(imponibileFiscaleMese) {
-    if (imponibileFiscaleMese <= 0) return 0;
-    const redditoAnnuo = imponibileFiscaleMese * 13;
-    let irpefLordaAnnua = 0;
-    if (redditoAnnuo <= 28000) {
-      irpefLordaAnnua = redditoAnnuo * 0.23;
-    } else if (redditoAnnuo <= 50000) {
-      irpefLordaAnnua = 6440 + (redditoAnnuo - 28000) * 0.35;
-    } else {
-      irpefLordaAnnua = 14140 + (redditoAnnuo - 50000) * 0.43;
-    }
-
-    let detrazioneAnnua = 0;
-    if (redditoAnnuo <= 15000) {
-      detrazioneAnnua = 1955;
-    } else if (redditoAnnuo <= 28000) {
-      detrazioneAnnua = 1910 + 1190 * ((28000 - redditoAnnuo) / 13000);
-    } else if (redditoAnnuo <= 50000) {
-      detrazioneAnnua = 1910 * ((50000 - redditoAnnuo) / 22000);
-    }
-
-    const irpefNettaAnnua = Math.max(0, irpefLordaAnnua - detrazioneAnnua);
-    return +(irpefNettaAnnua / 12).toFixed(2);
-  }
-
-  function computeMonthlyPayroll() {
-    const c = state.config;
-    const prefix = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}`;
-    const monthShifts = state.shifts.filter(s => s.date.startsWith(prefix));
-
-    const fissoMensile = +(c.base + c.scatti).toFixed(2);
-    let totalHours = 0;
-    let ordHours = 0;
-    let str30Hours = 0;
-    let str35Hours = 0;
-    let str40Hours = 0;
-    let indDiurnaHours = 0;
-    let indDomHours = 0;
-    let riposoLavCount = 0;
-    let mancatoRiposoCount = 0;
-    let risarcRiposoCount = 0;
-    let festivoNazCount = 0;
-    let ticketCount = 0;
-    let ferieDays = 0;
-    let permessoHours = 0;
-
-    monthShifts.forEach(s => {
-      if (s.type === 'ordinario') {
-        const h = s.calc.totalHours;
-        totalHours += h;
-        const ord = Math.min(h, c.dailyHours);
-        const ot = Math.max(0, +(h - c.dailyHours).toFixed(2));
-        ordHours += ord;
-
-        if (ot > 0) {
-          if (s.otTier === '30') str30Hours += ot;
-          else if (s.otTier === '35') str35Hours += ot;
-          else str40Hours += ot;
-        }
-
-        const diurneOrd = Math.min(s.calc.diurneHours, ord);
-        indDiurnaHours += diurneOrd;
-        indDomHours += s.calc.domenicaliHours;
-
-        if (s.calc.festivoNaz) festivoNazCount++;
-        if (s.ticket) ticketCount++;
-      } else if (s.type === 'riposo_lav') {
-        totalHours += s.calc.totalHours;
-        riposoLavCount++;
-        if (s.ticket) ticketCount++;
-      } else if (s.type === 'mancato_riposo') {
-        mancatoRiposoCount++;
-      } else if (s.type === 'risarc_riposo') {
-        risarcRiposoCount++;
-      } else if (s.type === 'ferie') {
-        ferieDays++;
-      } else if (s.type === 'permesso') {
-        permessoHours += s.permessoOre;
-      }
-    });
-
-    const compIndDom = +(indDomHours * c.indDom).toFixed(2);
-    const compIndDiurna = +(indDiurnaHours * c.indDiurna).toFixed(2);
-    const compStr30 = +(str30Hours * c.str30).toFixed(2);
-    const compStr35 = +(str35Hours * c.str35).toFixed(2);
-    const compStr40 = +(str40Hours * c.str40).toFixed(2);
-    const compRiposoLav = +(riposoLavCount * c.prestRiposo).toFixed(2);
-    const compFestivoNaz = +(festivoNazCount * c.prestRiposo).toFixed(2);
-    const compMancatoRiposo = +(mancatoRiposoCount * c.mancatoRiposo).toFixed(2);
-    const compRisarcRiposo = +(risarcRiposoCount * c.risarcRiposo).toFixed(2);
-
-    const totaleLordo = +(
-      fissoMensile + compIndDom + compIndDiurna +
-      compStr30 + compStr35 + compStr40 +
-      compRiposoLav + compFestivoNaz + compMancatoRiposo + compRisarcRiposo
-    ).toFixed(2);
-
-    const imponibileInps = Math.round(totaleLordo);
-    const trattInps = +(imponibileInps * (c.inpsPerc / 100)).toFixed(2);
-    const trattFonte = +(fissoMensile * (c.fontePerc / 100)).toFixed(2);
-
-    const baseImpSost = compIndDom + compIndDiurna;
-    const impSostTurni = +(baseImpSost * 0.15).toFixed(2);
-
-    const imponibileIrpef = Math.max(0, +(totaleLordo - trattInps - trattFonte - baseImpSost).toFixed(2));
-    const trattIrpef = calcMonthlyIrpef(imponibileIrpef);
-
-    const totaleTrattenute = +(trattInps + trattFonte + c.fisseTratt + impSostTurni + trattIrpef + c.addizionali).toFixed(2);
-    const nettoStipendio = +(totaleLordo - totaleTrattenute).toFixed(2);
-    const valoreTicketTot = +(ticketCount * c.ticketVal).toFixed(2);
-
-    return {
-      monthShifts,
-      fissoMensile,
-      totalHours: +totalHours.toFixed(2),
-      ordHours: +ordHours.toFixed(2),
-      strTotHours: +(str30Hours + str35Hours + str40Hours).toFixed(2),
-      str30Hours: +str30Hours.toFixed(2),
-      str35Hours: +str35Hours.toFixed(2),
-      str40Hours: +str40Hours.toFixed(2),
-      indDiurnaHours: +indDiurnaHours.toFixed(2),
-      indDomHours: +indDomHours.toFixed(2),
-      riposoLavCount,
-      mancatoRiposoCount,
-      risarcRiposoCount,
-      festivoNazCount,
-      ticketCount,
-      valoreTicketTot,
-      ferieDays,
-      permessoHours,
-      compIndDom,
-      compIndDiurna,
-      compStr30,
-      compStr35,
-      compStr40,
-      compRiposoLav,
-      compFestivoNaz,
-      compMancatoRiposo,
-      compRisarcRiposo,
-      totaleLordo,
-      trattInps,
-      trattFonte,
-      impSostTurni,
-      trattIrpef,
-      totaleTrattenute,
-      nettoStipendio
-    };
-  }
-
-  function fmtEur(v) {
-    return '€ ' + v.toFixed(2).replace('.', ',');
-  }
-
-  function renderAll() {
-    const c = state.config;
-    const mLabel = `${MONTHS_IT[state.viewMonth]} ${state.viewYear}`;
-    document.getElementById('currentMonthLabel').textContent = mLabel;
-    document.getElementById('listMonthLabel').textContent = mLabel;
-    document.getElementById('headerSubtitle').textContent = `CCNL Vigilanza • Ciclo ${c.cycle}`;
-    document.getElementById('cycleBadge').textContent = `${c.cycle} (${c.dailyHours}h/gg)`;
-
-    const p = computeMonthlyPayroll();
-
-    document.getElementById('dashNetto').textContent = fmtEur(p.nettoStipendio);
-    document.getElementById('dashLordo').textContent = `Lordo: ${fmtEur(p.totaleLordo)}`;
-    document.getElementById('dashOreTot').textContent = `${p.totalHours.toFixed(2)} h`;
-    document.getElementById('dashStraord').textContent = `Straord: ${p.strTotHours.toFixed(2)} h`;
-    document.getElementById('dashIndOre').textContent = `${p.indDiurnaHours}h / ${p.indDomHours}h`;
-    document.getElementById('dashTicket').textContent = `${p.ticketCount} (${fmtEur(p.valoreTicketTot)})`;
-    document.getElementById('dashTurniCount').textContent = p.monthShifts.length;
-
-    const ferieSaldo = +(c.ferieInit + 2.167 - p.ferieDays).toFixed(2);
-    const exFestSaldo = +(c.exFestInit + 2.667 - p.permessoHours).toFixed(2);
-    document.getElementById('dashFerieSaldo').textContent = ferieSaldo.toFixed(2).replace('.', ',');
-    document.getElementById('dashExFestSaldo').textContent = exFestSaldo.toFixed(2).replace('.', ',');
-
-    const listEl = document.getElementById('shiftsList');
-    if (p.monthShifts.length === 0) {
-      listEl.innerHTML = `<div style="color:var(--muted); font-size:13px; text-align:center; padding:16px;">Nessun turno inserito per ${mLabel}.</div>`;
-    } else {
-      listEl.innerHTML = p.monthShifts.map(s => {
-        const dFmt = s.date.split('-').reverse().join('/');
-        let badge = '';
-        let detail = '';
-        if (s.type === 'ordinario') {
-          const ot = Math.max(0, +(s.calc.totalHours - c.dailyHours).toFixed(2));
-          badge = `<span class="pill pill-blue">Ordinario ${s.calc.totalHours}h</span>`;
-          if (ot > 0) badge += `<span class="pill pill-amber">Straord. +${ot}h (${s.otTier}%)</span>`;
-          if (s.calc.domenicaliHours > 0) badge += `<span class="pill pill-purple">Dom ${s.calc.domenicaliHours}h</span>`;
-          if (s.calc.festivoNaz) badge += `<span class="pill pill-red">Festivo Naz.</span>`;
-          if (s.ticket) badge += `<span class="pill pill-green">Ticket</span>`;
-          detail = `${s.start} – ${s.end}` + (s.note ? ` • ${s.note}` : '');
-        } else if (s.type === 'riposo_lav') {
-          badge = `<span class="pill pill-amber">Prestaz. su Riposo (${s.calc.totalHours}h)</span>`;
-          detail = `${s.start} – ${s.end}` + (s.note ? ` • ${s.note}` : '');
-        } else if (s.type === 'mancato_riposo') {
-          badge = `<span class="pill pill-red">Mancato Riposo</span>`;
-          detail = s.note || 'Indennità V08500';
-        } else if (s.type === 'risarc_riposo') {
-          badge = `<span class="pill pill-amber">Risarcimento Riposo 30%</span>`;
-          detail = s.note || 'Indennità V030GR';
-        } else if (s.type === 'ferie') {
-          badge = `<span class="pill pill-green">Ferie Godute (1 gg)</span>`;
-          detail = s.note || '';
-        } else if (s.type === 'permesso') {
-          badge = `<span class="pill pill-purple">Permesso / Ex-Fest (${s.permessoOre}h)</span>`;
-          detail = s.note || '';
-        } else {
-          badge = `<span class="pill pill-blue">${s.type.toUpperCase()}</span>`;
-          detail = s.note || '';
-        }
+      container.innerHTML = filteredStops.map(stop => {
+        const cat = CATEGORY_STYLES[stop.category] || CATEGORY_STYLES.cultura;
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.location + ", Dublin, Ireland")}`;
+        const bookingBadge = stop.booking === "Obbligatoria"
+          ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">🎟️ Prenotazione obbligatoria</span>`
+          : stop.booking === "Consigliata"
+          ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">🎟️ Consigliata online</span>`
+          : "";
 
         return `
-          <div class="shift-item">
-            <div>
-              <div class="shift-date">${dFmt}</div>
-              <div class="shift-meta">${detail}</div>
-              <div>${badge}</div>
+          <article class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 sm:p-5 transition hover:border-emerald-300 ${stop.done ? "card-completed" : ""}">
+            <div class="flex items-start gap-3.5">
+              <!-- Checkbox -->
+              <button onclick="toggleStop('${stop.id}')" aria-label="Segna completata"
+                class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${
+                  stop.done
+                    ? "bg-emerald-600 border-emerald-600 text-white"
+                    : "border-slate-300 hover:border-emerald-600 bg-white"
+                }">
+                ${stop.done ? "✓" : ""}
+              </button>
+
+              <!-- Content -->
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="text-xs font-extrabold text-emerald-800 bg-emerald-100/80 px-2.5 py-0.5 rounded-md">
+                    🕒 ${stop.time}
+                  </span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${cat.badge}">
+                    ${cat.label}
+                  </span>
+                  ${bookingBadge}
+                  <span class="text-xs font-semibold text-slate-500 ml-auto">
+                    ${Number(stop.cost) > 0 ? `~€${stop.cost}` : "Gratis"}
+                  </span>
+                </div>
+
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${stop.title}</h3>
+                <p class="text-sm text-slate-600 mt-1 leading-relaxed">${stop.desc}</p>
+
+                <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 font-semibold text-emerald-700 hover:text-emerald-900 hover:underline">
+                    📍 Apri su Google Maps (${stop.location}) ↗
+                  </a>
+                  <button onclick="deleteStop('${stop.id}')" class="text-slate-400 hover:text-rose-600 transition font-medium">
+                    Elimina
+                  </button>
+                </div>
+              </div>
             </div>
-            <button class="btn btn-danger btn-sm" onclick="deleteShift(${s.id})">✕</button>
-          </div>
+          </article>
         `;
-      }).join('');
+      }).join("");
     }
 
-    updatePayslip(p);
-    renderDocs();
-  }
-
-  function updatePayslip(pObj) {
-    const p = pObj || computeMonthlyPayroll();
-    const c = state.config;
-    const rows = [
-      { label: `Retribuzione Base + Scatti (${c.divGiorni} gg)`, val: fmtEur(p.fissoMensile), cls: 'text-success' },
-      { label: `Ind. Diurna Normale (${p.indDiurnaHours}h × €${c.indDiurna})`, val: fmtEur(p.compIndDiurna), cls: 'text-success' },
-      { label: `Ind. Ore Domenicali (${p.indDomHours}h × €${c.indDom})`, val: fmtEur(p.compIndDom), cls: 'text-success' },
-      { label: `Straordinario 30% (${p.str30Hours}h)`, val: fmtEur(p.compStr30), cls: 'text-success' },
-      { label: `Straordinario 35% (${p.str35Hours}h)`, val: fmtEur(p.compStr35), cls: 'text-success' },
-      { label: `Straordinario 40% (${p.str40Hours}h)`, val: fmtEur(p.compStr40), cls: 'text-success' },
-      { label: `Prestaz. Riposo / Festivi (${p.riposoLavCount + p.festivoNazCount} gg)`, val: fmtEur(p.compRiposoLav + p.compFestivoNaz), cls: 'text-success' },
-      { label: `Mancato Riposo / Risarc. (${p.mancatoRiposoCount + p.risarcRiposoCount})`, val: fmtEur(p.compMancatoRiposo + p.compRisarcRiposo), cls: 'text-success' },
-      { label: 'TOTALE COMPETENZE LORDE', val: fmtEur(p.totaleLordo), total: true },
-      { label: `Trattenute INPS (${c.inpsPerc}%)`, val: '- ' + fmtEur(p.trattInps), cls: 'text-danger' },
-      { label: `Fondo FON.TE. (${c.fontePerc}%) + Sind./Sanit.`, val: '- ' + fmtEur(p.trattFonte + c.fisseTratt), cls: 'text-danger' },
-      { label: 'IRPEF Netta Mese (scaglioni + detrazioni)', val: '- ' + fmtEur(p.trattIrpef), cls: 'text-danger' },
-      { label: 'Imposta Sostitutiva Turni (15%)', val: '- ' + fmtEur(p.impSostTurni), cls: 'text-danger' },
-      { label: 'Addizionali Regionale + Comunale', val: '- ' + fmtEur(c.addizionali), cls: 'text-danger' },
-      { label: 'NETTO STIMATO IN BUSTA', val: fmtEur(p.nettoStipendio), total: true, cls: 'text-success' },
-      { label: `Buoni Pasto Maturati (${p.ticketCount} × ${fmtEur(c.ticketVal)})`, val: fmtEur(p.valoreTicketTot), cls: 'text-warning' }
-    ];
-
-    document.getElementById('payslipBreakdown').innerHTML = rows.map(r => `
-      <div class="pay-row ${r.total ? 'total' : ''}">
-        <span>${r.label}</span>
-        <span class="${r.cls || ''}">${r.val}</span>
-      </div>
-    `).join('');
-
-    const realNet = parseFloat(document.getElementById('realNetInput').value);
-    const diffEl = document.getElementById('diffNetVal');
-    const hintEl = document.getElementById('diffNetHint');
-    if (!isNaN(realNet) && realNet > 0) {
-      const diff = +(realNet - p.nettoStipendio).toFixed(2);
-      diffEl.textContent = (diff >= 0 ? '+' : '') + fmtEur(diff);
-      diffEl.className = 'stat-val ' + (Math.abs(diff) < 15 ? 'text-success' : 'text-warning');
-      hintEl.textContent = Math.abs(diff) < 15 ? 'Allineato al cedolino' : 'Verifica voci variabili / conguagli';
-    } else {
-      diffEl.textContent = '€ 0,00';
-      diffEl.className = 'stat-val';
-      hintEl.textContent = 'Inserisci il netto accreditato';
-    }
-  }
-
-  function addDoc() {
-    const name = document.getElementById('docName').value.trim();
-    const date = document.getElementById('docDate').value;
-    if (!name || !date) return alert('Inserisci nome e data scadenza.');
-    state.docs.push({ id: Date.now(), name, date });
-    state.docs.sort((a, b) => a.date.localeCompare(b.date));
-    document.getElementById('docName').value = '';
-    saveState();
-    renderDocs();
-    showToast('Scadenza aggiunta!');
-  }
-
-  function deleteDoc(id) {
-    state.docs = state.docs.filter(d => d.id !== id);
-    saveState();
-    renderDocs();
-  }
-
-  function renderDocs() {
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-    const listEl = document.getElementById('docsList');
-    const dashEl = document.getElementById('dashDocsAlert');
-
-    if (state.docs.length === 0) {
-      listEl.innerHTML = '<div style="color:var(--muted); font-size:13px;">Nessuna scadenza registrata.</div>';
-      dashEl.innerHTML = '<div style="color:var(--muted); font-size:13px;">Nessun avviso attivo.</div>';
-      return;
+    function renderNotes(dayId) {
+      const textarea = document.getElementById("day-notes");
+      textarea.value = appState.notes[dayId] || "";
     }
 
-    const htmlItems = state.docs.map(d => {
-      const target = new Date(d.date + 'T00:00:00');
-      const daysLeft = Math.ceil((target - now) / 86400000);
-      let cls = '';
-      let statusTxt = `Tra ${daysLeft} giorni`;
-      if (daysLeft < 0) { cls = 'exp'; statusTxt = `SCADUTO da ${Math.abs(daysLeft)} gg`; }
-      else if (daysLeft <= 45) { cls = 'warn'; statusTxt = `In scadenza (${daysLeft} gg)`; }
+    function renderAll() {
+      const day = appState.days.find(d => d.id === activeDayId) || appState.days[0];
+      renderDayTabs();
+      renderDayHeader(day);
+      renderTimeline(day);
+      renderNotes(day.id);
+      updateStats();
+    }
 
-      return {
-        daysLeft,
-        html: `
-          <div class="doc-item ${cls}">
-            <div>
-              <div style="font-weight:700; font-size:14px;">${d.name}</div>
-              <div style="font-size:12px; color:var(--muted);">Scadenza: ${d.date.split('-').reverse().join('/')} • <strong>${statusTxt}</strong></div>
-            </div>
-            <button class="btn btn-danger btn-sm" onclick="deleteDoc(${d.id})">✕</button>
-          </div>
-        `
-      };
+    function selectDay(dayId) {
+      activeDayId = dayId;
+      renderAll();
+    }
+
+    function toggleStop(stopId) {
+      const day = appState.days.find(d => d.id === activeDayId);
+      const stop = day.stops.find(s => s.id === stopId);
+      if (stop) {
+        stop.done = !stop.done;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function deleteStop(stopId) {
+      const day = appState.days.find(d => d.id === activeDayId);
+      day.stops = day.stops.filter(s => s.id !== stopId);
+      saveState();
+      renderAll();
+    }
+
+    // Category filter buttons
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeCategory = btn.dataset.cat;
+        document.querySelectorAll(".cat-btn").forEach(b => {
+          b.classList.remove("bg-slate-900", "text-white");
+          b.classList.add("bg-slate-100", "text-slate-700");
+        });
+        btn.classList.remove("bg-slate-100", "text-slate-700");
+        btn.classList.add("bg-slate-900", "text-white");
+        renderAll();
+      });
     });
 
-    listEl.innerHTML = htmlItems.map(x => x.html).join('');
-    dashEl.innerHTML = htmlItems.slice(0, 2).map(x => x.html).join('');
-  }
+    // Notes autosave
+    let noteTimeout;
+    document.getElementById("day-notes").addEventListener("input", (e) => {
+      appState.notes[activeDayId] = e.target.value;
+      saveState();
+      const badge = document.getElementById("note-saved-badge");
+      badge.classList.remove("opacity-0");
+      clearTimeout(noteTimeout);
+      noteTimeout = setTimeout(() => badge.classList.add("opacity-0"), 1500);
+    });
 
-  function copyReport() {
-    const p = computeMonthlyPayroll();
-    const mLabel = `${MONTHS_IT[state.viewMonth]} ${state.viewYear}`;
-    const txt = [
-      `REPORT TURNI VIGILANZA - ${mLabel} (Ciclo ${state.config.cycle})`,
-      `Ore Totali Lavorate: ${p.totalHours}h (Ordinarie: ${p.ordHours}h | Straord: ${p.strTotHours}h)`,
-      `- Straordinario 30%: ${p.str30Hours}h (${fmtEur(p.compStr30)})`,
-      `- Straordinario 35%: ${p.str35Hours}h (${fmtEur(p.compStr35)})`,
-      `- Straordinario 40%: ${p.str40Hours}h (${fmtEur(p.compStr40)})`,
-      `- Ind. Diurna: ${p.indDiurnaHours}h | Ind. Domenicale: ${p.indDomHours}h`,
-      `Lordo Stimato: ${fmtEur(p.totaleLordo)} | Netto Stimato: ${fmtEur(p.nettoStipendio)}`,
-      `Ticket Restaurant maturati: ${p.ticketCount} (${fmtEur(p.valoreTicketTot)})`
-    ].join('\n');
+    // Add Modal handlers
+    function openAddModal() {
+      document.getElementById("add-modal").classList.remove("hidden");
+      document.getElementById("add-modal").classList.add("flex");
+    }
+    function closeAddModal() {
+      document.getElementById("add-modal").classList.add("hidden");
+      document.getElementById("add-modal").classList.remove("flex");
+    }
 
-    navigator.clipboard.writeText(txt).then(() => showToast('Report copiato negli appunti!'));
-  }
+    document.getElementById("add-stop-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const day = appState.days.find(d => d.id === activeDayId);
+      day.stops.push({
+        id: "custom-" + Date.now(),
+        time: document.getElementById("new-time").value.trim(),
+        category: document.getElementById("new-cat").value,
+        title: document.getElementById("new-title").value.trim(),
+        location: document.getElementById("new-location").value.trim(),
+        cost: Number(document.getElementById("new-cost").value) || 0,
+        booking: document.getElementById("new-booking").value,
+        desc: document.getElementById("new-desc").value.trim() || "Tappa aggiunta manualmente.",
+        done: false
+      });
+      day.stops.sort((a, b) => a.time.localeCompare(b.time));
+      saveState();
+      renderAll();
+      e.target.reset();
+      closeAddModal();
+    });
 
-  function exportBackup() {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `vigilanza_backup_${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-  }
+    // Checklist Modal handlers
+    function renderChecklist() {
+      const box = document.getElementById("checklist-items");
+      box.innerHTML = appState.checklist.map(item => `
+        <label class="flex items-center gap-2.5 p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+          <input type="checkbox" ${item.done ? "checked" : ""} onchange="toggleCheck('${item.id}')" class="rounded text-emerald-600 focus:ring-emerald-500" />
+          <span class="text-xs ${item.done ? "line-through text-slate-400" : "text-slate-700"}">${item.text}</span>
+        </label>
+      `).join("");
+    }
 
-  function importBackup(ev) {
-    const file = ev.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => {
-      try {
-        const data = JSON.parse(e.target.result);
-        if (data.config) state.config = { ...DEFAULT_CONFIG, ...data.config };
-        if (data.shifts) state.shifts = data.shifts;
-        if (data.docs) state.docs = data.docs;
+    function toggleCheck(id) {
+      const item = appState.checklist.find(c => c.id === id);
+      if (item) {
+        item.done = !item.done;
         saveState();
-        populateSettingsForm();
-        renderAll();
-        showToast('Backup ripristinato!');
-      } catch (err) {
-        alert('File backup non valido.');
+        renderChecklist();
       }
-    };
-    reader.readAsText(file);
-  }
+    }
 
-  const manifestData = {
-    name: "Vigilanza Pro - CCNL Turni & Busta Paga",
-    short_name: "Vigilanza Pro",
-    start_url: "./",
-    display: "standalone",
-    background_color: "#0b1120",
-    theme_color: "#0f172a",
-    icons: [{
-      src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231d4ed8'/%3E%3Ctext x='50' y='64' font-size='44' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EGP%3C/text%3E%3C/svg%3E",
-      sizes: "192x192",
-      type: "image/svg+xml"
-    }]
-  };
-  const manifestLink = document.createElement('link');
-  manifestLink.rel = 'manifest';
-  manifestLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifestData)], { type: 'application/json' }));
-  document.head.appendChild(manifestLink);
+    function openChecklistModal() {
+      renderChecklist();
+      document.getElementById("checklist-modal").classList.remove("hidden");
+      document.getElementById("checklist-modal").classList.add("flex");
+    }
+    function closeChecklistModal() {
+      document.getElementById("checklist-modal").classList.add("hidden");
+      document.getElementById("checklist-modal").classList.remove("flex");
+    }
 
-  loadState();
-</script>
+    function resetItinerary() {
+      if (confirm("Vuoi ripristinare l'itinerario originale cancellando modifiche e spunte?")) {
+        appState = structuredClone(DEFAULT_DATA);
+        saveState();
+        renderAll();
+      }
+    }
+
+    renderAll();
+  </script>
 </body>
 </html>
