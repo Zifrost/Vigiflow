@@ -2,126 +2,120 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dublino 4 Giorni • Itinerario & Valigia Interattiva (19–22)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dublino 4 Giorni • Itinerario & Valigia (19–22)</title>
   <meta name="theme-color" content="#065f46" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; overscroll-behavior-x: none; }
-    .tab-active { background-color: #065f46; color: #ffffff; box-shadow: 0 4px 12px rgba(6, 95, 70, 0.25); }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overscroll-behavior-x: none;
+      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+    }
+    .bottom-tab-active {
+      background-color: #065f46;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(6, 95, 70, 0.25);
+    }
+    .bottom-tab-packing-active {
+      background-color: #f59e0b;
+      color: #0f172a;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+    }
     .card-completed { opacity: 0.72; background-color: #f1f5f9; }
     .card-completed h3 { text-decoration: line-through; color: #64748b; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes slideFade {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-view { animation: slideFade 0.2s ease-out; }
+    .animate-view { animation: slideFade 0.18s ease-out; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col select-none sm:select-auto">
 
-  <!-- Header -->
-  <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 py-4 sm:py-5">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <div class="flex items-center gap-2 text-emerald-200 text-xs font-semibold uppercase tracking-wider">
-            <span>🇮🇪 Guida di Viaggio Interattiva</span>
-            <span>•</span>
-            <span>4 Giorni / 3 Notti</span>
-          </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">Dublino Express: 19 – 22</h1>
-          <p class="text-emerald-100 text-xs sm:text-sm mt-0.5">Arrivo il 19 mattina • Partenza il 22 pomeriggio</p>
-        </div>
-
-        <!-- Progress & Quick Stats -->
-        <div class="flex items-center gap-3 bg-emerald-950/50 border border-emerald-700/60 rounded-xl px-3.5 py-2.5">
-          <div>
-            <div id="stat-label-left" class="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold">Avanzamento Tappe</div>
-            <div class="flex items-center gap-2 mt-0.5">
-              <span id="progress-text" class="text-lg font-bold">0 / 0</span>
-              <span id="progress-pct" class="text-xs bg-emerald-500/20 text-emerald-200 px-2 py-0.5 rounded-full font-semibold">0%</span>
-            </div>
-          </div>
-          <div class="h-8 w-px bg-emerald-700/60 mx-1"></div>
-          <div class="text-right">
-            <div class="text-[11px] uppercase tracking-wider text-amber-300 font-semibold">Stima Extra</div>
-            <div id="budget-total" class="text-lg font-bold text-amber-200">€0</div>
-          </div>
-        </div>
+  <!-- Slim Top Header -->
+  <header class="bg-emerald-900 text-white shadow-sm sticky top-0 z-30 border-b border-emerald-800">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-base shrink-0">🇮🇪</span>
+        <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Dublino 19–22</h1>
       </div>
 
-      <!-- Main Navigation Tabs (Days + Valigia) -->
-      <nav class="flex gap-2 overflow-x-auto no-scrollbar pt-4 pb-1" id="main-tabs" aria-label="Navigazione giorni e checklist"></nav>
+      <!-- Compact Stats Pill -->
+      <div class="flex items-center gap-2.5 bg-emerald-950/60 border border-emerald-700/60 rounded-full px-3 py-1 text-xs shrink-0">
+        <div class="flex items-center gap-1.5">
+          <span id="stat-icon" class="text-emerald-300 font-semibold">Tappe</span>
+          <span id="progress-text" class="font-bold text-white">0/0</span>
+          <span id="progress-pct" class="text-[10px] bg-emerald-500/25 text-emerald-200 px-1.5 py-0.2 rounded-full font-semibold">0%</span>
+        </div>
+        <span class="text-emerald-700">•</span>
+        <span id="budget-total" class="font-bold text-amber-300">€0</span>
+      </div>
     </div>
   </header>
 
   <!-- Main Swipeable Area -->
-  <main id="swipe-area" class="max-w-5xl w-full mx-auto px-4 py-6 flex-1 space-y-6 touch-pan-y">
+  <main id="swipe-area" class="max-w-5xl w-full mx-auto px-4 pt-4 pb-6 flex-1 space-y-4 touch-pan-y">
 
     <!-- ==================== VIEW 1: ITINERARY DAY ==================== -->
-    <div id="itinerary-view" class="space-y-6 animate-view">
-      <!-- Filter & Action Bar -->
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-1.5" id="category-filters">
-          <button data-cat="all" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition">Tutte</button>
-          <button data-cat="cultura" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🏛️ Cultura & Storia</button>
-          <button data-cat="food" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🍺 Pub & Cibo</button>
-          <button data-cat="natura" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🌊 Passeggiate & Costa</button>
-          <button data-cat="logistica" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">✈️ Logistica</button>
+    <div id="itinerary-view" class="space-y-4 animate-view">
+      <!-- Day Overview Banner -->
+      <section id="day-header" class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 sm:p-5"></section>
+
+      <!-- Filter & Add Stop Bar -->
+      <section class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" id="category-filters">
+          <button data-cat="all" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white transition">Tutte</button>
+          <button data-cat="cultura" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">🏛️ Cultura</button>
+          <button data-cat="food" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">🍺 Pub & Cibo</button>
+          <button data-cat="natura" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">🌊 Costa</button>
+          <button data-cat="logistica" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">✈️ Logistica</button>
         </div>
 
-        <div class="flex items-center justify-between md:justify-end gap-2">
-          <span class="text-[11px] text-slate-400 md:hidden">👈 Scorri per cambiare scheda 👉</span>
-          <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 transition shadow-sm ml-auto">
-            + Aggiungi Tappa
-          </button>
-        </div>
+        <button onclick="openAddModal()" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 transition shadow-xs">
+          + Tappa
+        </button>
       </section>
 
-      <!-- Day Overview Banner -->
-      <section id="day-header" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5"></section>
-
       <!-- Timeline List -->
-      <section id="timeline-container" class="space-y-3.5"></section>
+      <section id="timeline-container" class="space-y-3"></section>
 
       <!-- Personal Notes for the Day -->
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+      <section class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 sm:p-5">
         <div class="flex items-center justify-between mb-2">
-          <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-            📝 Note Personali del Giorno
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            📝 Note del Giorno
           </h3>
-          <span id="note-saved-badge" class="text-xs text-emerald-600 font-medium opacity-0 transition-opacity">Salvato in locale ✓</span>
+          <span id="note-saved-badge" class="text-xs text-emerald-600 font-medium opacity-0 transition-opacity">Salvato ✓</span>
         </div>
-        <textarea id="day-notes" rows="3" placeholder="Scrivi qui orari voli, indirizzo alloggio, ristoranti prenotati o promemoria..." class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition"></textarea>
+        <textarea id="day-notes" rows="2" placeholder="Orari voli, indirizzo alloggio, ristoranti prenotati..." class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition"></textarea>
       </section>
     </div>
 
     <!-- ==================== VIEW 2: PACKING CHECKLIST TAB ==================== -->
-    <div id="packing-view" class="hidden space-y-6 animate-view">
+    <div id="packing-view" class="hidden space-y-4 animate-view">
       <!-- Packing Header & Quick Add -->
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-3">
           <div>
-            <span class="inline-block text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-md border border-amber-200 mb-1.5">
-              🎒 Preparazione Bagaglio (4 Giorni / 3 Notti)
-            </span>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Checklist Cosa Portare a Dublino</h2>
-            <p class="text-sm text-slate-600 mt-1">Spunta gli oggetti man mano che li metti in valigia. Tutto viene salvato automaticamente.</p>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">🎒 Checklist Valigia</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">4 giorni / 3 notti • Salvataggio automatico</p>
           </div>
-          <div class="shrink-0 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5 text-center sm:text-right">
-            <div class="text-[11px] font-semibold text-emerald-700 uppercase">Valigia Pronta</div>
-            <div id="packing-summary-badge" class="text-lg font-extrabold text-emerald-900">0 / 0</div>
+          <div class="shrink-0 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 text-right">
+            <div class="text-[10px] font-bold text-emerald-700 uppercase">Pronti</div>
+            <div id="packing-summary-badge" class="text-base font-extrabold text-emerald-900">0 / 0</div>
           </div>
         </div>
 
         <!-- Add Custom Packing Item Form -->
-        <form id="add-packing-form" class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
+        <form id="add-packing-form" class="mt-3.5 pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
           <select id="pack-cat-select" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
             <option value="abbigliamento">🧥 Abbigliamento</option>
             <option value="intimo">🧦 Intimo & Pigiama</option>
@@ -130,47 +124,53 @@
             <option value="igiene">🧴 Igiene & Farmacia</option>
             <option value="documenti">🛂 Documenti & Soldi</option>
           </select>
-          <input type="text" id="pack-item-input" placeholder="Aggiungi un oggetto alla lista (es. Guanti touchscreen, Powerbank...)" required class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
-          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 transition shadow-sm shrink-0">
+          <input type="text" id="pack-item-input" placeholder="Aggiungi oggetto (es. Guanti, Powerbank...)" required class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 transition shrink-0">
             + Aggiungi
           </button>
         </form>
       </section>
 
       <!-- Practical Dublin Tips Box -->
-      <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-        <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 text-xs text-amber-950">
-          <h3 class="font-bold text-sm text-amber-900 mb-1">🔌 Presa Elettrica & Meteo</h3>
-          <p class="leading-relaxed">In Irlanda si usa la presa <strong>Tipo G</strong> (3 lamelle rettangolari, come nel Regno Unito). Il meteo cambia ogni 20 minuti: vestiti <strong>a cipolla</strong> con uno strato esterno antivento/antipioggia.</p>
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-950">
+          <h3 class="font-bold text-amber-900 mb-0.5">🔌 Presa Elettrica & Meteo</h3>
+          <p class="leading-relaxed">Presa <strong>Tipo G</strong> (3 lamelle UK/Irlanda). Vestiti <strong>a cipolla</strong> con strato esterno antivento/antipioggia.</p>
         </div>
-        <div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-950">
-          <h3 class="font-bold text-sm text-emerald-900 mb-1">🎟️ Prenotazioni & Pagamenti</h3>
-          <p class="leading-relaxed">Dublino è quasi 100% <strong>cashless</strong> (carta/Apple Pay/Google Pay ovunque). Ricorda di prenotare in anticipo online <em>Trinity College</em> e <em>Guinness Storehouse</em>.</p>
+        <div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-3.5 text-xs text-emerald-950">
+          <h3 class="font-bold text-emerald-900 mb-0.5">🎟️ Prenotazioni & Pagamenti</h3>
+          <p class="leading-relaxed">Quasi 100% <strong>cashless</strong>. Prenota online in anticipo <em>Trinity College</em> e <em>Guinness Storehouse</em>.</p>
         </div>
       </section>
 
       <!-- Categories Grid -->
-      <section id="packing-categories-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></section>
+      <section id="packing-categories-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></section>
+    </div>
+
+    <!-- Subtle Reset Link at Bottom of Content -->
+    <div class="pt-2 pb-4 text-center">
+      <button onclick="resetAllData()" class="text-[11px] text-slate-400 hover:text-rose-600 transition">
+        Ripristina itinerario e valigia originali
+      </button>
     </div>
 
   </main>
 
-  <!-- Footer -->
-  <footer class="border-t border-slate-200 bg-white mt-10">
-    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <span>Dati salvati in locale (LocalStorage) • Swipe sinistra/destra per cambiare scheda</span>
-      <button onclick="resetAllData()" class="text-rose-600 hover:underline font-medium">Ripristina tutto (Itinerario & Valigia)</button>
-    </div>
-  </footer>
+  <!-- Fixed Bottom Navigation Bar (Days + Valigia) -->
+  <nav aria-label="Navigazione giorni e checklist"
+    class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]"
+    style="padding-bottom: env(safe-area-inset-bottom);">
+    <div id="bottom-tabs" class="max-w-5xl mx-auto px-2 py-2 grid grid-cols-5 gap-1.5"></div>
+  </nav>
 
   <!-- Modal: Add Custom Stop -->
   <div id="add-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-slate-900">Aggiungi Tappa Personalizzata</h3>
+        <h3 class="text-base font-bold text-slate-900">Aggiungi Tappa Personalizzata</h3>
         <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
       </div>
-      <form id="add-stop-form" class="space-y-3.5">
+      <form id="add-stop-form" class="space-y-3">
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Orario</label>
@@ -234,10 +234,12 @@
       days: [
         {
           id: 1,
+          shortLabel: "19",
+          dayTag: "Giorno 1",
           dateLabel: "Giorno 1 • 19",
           title: "Arrivo, Cuore Storico & Atmosfera Pub",
           subtitle: "Arrivo in mattinata, deposito bagagli, passeggiata tra Trinity College, Grafton Street e prima pinta a Temple Bar.",
-          tip: "Se arrivi prima del check-in (solitamente ore 15:00), lascia subito i bagagli in hotel/ostello o usa un deposito luggage nel centro vicino a O'Connell St / Connolly.",
+          tip: "Se arrivi prima del check-in (ore 15:00), lascia i bagagli in hotel o in un deposito vicino a O'Connell St / Connolly.",
           stops: [
             {
               id: "d1-1",
@@ -309,6 +311,8 @@
         },
         {
           id: 2,
+          shortLabel: "20",
+          dayTag: "Giorno 2",
           dateLabel: "Giorno 2 • 20",
           title: "Dublino Medievale, Cattedrali & Guinness",
           subtitle: "Alla scoperta del quartiere The Liberties, le due cattedrali storiche e la vista a 360° dal Gravity Bar.",
@@ -384,6 +388,8 @@
         },
         {
           id: 3,
+          shortLabel: "21",
+          dayTag: "Giorno 3",
           dateLabel: "Giorno 3 • 21",
           title: "Scogliere di Howth & Musei Gratuiti",
           subtitle: "Mattinata sul Mare d'Irlanda tra falesie e foche nel porto di Howth; pomeriggio culturale in centro.",
@@ -459,10 +465,12 @@
         },
         {
           id: 4,
+          shortLabel: "22",
+          dayTag: "Giorno 4",
           dateLabel: "Giorno 4 • 22",
           title: "Fiume Liffey, Shopping & Partenza Pomeridiana",
           subtitle: "Ultime ore senza fretta tra librerie, storia contemporanea su O'Connell Street e trasferimento in aeroporto.",
-          tip: "Calcola di partire dal centro verso l'aeroporto almeno 2 ore e 45 minuti prima del volo pomeridiano (il traffico sulla M1 può rallentare il bus).",
+          tip: "Parti dal centro verso l'aeroporto almeno 2 ore e 45 minuti prima del volo pomeridiano (il traffico sulla M1 può rallentare il bus).",
           stops: [
             {
               id: "d4-1",
@@ -524,36 +532,30 @@
       ],
       notes: { 1: "", 2: "", 3: "", 4: "" },
       packing: [
-        // Abbigliamento
         { id: "p-ab1", cat: "abbigliamento", text: "Giacca antivento e impermeabile con cappuccio", done: false },
         { id: "p-ab2", cat: "abbigliamento", text: "2 felpe / maglioni caldi", done: false },
         { id: "p-ab3", cat: "abbigliamento", text: "4 t-shirt / maglie intime termiche", done: false },
         { id: "p-ab4", cat: "abbigliamento", text: "2 pantaloni comodi (jeans / cargo / chino)", done: false },
         { id: "p-ab5", cat: "abbigliamento", text: "Scarpe comode impermeabili (sampietrini + scogliere Howth)", done: false },
         { id: "p-ab6", cat: "abbigliamento", text: "1 cambio scarpe di riserva", done: false },
-        // Intimo
         { id: "p-in1", cat: "intimo", text: "5 slip / boxer (4 giorni + 1 scorta)", done: false },
         { id: "p-in2", cat: "intimo", text: "5 paia di calze calde / tecniche (1 scorta anti-pioggia)", done: false },
         { id: "p-in3", cat: "intimo", text: "Pigiama / t-shirt per dormire", done: false },
         { id: "p-in4", cat: "intimo", text: "Sacchetto per biancheria sporca", done: false },
-        // Cavi & Elettronica
         { id: "p-ca1", cat: "cavi", text: "Adattatore presa elettrica Tipo G (3 lamelle UK/Irlanda)", done: false },
         { id: "p-ca2", cat: "cavi", text: "Caricabatterie smartphone + cavo USB-C / Lightning", done: false },
         { id: "p-ca3", cat: "cavi", text: "Powerbank carico + cavetto corto", done: false },
         { id: "p-ca4", cat: "cavi", text: "Cuffie / auricolari + relativo cavo di ricarica", done: false },
         { id: "p-ca5", cat: "cavi", text: "Caricatore smartwatch (se usato)", done: false },
-        // Accessori & Pioggia
         { id: "p-ac1", cat: "accessori", text: "Zaino giornaliero leggero (per escursioni e Howth)", done: false },
         { id: "p-ac2", cat: "accessori", text: "Ombrello pieghevole antivento", done: false },
         { id: "p-ac3", cat: "accessori", text: "Sciarpa / scaldacollo e berretto (vento sul mare)", done: false },
         { id: "p-ac4", cat: "accessori", text: "Occhiali da sole", done: false },
         { id: "p-ac5", cat: "accessori", text: "Borraccia vuota (da riempire dopo i controlli in aeroporto)", done: false },
-        // Igiene & Farmacia
         { id: "p-ig1", cat: "igiene", text: "Beauty case liquidi (max 100 ml in busta trasparente)", done: false },
         { id: "p-ig2", cat: "igiene", text: "Spazzolino, dentifricio, deodorante", done: false },
         { id: "p-ig3", cat: "igiene", text: "Cerotti per vesciche (Compeed) + antidolorifico/paracetamolo", done: false },
         { id: "p-ig4", cat: "igiene", text: "Fazzoletti e gel igienizzante mani", done: false },
-        // Documenti & Pagamenti
         { id: "p-do1", cat: "documenti", text: "Carta d'identità elettronica o Passaporto valido", done: false },
         { id: "p-do2", cat: "documenti", text: "Tessera Sanitaria Europea (TEAM)", done: false },
         { id: "p-do3", cat: "documenti", text: "Carte contactless / Apple Pay / Google Pay + piccolo contante (€)", done: false },
@@ -563,7 +565,6 @@
 
     const STORAGE_KEY = "dublin_4day_itinerary_v2";
     let appState = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(DEFAULT_DATA);
-    // Tabs: '1', '2', '3', '4', 'packing'
     const TAB_ORDER = ["1", "2", "3", "4", "packing"];
     let activeTab = "1";
     let activeCategory = "all";
@@ -595,13 +596,13 @@
 
       if (activeTab === "packing") {
         const pct = totalPack ? Math.round((donePack / totalPack) * 100) : 0;
-        document.getElementById("stat-label-left").textContent = "Oggetti in Valigia";
-        document.getElementById("progress-text").textContent = `${donePack} / ${totalPack}`;
+        document.getElementById("stat-icon").textContent = "Valigia";
+        document.getElementById("progress-text").textContent = `${donePack}/${totalPack}`;
         document.getElementById("progress-pct").textContent = `${pct}%`;
       } else {
         const pct = totalStops ? Math.round((completedStops / totalStops) * 100) : 0;
-        document.getElementById("stat-label-left").textContent = "Avanzamento Tappe";
-        document.getElementById("progress-text").textContent = `${completedStops} / ${totalStops}`;
+        document.getElementById("stat-icon").textContent = "Tappe";
+        document.getElementById("progress-text").textContent = `${completedStops}/${totalStops}`;
         document.getElementById("progress-pct").textContent = `${pct}%`;
       }
 
@@ -610,22 +611,21 @@
       if (packBadge) packBadge.textContent = `${donePack} / ${totalPack}`;
     }
 
-    function renderMainTabs() {
-      const nav = document.getElementById("main-tabs");
+    function renderBottomTabs() {
+      const nav = document.getElementById("bottom-tabs");
       const dayTabsHtml = appState.days.map(day => {
         const isActive = String(day.id) === activeTab;
         const doneCount = day.stops.filter(s => s.done).length;
         return `
-          <button id="tab-btn-${day.id}" onclick="selectTab('${day.id}')"
-            class="shrink-0 px-4 py-2 rounded-xl text-left transition flex items-center gap-2.5 border ${
+          <button onclick="selectTab('${day.id}')"
+            class="py-1.5 px-1 rounded-xl flex flex-col items-center justify-center transition ${
               isActive
-                ? "tab-active border-emerald-400"
-                : "bg-emerald-950/40 text-emerald-100 border-emerald-700/50 hover:bg-emerald-800/60"
+                ? "bottom-tab-active"
+                : "text-slate-600 hover:bg-slate-100"
             }">
-            <div>
-              <div class="text-xs font-bold">${day.dateLabel}</div>
-              <div class="text-[11px] opacity-80">${doneCount}/${day.stops.length} tappe</div>
-            </div>
+            <span class="text-[10px] font-semibold uppercase tracking-tight ${isActive ? "text-emerald-200" : "text-slate-400"}">Gio ${day.id}</span>
+            <span class="text-sm font-extrabold leading-tight">${day.shortLabel}</span>
+            <span class="text-[10px] leading-tight ${isActive ? "text-emerald-100" : "text-slate-400"}">${doneCount}/${day.stops.length}</span>
           </button>
         `;
       }).join("");
@@ -633,47 +633,40 @@
       const isPackingActive = activeTab === "packing";
       const donePack = appState.packing.filter(p => p.done).length;
       const packingTabHtml = `
-        <button id="tab-btn-packing" onclick="selectTab('packing')"
-          class="shrink-0 px-4 py-2 rounded-xl text-left transition flex items-center gap-2.5 border ${
+        <button onclick="selectTab('packing')"
+          class="py-1.5 px-1 rounded-xl flex flex-col items-center justify-center transition ${
             isPackingActive
-              ? "bg-amber-500 text-slate-950 border-amber-300 shadow-md"
-              : "bg-emerald-950/40 text-amber-200 border-amber-500/40 hover:bg-emerald-800/60"
+              ? "bottom-tab-packing-active"
+              : "text-slate-600 hover:bg-slate-100"
           }">
-          <div>
-            <div class="text-xs font-extrabold">🎒 Valigia</div>
-            <div class="text-[11px] ${isPackingActive ? "text-slate-900 font-semibold" : "opacity-85"}">${donePack}/${appState.packing.length} pronti</div>
-          </div>
+          <span class="text-sm leading-tight">🎒</span>
+          <span class="text-[11px] font-extrabold leading-tight">Valigia</span>
+          <span class="text-[10px] leading-tight ${isPackingActive ? "text-slate-800 font-semibold" : "text-slate-400"}">${donePack}/${appState.packing.length}</span>
         </button>
       `;
 
       nav.innerHTML = dayTabsHtml + packingTabHtml;
-
-      // Auto-scroll active tab into view horizontally
-      const activeBtn = document.getElementById(`tab-btn-${activeTab}`);
-      if (activeBtn) {
-        activeBtn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-      }
     }
 
     function renderDayHeader(day) {
       const dayCost = day.stops.reduce((acc, s) => acc + Number(s.cost || 0), 0);
       document.getElementById("day-header").innerHTML = `
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+        <div class="flex items-start justify-between gap-3">
           <div>
-            <span class="inline-block text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200 mb-1.5">
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 mb-1">
               ${day.dateLabel}
             </span>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${day.title}</h2>
-            <p class="text-sm text-slate-600 mt-1">${day.subtitle}</p>
+            <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 leading-snug">${day.title}</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">${day.subtitle}</p>
           </div>
-          <div class="shrink-0 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-right">
-            <div class="text-[11px] font-semibold text-slate-500 uppercase">Budget Giorno</div>
-            <div class="text-base font-extrabold text-slate-800">~ €${dayCost}</div>
+          <div class="shrink-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-right">
+            <div class="text-[10px] font-semibold text-slate-500 uppercase">Giorno</div>
+            <div class="text-sm sm:text-base font-extrabold text-slate-800">~€${dayCost}</div>
           </div>
         </div>
-        <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-start gap-2 text-xs text-slate-600">
-          <span class="text-amber-500 text-sm">💡</span>
-          <span><strong>Consiglio pratico:</strong> ${day.tip}</span>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-start gap-2 text-xs text-slate-600">
+          <span class="text-amber-500">💡</span>
+          <span><strong>Tip:</strong> ${day.tip}</span>
         </div>
       `;
     }
@@ -695,14 +688,14 @@
         const cat = CATEGORY_STYLES[stop.category] || CATEGORY_STYLES.cultura;
         const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.location + ", Dublin, Ireland")}`;
         const bookingBadge = stop.booking === "Obbligatoria"
-          ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">🎟️ Prenotazione obbligatoria</span>`
+          ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">🎟️ Obbligatoria</span>`
           : stop.booking === "Consigliata"
-          ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">🎟️ Consigliata online</span>`
+          ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">🎟️ Consigliata</span>`
           : "";
 
         return `
-          <article class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 sm:p-5 transition hover:border-emerald-300 ${stop.done ? "card-completed" : ""}">
-            <div class="flex items-start gap-3.5">
+          <article class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 transition hover:border-emerald-300 ${stop.done ? "card-completed" : ""}">
+            <div class="flex items-start gap-3">
               <button onclick="toggleStop('${stop.id}')" aria-label="Segna completata"
                 class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${
                   stop.done
@@ -713,9 +706,9 @@
               </button>
 
               <div class="flex-1 min-w-0">
-                <div class="flex flex-wrap items-center gap-2 mb-1">
-                  <span class="text-xs font-extrabold text-emerald-800 bg-emerald-100/80 px-2.5 py-0.5 rounded-md">
-                    🕒 ${stop.time}
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="text-xs font-extrabold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-md">
+                    ${stop.time}
                   </span>
                   <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${cat.badge}">
                     ${cat.label}
@@ -726,15 +719,15 @@
                   </span>
                 </div>
 
-                <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${stop.title}</h3>
-                <p class="text-sm text-slate-600 mt-1 leading-relaxed">${stop.desc}</p>
+                <h3 class="text-base font-bold text-slate-900 leading-snug">${stop.title}</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${stop.desc}</p>
 
-                <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
                   <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1.5 font-semibold text-emerald-700 hover:text-emerald-900 hover:underline">
-                    📍 Apri su Google Maps (${stop.location}) ↗
+                    class="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:text-emerald-900 hover:underline truncate">
+                    📍 ${stop.location} ↗
                   </a>
-                  <button onclick="deleteStop('${stop.id}')" class="text-slate-400 hover:text-rose-600 transition font-medium">
+                  <button onclick="deleteStop('${stop.id}')" class="text-slate-400 hover:text-rose-600 transition font-medium shrink-0">
                     Elimina
                   </button>
                 </div>
@@ -751,16 +744,16 @@
         const items = appState.packing.filter(p => p.cat === cat.id);
         const doneCount = items.filter(i => i.done).length;
         return `
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col">
-            <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-              <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">${cat.title}</h3>
-              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${
+          <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 flex flex-col">
+            <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100">
+              <h3 class="font-extrabold text-slate-900 text-sm">${cat.title}</h3>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${
                 doneCount === items.length && items.length > 0
                   ? "bg-emerald-100 text-emerald-800"
                   : "bg-slate-100 text-slate-600"
               }">${doneCount}/${items.length}</span>
             </div>
-            <div class="space-y-2 flex-1">
+            <div class="space-y-1.5 flex-1">
               ${items.map(item => `
                 <div class="flex items-center justify-between gap-2 p-2 rounded-xl border transition ${
                   item.done ? "bg-slate-50 border-slate-200/70" : "bg-white border-slate-200 hover:border-emerald-300"
@@ -784,7 +777,7 @@
     }
 
     function renderAll() {
-      renderMainTabs();
+      renderBottomTabs();
       const itineraryView = document.getElementById("itinerary-view");
       const packingView = document.getElementById("packing-view");
 
@@ -808,6 +801,7 @@
     function selectTab(tabId) {
       if (activeTab === String(tabId)) return;
       activeTab = String(tabId);
+      window.scrollTo({ top: 0, behavior: "smooth" });
       renderAll();
     }
 
@@ -817,7 +811,6 @@
     const swipeArea = document.getElementById("swipe-area");
 
     swipeArea.addEventListener("touchstart", (e) => {
-      // Ignore swipe if user is interacting with input/textarea/select
       if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
       touchStartX = e.changedTouches[0].screenX;
       touchStartY = e.changedTouches[0].screenY;
@@ -833,14 +826,11 @@
       touchStartX = 0;
       touchStartY = 0;
 
-      // Horizontal swipe threshold (60px) and must be more horizontal than vertical
       if (Math.abs(diffX) > 60 && Math.abs(diffX) > Math.abs(diffY) * 1.4) {
         const currentIndex = TAB_ORDER.indexOf(activeTab);
         if (diffX < 0 && currentIndex < TAB_ORDER.length - 1) {
-          // Swipe Left -> Next Tab
           selectTab(TAB_ORDER[currentIndex + 1]);
         } else if (diffX > 0 && currentIndex > 0) {
-          // Swipe Right -> Previous Tab
           selectTab(TAB_ORDER[currentIndex - 1]);
         }
       }
@@ -871,9 +861,9 @@
         activeCategory = btn.dataset.cat;
         document.querySelectorAll(".cat-btn").forEach(b => {
           b.classList.remove("bg-slate-900", "text-white");
-          b.classList.add("bg-slate-100", "text-slate-700");
+          b.classList.add("bg-white", "border", "border-slate-200", "text-slate-700");
         });
-        btn.classList.remove("bg-slate-100", "text-slate-700");
+        btn.classList.remove("bg-white", "border", "border-slate-200", "text-slate-700");
         btn.classList.add("bg-slate-900", "text-white");
         renderAll();
       });
