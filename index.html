@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Dublino 4 Giorni • Itinerario & Valigia (19–22)</title>
   <meta name="theme-color" content="#065f46" />
+  <meta name="description" content="Itinerario interattivo di 4 giorni a Dublino (19–22) e checklist valigia." />
+
+  <!-- PWA Inline Manifest & iOS Support -->
+  <link rel="manifest" id="inline-manifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dublino 19–22" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23065f46'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='270'%3E%F0%9F%87%AE%F0%9F%87%AA%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23065f46'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='270'%3E%F0%9F%87%AE%F0%9F%87%AA%3C/text%3E%3C/svg%3E" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,22 +52,29 @@
 <body class="min-h-screen flex flex-col select-none sm:select-auto">
 
   <!-- Slim Top Header -->
-  <header class="bg-emerald-900 text-white shadow-sm sticky top-0 z-30 border-b border-emerald-800">
+  <header class="bg-emerald-900 text-white shadow-sm sticky top-0 z-30 border-b border-emerald-800" style="padding-top: env(safe-area-inset-top);">
     <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2 min-w-0">
         <span class="text-base shrink-0">🇮🇪</span>
         <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Dublino 19–22</h1>
       </div>
 
-      <!-- Compact Stats Pill -->
-      <div class="flex items-center gap-2.5 bg-emerald-950/60 border border-emerald-700/60 rounded-full px-3 py-1 text-xs shrink-0">
-        <div class="flex items-center gap-1.5">
-          <span id="stat-icon" class="text-emerald-300 font-semibold">Tappe</span>
-          <span id="progress-text" class="font-bold text-white">0/0</span>
-          <span id="progress-pct" class="text-[10px] bg-emerald-500/25 text-emerald-200 px-1.5 py-0.2 rounded-full font-semibold">0%</span>
+      <div class="flex items-center gap-2">
+        <!-- Install PWA Button (shown automatically when installable) -->
+        <button id="install-pwa-btn" class="hidden items-center gap-1 bg-amber-400 text-slate-950 font-extrabold text-[11px] px-2.5 py-1 rounded-full shadow-xs hover:bg-amber-300 transition">
+          📲 Installa
+        </button>
+
+        <!-- Compact Stats Pill -->
+        <div class="flex items-center gap-2 bg-emerald-950/60 border border-emerald-700/60 rounded-full px-3 py-1 text-xs shrink-0">
+          <div class="flex items-center gap-1.5">
+            <span id="stat-icon" class="text-emerald-300 font-semibold">Tappe</span>
+            <span id="progress-text" class="font-bold text-white">0/0</span>
+            <span id="progress-pct" class="text-[10px] bg-emerald-500/25 text-emerald-200 px-1.5 py-0.2 rounded-full font-semibold">0%</span>
+          </div>
+          <span class="text-emerald-700">•</span>
+          <span id="budget-total" class="font-bold text-amber-300">€0</span>
         </div>
-        <span class="text-emerald-700">•</span>
-        <span id="budget-total" class="font-bold text-amber-300">€0</span>
       </div>
     </div>
   </header>
@@ -221,6 +239,73 @@
   </div>
 
   <script>
+    // ==================== SINGLE-FILE PWA SETUP (MANIFEST + SERVICE WORKER) ====================
+    (function setupSingleFilePWA() {
+      const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23065f46'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='270'%3E%F0%9F%87%AE%F0%9F%87%AA%3C/text%3E%3C/svg%3E";
+      const pageUrl = window.location.href.split("#")[0];
+      const baseScope = pageUrl.substring(0, pageUrl.lastIndexOf("/") + 1);
+
+      const manifestObj = {
+        name: "Dublino Express 19–22",
+        short_name: "Dublino 19–22",
+        description: "Itinerario giornaliero di 4 giorni a Dublino e checklist valigia.",
+        start_url: pageUrl,
+        scope: baseScope,
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#f8fafc",
+        theme_color: "#065f46",
+        icons: [
+          { src: iconSvg, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      document.getElementById("inline-manifest").setAttribute("href", URL.createObjectURL(manifestBlob));
+
+      if ("serviceWorker" in navigator) {
+        const swCode = `
+          const CACHE_NAME = "dublino-singlefile-v1";
+          self.addEventListener("install", (e) => {
+            e.waitUntil(
+              caches.open(CACHE_NAME).then((cache) =>
+                cache.addAll(["${pageUrl}", "https://cdn.tailwindcss.com"]).catch(() => {})
+              )
+            );
+            self.skipWaiting();
+          });
+          self.addEventListener("activate", (e) => {
+            e.waitUntil(
+              caches.keys().then((keys) =>
+                Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+              )
+            );
+            self.clients.claim();
+          });
+          self.addEventListener("fetch", (e) => {
+            if (e.request.method !== "GET") return;
+            e.respondWith(
+              caches.match(e.request).then((cached) =>
+                cached || fetch(e.request).then((res) => {
+                  if (res && res.status === 200) {
+                    const copy = res.clone();
+                    caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
+                  }
+                  return res;
+                }).catch(() => caches.match("${pageUrl}"))
+              )
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(swBlob);
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        });
+      }
+    })();
+
     const PACKING_CATEGORIES = [
       { id: "abbigliamento", title: "🧥 Abbigliamento (a cipolla)" },
       { id: "intimo", title: "🧦 Intimo & Notte" },
@@ -235,7 +320,6 @@
         {
           id: 1,
           shortLabel: "19",
-          dayTag: "Giorno 1",
           dateLabel: "Giorno 1 • 19",
           title: "Arrivo, Cuore Storico & Atmosfera Pub",
           subtitle: "Arrivo in mattinata, deposito bagagli, passeggiata tra Trinity College, Grafton Street e prima pinta a Temple Bar.",
@@ -312,7 +396,6 @@
         {
           id: 2,
           shortLabel: "20",
-          dayTag: "Giorno 2",
           dateLabel: "Giorno 2 • 20",
           title: "Dublino Medievale, Cattedrali & Guinness",
           subtitle: "Alla scoperta del quartiere The Liberties, le due cattedrali storiche e la vista a 360° dal Gravity Bar.",
@@ -389,7 +472,6 @@
         {
           id: 3,
           shortLabel: "21",
-          dayTag: "Giorno 3",
           dateLabel: "Giorno 3 • 21",
           title: "Scogliere di Howth & Musei Gratuiti",
           subtitle: "Mattinata sul Mare d'Irlanda tra falesie e foche nel porto di Howth; pomeriggio culturale in centro.",
@@ -466,7 +548,6 @@
         {
           id: 4,
           shortLabel: "22",
-          dayTag: "Giorno 4",
           dateLabel: "Giorno 4 • 22",
           title: "Fiume Liffey, Shopping & Partenza Pomeridiana",
           subtitle: "Ultime ore senza fretta tra librerie, storia contemporanea su O'Connell Street e trasferimento in aeroporto.",
@@ -951,6 +1032,26 @@
         renderAll();
       }
     }
+
+    // ==================== INSTALL PROMPT ====================
+    let deferredPrompt;
+    const installBtn = document.getElementById("install-pwa-btn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.classList.remove("hidden");
+      installBtn.classList.add("inline-flex");
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === "accepted") {
+        installBtn.classList.add("hidden");
+      }
+      deferredPrompt = null;
+    });
 
     renderAll();
   </script>
