@@ -40,7 +40,7 @@
       overflow-x: hidden;
     }
 
-    /* Schermata di caricamento prima visita */
+    /* Schermata di caricamento prima visita con Gratta e Vinci */
     #splash-natale {
       position: fixed;
       inset: 0;
@@ -50,6 +50,7 @@
       align-items: center;
       justify-content: center;
       z-index: 99999;
+      padding: 24px;
       transition: opacity 0.8s ease, visibility 0.8s ease;
     }
 
@@ -64,9 +65,99 @@
       font-size: 1.85rem;
       font-weight: 800;
       text-align: center;
-      padding: 0 24px;
       letter-spacing: -0.4px;
+      margin-bottom: 8px;
       animation: fadeInSplash 0.85s ease-out;
+    }
+
+    .splash-sub {
+      color: #6b7280;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 22px;
+      text-align: center;
+      animation: fadeInSplash 1s ease-out;
+    }
+
+    /* Contenitore Gratta e Vinci */
+    .scratch-wrapper {
+      position: relative;
+      width: 280px;
+      height: 175px;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
+      border: 3px solid #e5e7eb;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      animation: fadeInSplash 1.1s ease-out;
+    }
+
+    /* Sfondo rivelato sotto la bandiera */
+    .scratch-reveal {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #169b62 0%, #ffffff 50%, #ff883e 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .scratch-reveal-badge {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(4px);
+      padding: 12px 16px;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .scratch-reveal-badge .flag-ico {
+      font-size: 2rem;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .scratch-reveal-badge strong {
+      display: block;
+      font-size: 1.05rem;
+      color: #064e3b;
+      font-weight: 800;
+    }
+
+    .scratch-reveal-badge span {
+      display: block;
+      font-size: 0.78rem;
+      color: #374151;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* Canvas bandiera da grattare */
+    #scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      transition: opacity 0.5s ease;
+    }
+
+    #scratchCanvas.cleared {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scratch-progress-hint {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #065f46;
+      min-height: 22px;
+      text-align: center;
     }
 
     @keyframes fadeInSplash {
@@ -680,9 +771,25 @@
 </head>
 <body>
 
-<!-- SCHERMATA DI CARICAMENTO PRIMA VISITA -->
+<!-- SCHERMATA DI CARICAMENTO PRIMA VISITA CON GRATTA E VINCI -->
 <div id="splash-natale">
   <h1>Buon Natale Gnetticoz</h1>
+  <p class="splash-sub">Gratta la bandiera per scoprire il regalo 🎁</p>
+
+  <div class="scratch-wrapper">
+    <!-- Contenuto nascosto sotto -->
+    <div class="scratch-reveal">
+      <div class="scratch-reveal-badge">
+        <div class="flag-ico">🇮🇪 ☘️</div>
+        <strong>DESTINAZIONE DUBLINO!</strong>
+        <span>19 – 22 Gennaio 2027</span>
+      </div>
+    </div>
+    <!-- Bandiera irlandese da grattare -->
+    <canvas id="scratchCanvas" width="280" height="175"></canvas>
+  </div>
+
+  <div class="scratch-progress-hint" id="scratchStatus">Passa il dito sulla bandiera...</div>
 </div>
 
 <header>
@@ -925,24 +1032,150 @@
 <div class="toast" id="toast">Copiato negli appunti!</div>
 
 <script>
-  // --- GESTIONE SCHERMATA BIANCA PRIMA VISITA ---
+  // --- GESTIONE SCHERMATA BIANCA PRIMA VISITA + GRATTA E VINCI BANDIERA ---
   (function() {
-    const chiaveVisita = "dublin_gnetticoz_natale_visto";
+    const chiaveVisita = "dublin_gnetticoz_natale_scratch_v1";
     const splash = document.getElementById("splash-natale");
 
-    if (!localStorage.getItem(chiaveVisita)) {
-      splash.style.display = "flex";
-      document.body.style.overflow = "hidden";
-      localStorage.setItem(chiaveVisita, "true");
-
-      setTimeout(() => {
-        splash.classList.add("nascosto");
-        document.body.style.overflow = "";
-        setTimeout(() => splash.remove(), 800);
-      }, 2800);
-    } else {
+    if (localStorage.getItem(chiaveVisita)) {
       splash.remove();
+      return;
     }
+
+    splash.style.display = "flex";
+    document.body.style.overflow = "hidden";
+
+    const canvas = document.getElementById("scratchCanvas");
+    const ctx = canvas.getContext("2d");
+    const statusText = document.getElementById("scratchStatus");
+
+    // Disegna la bandiera dell'Irlanda sul canvas (Verde, Bianco, Arancione)
+    const w = canvas.width;
+    const h = canvas.height;
+    const stripeW = w / 3;
+
+    ctx.fillStyle = "#169b62"; // Verde Irlanda
+    ctx.fillRect(0, 0, stripeW, h);
+
+    ctx.fillStyle = "#ffffff"; // Bianco
+    ctx.fillRect(stripeW, 0, stripeW, h);
+
+    ctx.fillStyle = "#ff883e"; // Arancione Irlanda
+    ctx.fillRect(stripeW * 2, 0, stripeW, h);
+
+    // Leggera trama/ombra per renderla tattile
+    ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+    ctx.font = "bold 14px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("GRATTA QUI", w / 2, h / 2 + 5);
+
+    let isDrawing = false;
+    let isCompleted = false;
+    let lastPos = null;
+    let strokeCount = 0;
+
+    function getCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * w,
+        y: ((clientY - rect.top) / rect.height) * h
+      };
+    }
+
+    function scratch(pos) {
+      if (isCompleted) return;
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineWidth = 34;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      ctx.beginPath();
+      if (lastPos) {
+        ctx.moveTo(lastPos.x, lastPos.y);
+      } else {
+        ctx.moveTo(pos.x, pos.y);
+      }
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+      lastPos = pos;
+
+      strokeCount++;
+      if (strokeCount % 8 === 0) {
+        checkProgress();
+      }
+    }
+
+    function checkProgress() {
+      if (isCompleted) return;
+      const imgData = ctx.getImageData(0, 0, w, h).data;
+      let transparentPixels = 0;
+      const totalPixels = imgData.length / 4;
+
+      // Campiona 1 pixel ogni 4 per velocità su mobile
+      for (let i = 3; i < imgData.length; i += 16) {
+        if (imgData[i] < 128) transparentPixels++;
+      }
+
+      const percent = (transparentPixels / (totalPixels / 4)) * 100;
+
+      if (percent > 20 && percent <= 62) {
+        statusText.textContent = `Continua a grattare... (${Math.min(99, Math.round((percent / 62) * 100))}%)`;
+      }
+
+      // Al 62% completa automaticamente l'apertura
+      if (percent > 62) {
+        isCompleted = true;
+        localStorage.setItem(chiaveVisita, "true");
+        canvas.classList.add("cleared");
+        statusText.textContent = "🎉 Evviva! Apertura guida in corso...";
+
+        setTimeout(() => {
+          splash.classList.add("nascosto");
+          document.body.style.overflow = "";
+          setTimeout(() => splash.remove(), 800);
+        }, 1200);
+      }
+    }
+
+    // Eventi Touch (Smartphone)
+    canvas.addEventListener("touchstart", e => {
+      isDrawing = true;
+      lastPos = getCoords(e);
+      scratch(lastPos);
+    }, { passive: true });
+
+    canvas.addEventListener("touchmove", e => {
+      if (!isDrawing) return;
+      scratch(getCoords(e));
+    }, { passive: true });
+
+    canvas.addEventListener("touchend", () => {
+      isDrawing = false;
+      lastPos = null;
+      checkProgress();
+    });
+
+    // Eventi Mouse (PC)
+    canvas.addEventListener("mousedown", e => {
+      isDrawing = true;
+      lastPos = getCoords(e);
+      scratch(lastPos);
+    });
+
+    window.addEventListener("mousemove", e => {
+      if (!isDrawing) return;
+      scratch(getCoords(e));
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (isDrawing) {
+        isDrawing = false;
+        lastPos = null;
+        checkProgress();
+      }
+    });
   })();
 
   // --- DATI ITINERARIO ---
@@ -1271,7 +1504,6 @@
     let total = 0;
     let done = 0;
 
-    // Custom items card if any
     if (customItems.length > 0) {
       html += `<div class="card"><div class="check-group-title">✨ Aggiunti da te</div>`;
       customItems.forEach((item, idx) => {
