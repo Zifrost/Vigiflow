@@ -1,746 +1,878 @@
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gratta e Vinci • Speciale Natale</title>
-  <!-- Tailwind CSS -->
+  <title>Gratta e Vinci • La Parola Misteriosa</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Fredoka & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <!-- Tone.js per feedback sonoro opzionale -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100%;
-      font-family: 'Inter', sans-serif;
-      overscroll-behavior: none;
       user-select: none;
       -webkit-user-select: none;
-      transition: background 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: background 0.55s ease;
+      overflow-x: hidden;
+      min-height: 100dvh;
     }
 
     .font-display {
-      font-family: 'Fredoka', 'Inter', sans-serif;
+      font-family: 'Fredoka', sans-serif;
     }
 
-    /* Area Canvas grattabile */
+    /* Animazione elastica "bump" al completamento della grattata */
+    @keyframes cardBump {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.06) rotate(-1deg); }
+      55% { transform: scale(0.96) rotate(1deg); }
+      80% { transform: scale(1.02); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .animate-bump {
+      animation: cardBump 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.94); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Biglietto Gratta e Vinci con bordi seghettati stile ticket */
+    .scratch-ticket {
+      position: relative;
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25), 0 0 0 5px rgba(255, 255, 255, 0.3);
+    }
+
+    .scratch-zone {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px dashed #cbd5e1;
+      background: #f8fafc;
+      touch-action: none;
+    }
+
     #scratchCanvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      display: block;
+      cursor: crosshair;
       touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-      cursor: grab;
-      z-index: 20;
-      transition: opacity 0.55s ease-out, transform 0.55s ease-out;
+      transition: opacity 0.45s ease;
     }
 
-    #scratchCanvas:active {
-      cursor: grabbing;
-    }
-
-    #scratchCanvas.dissolved {
+    #scratchCanvas.cleared {
       opacity: 0;
       pointer-events: none;
-      transform: scale(1.03);
     }
 
-    /* Animazione elastica "Bump" della card al completamento */
-    @keyframes cardBump {
-      0%   { transform: scale(1); }
-      35%  { transform: scale(1.06); }
-      68%  { transform: scale(0.98); }
-      100% { transform: scale(1); }
+    /* Bandiera dell'Irlanda */
+    .ireland-flag {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      width: 100%;
+      height: 100%;
     }
-
-    .animate-bump {
-      animation: cardBump 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    .ireland-green { background-color: #169B62; }
+    .ireland-white {
+      background-color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
+    .ireland-orange { background-color: #FF883E; }
 
-    /* Comparsa fluida pulsante e box finale */
-    @keyframes popIn {
-      0%   { opacity: 0; transform: translateY(14px) scale(0.92); }
-      75%  { opacity: 1; transform: translateY(-2px) scale(1.02); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .animate-pop {
-      animation: popIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-
-    .animate-float {
-      animation: floatSlow 2.6s ease-in-out infinite;
-    }
-
-    /* Canvas Coriandoli */
     #confettiCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 50;
+      z-index: 60;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 overflow-x-hidden">
+<body class="flex flex-col items-center justify-center px-4 py-4">
 
-  <!-- Canvas Coriandoli (visibile solo sul finale) -->
+  <!-- Canvas Coriandoli -->
   <canvas id="confettiCanvas"></canvas>
 
-  <!-- Contenitore Centrale (nessun counter, nessuna freccia, nessuno swipe) -->
-  <main class="w-full max-w-md flex flex-col items-center justify-center my-auto py-4 z-10">
-
-    <!-- Intestazione Scheda -->
-    <div class="text-center mb-5 px-2">
-      <span id="cardTag" class="inline-block text-xs font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full bg-black/15 text-white mb-2.5 shadow-sm">
-        TENTATIVO #1
+  <!-- POPUP CENTRALE NUOVO INDIZIO SBLOCCATO -->
+  <div id="clueModalOverlay" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-3xl p-6 text-center shadow-2xl border-4 border-amber-400 animate-bump">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mb-3 shadow-inner">
+        🔎
+      </div>
+      <span id="modalClueLevel" class="inline-block text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-amber-100 text-amber-800 mb-2">
+        Difficilissimo
       </span>
-      <h1 id="cardHeading" class="font-display text-2xl sm:text-3xl font-bold text-white drop-shadow-sm">
-        Gratta e scopri se hai vinto!
-      </h1>
-      <p id="cardSubheading" class="text-white/90 text-xs sm:text-sm font-medium mt-1">
-        Strofina il dito sulla patina argentata
+      <h2 class="font-display text-2xl font-bold text-slate-900 mb-2">
+        Nuovo Indizio Sbloccato!
+      </h2>
+      <p id="modalClueText" class="text-slate-700 text-sm font-semibold leading-relaxed bg-amber-50/80 border border-amber-200 rounded-2xl p-3.5 mb-5">
       </p>
+      <button id="confirmClueBtn" type="button"
+        class="w-full py-3 px-5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm shadow-md active:scale-95 transition">
+        Ho capito! ✓
+      </button>
     </div>
+  </div>
 
-    <!-- Card Gratta e Vinci -->
-    <div id="scratchCardBox"
-      class="relative w-full aspect-[16/10] max-w-[380px] min-h-[190px] rounded-3xl bg-white shadow-2xl border-4 border-white/95 overflow-hidden">
-
-      <!-- Livello Inferiore (Frase ironica o Bandiera Irlanda) -->
-      <div id="revealLayer" class="absolute inset-0 w-full h-full flex items-center justify-center p-5 text-center pointer-events-none select-none z-10">
-        <!-- Popolato da JS -->
+  <!-- MODALE / OVERLAY UNICO DI VITTORIA (sia per parola indovinata che per 21ª scheda grattata all'80%) -->
+  <div id="victoryOverlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-3xl p-6 text-center shadow-2xl border-4 border-emerald-500 animate-bump">
+      <!-- Bandiera dell'Irlanda -->
+      <div class="w-40 h-24 mx-auto rounded-2xl overflow-hidden shadow-lg border-2 border-slate-200 mb-5">
+        <div class="ireland-flag">
+          <div class="ireland-green"></div>
+          <div class="ireland-white"><span class="text-3xl">☘️</span></div>
+          <div class="ireland-orange"></div>
+        </div>
       </div>
 
-      <!-- Livello Superiore Grattabile -->
-      <canvas id="scratchCanvas"></canvas>
-    </div>
+      <!-- UNICA FRASE DI VITTORIA -->
+      <p class="font-display text-xl sm:text-2xl font-bold text-emerald-800 leading-snug">
+        TANTI AUGURI GNETTIPUZZ! INIZIA A PREPARARE LE VALIGIE PERCHE TRA POCHISSIMO SI VA A DUBLINO!!!
+      </p>
 
-    <!-- Box Messaggio Finale (21ª scheda) -->
-    <div id="finalCelebrationBox" class="hidden mt-6 text-center px-2 w-full max-w-[380px]">
-      <div class="bg-white/95 backdrop-blur-md rounded-3xl p-5 shadow-2xl border-2 border-emerald-400 animate-pop">
-        <div class="text-3xl mb-1.5 animate-float">🎄☘️✈️</div>
-        <h2 class="font-display text-2xl sm:text-3xl font-black text-emerald-700 leading-tight tracking-tight">
-          BUON NATALE GNETTIPUZZ!
-        </h2>
-        <p class="mt-2 text-base sm:text-lg font-extrabold text-orange-600 tracking-wide">
-          molto molto molto presto si parte!!!!
-        </p>
-      </div>
-
-      <button id="restartBtn"
-        class="mt-5 px-5 py-2.5 rounded-xl bg-black/20 hover:bg-black/30 text-white/90 text-xs font-bold tracking-wide transition active:scale-95">
+      <button id="replayAllBtn" type="button"
+        class="mt-6 w-full py-3 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md active:scale-95 transition">
         ↻ Ricomincia da capo
       </button>
     </div>
+  </div>
 
-    <!-- Pulsante Prossima Scheda (appare solo quando la patina si pulisce automaticamente) -->
-    <div id="nextActionContainer" class="mt-6 min-h-[58px] flex items-center justify-center w-full">
-      <button id="nextCardBtn"
-        class="hidden animate-pop px-8 py-4 rounded-2xl bg-slate-900 text-white font-extrabold text-base shadow-2xl hover:bg-slate-800 active:scale-95 transition flex items-center gap-2.5 border border-white/15">
-        <span>Prossima scheda</span>
-        <span class="text-lg">➔</span>
+  <!-- BIGLIETTO GRATTA E VINCI PRINCIPALE -->
+  <main class="w-full max-w-[380px] flex flex-col items-center z-10">
+
+    <div id="ticketCard" class="scratch-ticket w-full p-4 sm:p-5">
+      <!-- Intestazione stile biglietto Gratta e Vinci -->
+      <div class="flex items-center justify-between border-b-2 border-dashed border-slate-200 pb-3 mb-3.5">
+        <div>
+          <span class="inline-block text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+            BIGLIETTO FORTUNATO
+          </span>
+          <h1 class="font-display text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">
+            Gratta &amp; Scopri
+          </h1>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-md">
+          🍀
+        </div>
+      </div>
+
+      <!-- Area da grattare -->
+      <div id="scratchZone" class="scratch-zone w-full h-48 sm:h-52">
+        <!-- Contenuto nascosto sotto la patina -->
+        <div id="underneathContent" class="w-full h-full flex flex-col items-center justify-center p-4 text-center">
+          <!-- Popolato via JS -->
+        </div>
+
+        <!-- Patina metallica grattabile -->
+        <canvas id="scratchCanvas"></canvas>
+      </div>
+
+      <!-- Bottone Avanti (appare dopo la pulizia automatica e il bump) -->
+      <button id="nextCardBtn" type="button"
+        class="hidden mt-3.5 w-full py-3 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-lg active:scale-95 transition animate-pop">
+        Prossima scheda ➔
       </button>
+
+      <!-- Riquadro indizi raccolti sotto il gratta e vinci -->
+      <div id="clueBox" class="hidden mt-3.5 rounded-2xl bg-amber-50 border border-amber-200 p-3 animate-pop">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] font-black uppercase tracking-wider text-amber-800">
+            🔎 Indizi Sbloccati
+          </span>
+          <span id="clueCountBadge" class="text-[10px] font-bold text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded-full">
+            1 / 7
+          </span>
+        </div>
+        <div id="clueList" class="space-y-2 max-h-36 overflow-y-auto pr-0.5"></div>
+      </div>
+
+      <!-- Text box integrato per indovinare la parola misteriosa in qualsiasi momento -->
+      <div class="mt-3.5 pt-3 border-t-2 border-dashed border-slate-200">
+        <label for="secretWordInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+          🧩 Conosci già la parola misteriosa?
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="secretWordInput"
+            type="text"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="Scrivila qui..."
+            class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-100 border border-slate-300 text-slate-900 placeholder-slate-400 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+          />
+          <button
+            id="verifyWordBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs uppercase tracking-wide shadow active:scale-95 transition shrink-0">
+            Prova
+          </button>
+        </div>
+        <p id="wrongWordMsg" class="hidden mt-1.5 text-center text-[11px] font-bold text-rose-600">
+          Parola sbagliata! Continua a grattare per altri indizi.
+        </p>
+      </div>
     </div>
 
   </main>
 
   <script>
     // =========================================================================
-    // CONFIGURAZIONE DELLE 21 SCHEDE
+    // INDIZI PROGRESSIVI SULLA PAROLA MISTERIOSA ("Irlanda")
+    // Sbloccati dopo le schede 3 (idx 2), 6 (idx 5), 8 (idx 7),
+    // 11 (idx 10), 14 (idx 13), 17 (idx 16), 19 (idx 18).
     // =========================================================================
-    const cardsData = [
+    const progressiveClues = {
+      2: {
+        level: "Difficilissimo",
+        text: "Il 16 ottobre 1843, lungo un canale di pietra, un matematico incise le equazioni i² = j² = k² = ijk = -1."
+      },
+      5: {
+        level: "Molto difficile",
+        text: "Il suo nome antico deriva dalla dea celtica Ériu, legata alla terra e all'abbondanza."
+      },
+      7: {
+        level: "Difficile",
+        text: "È una delle pochissime nazioni al mondo ad avere uno strumento musicale come emblema ufficiale."
+      },
+      10: {
+        level: "Medio-difficile",
+        text: "Sulle sue monete euro compare l'arpa celtica e il suo prefisso telefonico è +353."
+      },
+      13: {
+        level: "Medio",
+        text: "Ospita le spettacolari scogliere di Moher a picco sull'oceano Atlantico."
+      },
+      16: {
+        level: "Facile",
+        text: "È la terra della famosa birra scura Guinness e della festa di San Patrizio."
+      },
+      18: {
+        level: "Facilissimo",
+        text: "È soprannominata l'Isola di Smeraldo, ha come simbolo il trifoglio e una bandiera verde, bianca e arancione."
+      }
+    };
+
+    // =========================================================================
+    // 21 SCHEDE COLORATE (20 non vincenti divertenti + 21ª con bandiera Irlanda)
+    // =========================================================================
+    const tickets = [
       {
-        bg: "linear-gradient(135deg, #ff6b6b 0%, #ee5253 100%)",
+        bg: "linear-gradient(135deg, #ff5e62 0%, #ff9966 100%)",
         foil: "silver",
         emoji: "😅",
         text: "Ritenta, sarai più fortunato!"
       },
       {
-        bg: "linear-gradient(135deg, #48dbfb 0%, #0abde3 100%)",
+        bg: "linear-gradient(135deg, #36d1dc 0%, #5b86e5 100%)",
         foil: "gold",
-        emoji: "🤗",
-        text: "Hai vinto... un grandissimo abbraccio virtuale!"
-      },
-      {
-        bg: "linear-gradient(135deg, #feca57 0%, #ff9f43 100%)",
-        foil: "silver",
         emoji: "🙈",
-        text: "Niente da fare, oggi la dea bendata ha gli occhiali da sole!"
+        text: "Niente da fare! Qui c'è solo tanta simpatia."
       },
       {
-        bg: "linear-gradient(135deg, #1dd1a1 0%, #10ac84 100%)",
-        foil: "gold",
-        emoji: "🤏",
-        text: "Quasi! Peccato che con il 'quasi' non ci compri nemmeno un caffè!"
-      },
-      {
-        bg: "linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%)",
+        bg: "linear-gradient(135deg, #f7971e 0%, #ffd200 100%)",
         foil: "silver",
-        emoji: "👀",
-        text: "Riprova! La fortuna è cieca, ma oggi ci vede benissimo!"
+        emoji: "💸",
+        text: "Hai vinto... zero euro! Ma guarda qui sotto!"
       },
       {
-        bg: "linear-gradient(135deg, #ff9ff3 0%, #f368e0 100%)",
+        bg: "linear-gradient(135deg, #834d9b 0%, #d04ed6 100%)",
         foil: "gold",
-        emoji: "💨",
-        text: "Complimenti! Hai appena vinto una splendida boccata d'aria fresca!"
+        emoji: "🐢",
+        text: "Acqua! Nemmeno un centesimo bucato."
       },
       {
-        bg: "linear-gradient(135deg, #54a0ff 0%, #2e86de 100%)",
+        bg: "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)",
         foil: "silver",
+        emoji: "🤡",
+        text: "Sorpresa! Hai vinto il diritto di grattare ancora."
+      },
+      {
+        bg: "linear-gradient(135deg, #ee0979 0%, #ff6a00 100%)",
+        foil: "gold",
+        emoji: "🌵",
+        text: "Deserto totale! Però si è sbloccato un indizio..."
+      },
+      {
+        bg: "linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)",
+        foil: "silver",
+        emoji: "🍌",
+        text: "Scivolato sulla buccia di banana! Biglietto vuoto."
+      },
+      {
+        bg: "linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%)",
+        foil: "gold",
+        emoji: "🧊",
+        text: "Ghiacciato! Nessuna vincita su questa scheda."
+      },
+      {
+        bg: "linear-gradient(135deg, #00b09b 0%, #96c93d 100%)",
+        foil: "silver",
+        emoji: "🦖",
+        text: "Il premio qui si è estinto milioni di anni fa!"
+      },
+      {
+        bg: "linear-gradient(135deg, #fc466b 0%, #3f5efb 100%)",
+        foil: "gold",
         emoji: "🧦",
-        text: "Premio sbloccato: un paio di calzini spaiati immaginari!"
+        text: "Hai vinto un calzino spaiato invisibile!"
       },
       {
-        bg: "linear-gradient(135deg, #ff793f 0%, #cd6133 100%)",
-        foil: "gold",
-        emoji: "📉",
-        text: "Saldo vinto: 0,00 €. Ma l'importante è partecipare, giusto?"
-      },
-      {
-        bg: "linear-gradient(135deg, #33d9b2 0%, #218c74 100%)",
+        bg: "linear-gradient(135deg, #f857a6 0%, #ff5858 100%)",
         foil: "silver",
-        emoji: "🍀",
-        text: "Cercavi un quadrifoglio? Qui c'è solo tanta simpatia!"
+        emoji: "🛸",
+        text: "Gli alieni hanno rapito il premio di questo biglietto."
       },
       {
-        bg: "linear-gradient(135deg, #ffb142 0%, #cc8e35 100%)",
+        bg: "linear-gradient(135deg, #00c6ff 0%, #0072ff 100%)",
         foil: "gold",
-        emoji: "🎭",
-        text: "Non hai vinto nulla, ma guarda con che stile hai grattato!"
-      },
-      {
-        bg: "linear-gradient(135deg, #cf6a87 0%, #c44569 100%)",
-        foil: "silver",
         emoji: "🐌",
-        text: "La tua vincita sta arrivando... a dorso di lumaca!"
+        text: "Piano piano ci arriviamo... ma qui non hai vinto!"
       },
       {
-        bg: "linear-gradient(135deg, #786fa6 0%, #574b90 100%)",
+        bg: "linear-gradient(135deg, #f953c6 0%, #b91d73 100%)",
+        foil: "silver",
+        emoji: "🍋",
+        text: "Che amarezza! Biglietto completamente bianco."
+      },
+      {
+        bg: "linear-gradient(135deg, #1d976c 0%, #93f9b9 100%)",
+        foil: "gold",
+        emoji: "🎲",
+        text: "Hai fatto 1 con i dadi! Nessun premio qui."
+      },
+      {
+        bg: "linear-gradient(135deg, #eb3349 0%, #f45c43 100%)",
+        foil: "silver",
+        emoji: "🧲",
+        text: "La sfortuna ti attira come una calamita! Ritenta."
+      },
+      {
+        bg: "linear-gradient(135deg, #614385 0%, #516395 100%)",
         foil: "gold",
         emoji: "🔮",
-        text: "La sfera di cristallo dice: 'Passa alla prossima scheda, fidati'!"
+        text: "La sfera di cristallo dice: non hai vinto nemmeno stavolta."
       },
       {
-        bg: "linear-gradient(135deg, #3dc1d3 0%, #303952 100%)",
+        bg: "linear-gradient(135deg, #ff8008 0%, #ffc837 100%)",
         foil: "silver",
-        emoji: "🍪",
-        text: "Hai vinto un biscotto della fortuna... senza bigliettino dentro!"
+        emoji: "🍿",
+        text: "Hai vinto una manciata di aria fresca!"
       },
       {
-        bg: "linear-gradient(135deg, #f8a5c2 0%, #f78fb3 100%)",
+        bg: "linear-gradient(135deg, #ec008c 0%, #fc6767 100%)",
         foil: "gold",
-        emoji: "🏆",
-        text: "Primo premio per l'impegno nel grattare! Soldi? Zero!"
+        emoji: "🎭",
+        text: "Scherzetto! Anche questa scheda è non vincente."
       },
       {
-        bg: "linear-gradient(135deg, #63cdda 0%, #3dc1d3 100%)",
-        foil: "silver",
-        emoji: "🧊",
-        text: "Acqua, acquissima! Qui non si vince nemmeno un cioccolatino!"
-      },
-      {
-        bg: "linear-gradient(135deg, #ea8685 0%, #e66767 100%)",
-        foil: "gold",
-        emoji: "🎪",
-        text: "Sorpresa! Non c'è nessuna sorpresa. Avanti un altro!"
-      },
-      {
-        bg: "linear-gradient(135deg, #778beb 0%, #546de5 100%)",
-        foil: "silver",
-        emoji: "🔋",
-        text: "Hai consumato polpastrello per niente. Ricarica e riprova!"
-      },
-      {
-        bg: "linear-gradient(135deg, #f5cd79 0%, #f19066 100%)",
-        foil: "gold",
-        emoji: "🎅",
-        text: "Babbo Natale ha controllato la lista: qui dice 'ritenta'!"
-      },
-      {
-        bg: "linear-gradient(135deg, #2bcbba 0%, #0fb9b1 100%)",
+        bg: "linear-gradient(135deg, #1488cc 0%, #2b32b2 100%)",
         foil: "silver",
         emoji: "🕵️",
-        text: "Abbiamo cercato il premio ovunque, ma era in ferie!"
+        text: "Abbiamo cercato il premio ovunque, ma non c'era!"
       },
       {
-        bg: "linear-gradient(135deg, #fd9644 0%, #fa8231 100%)",
+        bg: "linear-gradient(135deg, #f12711 0%, #f5af19 100%)",
         foil: "gold",
         emoji: "🥁",
-        text: "Rullo di tamburi... nulla! Però la prossima scheda..."
+        text: "Rullo di tamburi... nulla! Ma attenzione alla prossima!"
       },
-      // 21ª SCHEDA FINALE: IRLANDA
+      // 21ª SCHEDA FINALE: BANDIERA IRLANDA
       {
-        bg: "linear-gradient(135deg, #065f46 0%, #047857 52%, #d97706 100%)",
-        foil: "festive",
+        bg: "linear-gradient(135deg, #065f46 0%, #10b981 50%, #f59e0b 100%)",
+        foil: "gold",
         isFinal: true
       }
     ];
 
     // =========================================================================
-    // VARIABILI DI STATO E RIFERIMENTI DOM
+    // RIFERIMENTI DOM & STATO
     // =========================================================================
+    const bodyEl = document.body;
+    const ticketCard = document.getElementById("ticketCard");
+    const scratchZone = document.getElementById("scratchZone");
+    const underneathContent = document.getElementById("underneathContent");
+    const canvas = document.getElementById("scratchCanvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+    const nextCardBtn = document.getElementById("nextCardBtn");
+    const clueBox = document.getElementById("clueBox");
+    const clueCountBadge = document.getElementById("clueCountBadge");
+    const clueList = document.getElementById("clueList");
+
+    const clueModalOverlay = document.getElementById("clueModalOverlay");
+    const modalClueLevel = document.getElementById("modalClueLevel");
+    const modalClueText = document.getElementById("modalClueText");
+    const confirmClueBtn = document.getElementById("confirmClueBtn");
+
+    const secretWordInput = document.getElementById("secretWordInput");
+    const verifyWordBtn = document.getElementById("verifyWordBtn");
+    const wrongWordMsg = document.getElementById("wrongWordMsg");
+
+    const victoryOverlay = document.getElementById("victoryOverlay");
+    const replayAllBtn = document.getElementById("replayAllBtn");
+
     let currentIndex = 0;
     let isCompleted = false;
     let isDrawing = false;
     let lastPos = null;
-    let moveCount = 0;
-    let canvasLogicalW = 320;
-    let canvasLogicalH = 200;
-
-    const bodyEl = document.body;
-    const cardTag = document.getElementById("cardTag");
-    const cardHeading = document.getElementById("cardHeading");
-    const cardSubheading = document.getElementById("cardSubheading");
-    const scratchCardBox = document.getElementById("scratchCardBox");
-    const revealLayer = document.getElementById("revealLayer");
-    const scratchCanvas = document.getElementById("scratchCanvas");
-    const ctx = scratchCanvas.getContext("2d", { willReadFrequently: true });
-    const nextCardBtn = document.getElementById("nextCardBtn");
-    const nextActionContainer = document.getElementById("nextActionContainer");
-    const finalCelebrationBox = document.getElementById("finalCelebrationBox");
-    const restartBtn = document.getElementById("restartBtn");
+    let moveCounter = 0;
+    let unlockedClues = [];
+    let pendingClue = null;
 
     // =========================================================================
-    // EFFETTO SONORO OPZIONALE AL COMPLETAMENTO (Tone.js)
+    // EFFETTI SONORI LEGGERI (Web Audio API, nessuna risorsa esterna)
     // =========================================================================
-    function playRevealSound(isFinal) {
+    let audioCtx = null;
+    function playTone(type) {
       try {
-        if (typeof Tone === "undefined") return;
-        if (Tone.context.state !== "running") {
-          Tone.start();
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         }
-        const synth = new Tone.PolySynth(Tone.Synth, {
-          oscillator: { type: "triangle" },
-          envelope: { attack: 0.02, decay: 0.25, sustain: 0.1, release: 0.5 }
-        }).toDestination();
-        synth.volume.value = -10;
+        if (audioCtx.state === "suspended") audioCtx.resume();
 
-        if (isFinal) {
-          const now = Tone.now();
-          synth.triggerAttackRelease("C5", "8n", now);
-          synth.triggerAttackRelease("E5", "8n", now + 0.1);
-          synth.triggerAttackRelease("G5", "8n", now + 0.2);
-          synth.triggerAttackRelease("C6", "2n", now + 0.32);
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "win") {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(freq, now + i * 0.1);
+            g.gain.setValueAtTime(0.14, now + i * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.45);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + i * 0.1);
+            o.stop(now + i * 0.1 + 0.45);
+          });
         } else {
-          synth.triggerAttackRelease(["E5", "A5"], "16n");
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(580, now + 0.16);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.start(now);
+          osc.stop(now + 0.18);
         }
-      } catch (_) {
-        // Ignora se l'audio è bloccato dal browser
+      } catch (e) {
+        // Ignora se bloccato dal browser
       }
     }
 
     // =========================================================================
-    // INIZIALIZZAZIONE CANVAS E DISEGNO PATINA METALLICA
+    // DISEGNO PATINA METALLICA REALISTICA SUL CANVAS
     // =========================================================================
-    function initScratchSurface(card) {
-      // Misura esplicita del contenitore con fallback sicuro
-      const rect = scratchCardBox.getBoundingClientRect();
-      canvasLogicalW = Math.max(320, Math.round(rect.width || scratchCardBox.offsetWidth || 340));
-      canvasLogicalH = Math.max(190, Math.round(rect.height || scratchCardBox.offsetHeight || 212));
+    function initScratchFoil(foilStyle) {
+      const rect = scratchZone.getBoundingClientRect();
+      const w = Math.max(260, Math.round(rect.width));
+      const h = Math.max(170, Math.round(rect.height));
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      scratchCanvas.width = Math.round(canvasLogicalW * dpr);
-      scratchCanvas.height = Math.round(canvasLogicalH * dpr);
+      canvas.width = w;
+      canvas.height = h;
+      canvas.classList.remove("cleared");
 
-      // Reset trasformazioni e stato visivo
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.scale(dpr, dpr);
       ctx.globalCompositeOperation = "source-over";
-      scratchCanvas.classList.remove("dissolved");
 
-      // Gradiente metallico (Argentato per le prime 20, Dorato festivo per la 21ª)
-      const grad = ctx.createLinearGradient(0, 0, canvasLogicalW, canvasLogicalH);
-      if (card.foil === "festive") {
-        grad.addColorStop(0, "#f59e0b");
-        grad.addColorStop(0.35, "#fde68a");
-        grad.addColorStop(0.65, "#d97706");
-        grad.addColorStop(1, "#fbbf24");
-      } else if (card.foil === "gold") {
+      // Gradiente metallico argento o oro
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      if (foilStyle === "gold") {
         grad.addColorStop(0, "#d4af37");
-        grad.addColorStop(0.5, "#f3e5ab");
+        grad.addColorStop(0.3, "#f9e076");
+        grad.addColorStop(0.55, "#c59b27");
+        grad.addColorStop(0.8, "#fbe58b");
         grad.addColorStop(1, "#b8860b");
       } else {
-        grad.addColorStop(0, "#9ca3af");
-        grad.addColorStop(0.3, "#e5e7eb");
-        grad.addColorStop(0.65, "#9ca3af");
-        grad.addColorStop(1, "#d1d5db");
+        grad.addColorStop(0, "#94a3b8");
+        grad.addColorStop(0.3, "#e2e8f0");
+        grad.addColorStop(0.55, "#9ca3af");
+        grad.addColorStop(0.8, "#f1f5f9");
+        grad.addColorStop(1, "#64748b");
       }
-
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, canvasLogicalW, canvasLogicalH);
+      ctx.fillRect(0, 0, w, h);
 
-      // Texture diagonale effetto Gratta e Vinci
-      ctx.save();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+      // Righe diagonali sottili stile Gratta e Vinci
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
       ctx.lineWidth = 2;
-      for (let i = -canvasLogicalH; i < canvasLogicalW + canvasLogicalH; i += 14) {
+      for (let i = -h; i < w + h; i += 14) {
         ctx.beginPath();
         ctx.moveTo(i, 0);
-        ctx.lineTo(i + canvasLogicalH, canvasLogicalH);
+        ctx.lineTo(i + h, h);
         ctx.stroke();
       }
 
-      // Puntini sottili di texture
-      ctx.fillStyle = "rgba(0, 0, 0, 0.06)";
-      for (let x = 8; x < canvasLogicalW; x += 18) {
-        for (let y = 8; y < canvasLogicalH; y += 18) {
-          ctx.beginPath();
-          ctx.arc(x, y, 1.3, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      ctx.restore();
-
-      // Scritta centrale "GRATTA QUI"
-      ctx.save();
-      ctx.fillStyle = card.foil === "festive" ? "rgba(120, 53, 15, 0.78)" : "rgba(31, 41, 55, 0.72)";
-      ctx.font = "900 20px 'Inter', sans-serif";
+      // Scritta centrale sulla patina
+      ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+      ctx.font = "800 16px 'Plus Jakarta Sans', sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("GRATTA QUI", canvasLogicalW / 2, canvasLogicalH / 2 - 8);
+      ctx.fillText("GRATTA QUI", w / 2, h / 2 - 8);
 
-      ctx.font = "600 12px 'Inter', sans-serif";
-      ctx.fillStyle = card.foil === "festive" ? "rgba(120, 53, 15, 0.68)" : "rgba(55, 65, 81, 0.65)";
-      ctx.fillText("Strofina con il dito", canvasLogicalW / 2, canvasLogicalH / 2 + 15);
-      ctx.restore();
+      ctx.font = "700 11px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("Strofina con il dito", w / 2, h / 2 + 13);
     }
 
     // =========================================================================
-    // RENDER DELLA SCHEDA CORRENTE
+    // CARICAMENTO SCHEDA CORRENTE
     // =========================================================================
-    function renderCard(index) {
+    function loadTicket(index) {
       currentIndex = index;
       isCompleted = false;
       isDrawing = false;
       lastPos = null;
-      moveCount = 0;
+      moveCounter = 0;
 
-      const card = cardsData[index];
+      const item = tickets[index];
+      bodyEl.style.background = item.bg;
 
-      // Aggiorna sfondo pagina
-      bodyEl.style.background = card.bg;
+      // Nascondi bottone avanti ed eventuali messaggi vecchi
+      nextCardBtn.classList.add("hidden");
+      wrongWordMsg.classList.add("hidden");
+      ticketCard.classList.remove("animate-bump");
 
-      // Testi sopra la card
-      if (card.isFinal) {
-        cardTag.textContent = "TENTATIVO FINALE #21";
-        cardHeading.textContent = "Ultimo tentativo... quello buono?";
-        cardSubheading.textContent = "Gratta la patina dorata!";
-      } else {
-        cardTag.textContent = `TENTATIVO #${index + 1}`;
-        cardHeading.textContent = "Gratta e scopri se hai vinto!";
-        cardSubheading.textContent = "Strofina il dito sulla patina argentata";
-      }
-
-      // Contenuto nascosto sotto la patina
-      if (card.isFinal) {
-        revealLayer.className = "absolute inset-0 w-full h-full grid grid-cols-3 p-0 pointer-events-none select-none z-10";
-        revealLayer.innerHTML = `
-          <div class="h-full w-full" style="background-color: #169B62;"></div>
-          <div class="h-full w-full bg-white flex items-center justify-center">
-            <span class="text-4xl sm:text-5xl">☘️</span>
+      // Contenuto sotto la patina
+      if (item.isFinal) {
+        underneathContent.className = "w-full h-full p-0";
+        underneathContent.innerHTML = `
+          <div class="ireland-flag">
+            <div class="ireland-green"></div>
+            <div class="ireland-white">
+              <span class="text-4xl drop-shadow-sm">☘️</span>
+            </div>
+            <div class="ireland-orange"></div>
           </div>
-          <div class="h-full w-full" style="background-color: #FF883E;"></div>
         `;
       } else {
-        revealLayer.className = "absolute inset-0 w-full h-full flex flex-col items-center justify-center p-5 text-center bg-gradient-to-br from-gray-50 to-gray-100 pointer-events-none select-none z-10";
-        revealLayer.innerHTML = `
-          <div class="text-4xl sm:text-5xl mb-2.5">${card.emoji}</div>
-          <p class="font-display text-lg sm:text-xl font-bold text-gray-800 leading-snug max-w-[290px]">
-            ${card.text}
+        underneathContent.className = "w-full h-full flex flex-col items-center justify-center p-4 text-center bg-slate-50";
+        underneathContent.innerHTML = `
+          <div class="text-4xl mb-2">${item.emoji}</div>
+          <p class="font-display text-base sm:text-lg font-bold text-slate-800 leading-snug">
+            ${item.text}
           </p>
         `;
       }
 
-      // Nasconde bottone avanti e celebrazione finale
-      nextCardBtn.classList.add("hidden");
-      nextActionContainer.classList.remove("hidden");
-      finalCelebrationBox.classList.add("hidden");
-      scratchCardBox.classList.remove("animate-bump");
-      stopConfetti();
-
-      // Inizializza la patina dopo che il layout è stato calcolato
       requestAnimationFrame(() => {
-        initScratchSurface(card);
+        initScratchFoil(item.foil);
       });
     }
 
     // =========================================================================
-    // COORDINATE E PENNELLO CIRCOLARE CON INTERPOLAZIONE LINEARE
+    // LOGICA GRATTATURA TOUCH & MOUSE FLUIDA
     // =========================================================================
-    function getRelativeCoordinates(clientX, clientY) {
-      const rect = scratchCanvas.getBoundingClientRect();
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches && e.touches.length > 0 ? e.touches[0].clientY : e.clientY;
       return {
-        x: clientX - rect.left,
-        y: clientY - rect.top
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height
       };
     }
 
-    function eraseBrush(fromPos, toPos) {
+    function scratchStroke(pos) {
       if (isCompleted) return;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const radius = 26; // Raggio generoso e fluido su smartphone e desktop
-
-      ctx.save();
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.scale(dpr, dpr);
       ctx.globalCompositeOperation = "destination-out";
-      ctx.fillStyle = "rgba(0,0,0,1)";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = Math.max(34, canvas.width * 0.12);
 
-      if (!fromPos) {
-        ctx.beginPath();
-        ctx.arc(toPos.x, toPos.y, radius, 0, Math.PI * 2);
-        ctx.fill();
+      ctx.beginPath();
+      if (lastPos) {
+        ctx.moveTo(lastPos.x, lastPos.y);
+        ctx.lineTo(pos.x, pos.y);
       } else {
-        const dx = toPos.x - fromPos.x;
-        const dy = toPos.y - fromPos.y;
-        const dist = Math.hypot(dx, dy);
-        const steps = Math.max(1, Math.ceil(dist / 4));
-
-        for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          const ix = fromPos.x + dx * t;
-          const iy = fromPos.y + dy * t;
-          ctx.beginPath();
-          ctx.arc(ix, iy, radius, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        ctx.moveTo(pos.x, pos.y);
+        ctx.lineTo(pos.x + 0.1, pos.y + 0.1);
       }
+      ctx.stroke();
+      lastPos = pos;
 
-      ctx.restore();
+      moveCounter++;
+      if (moveCounter % 6 === 0) {
+        evaluateScratchPercentage();
+      }
     }
 
-    // =========================================================================
-    // CALCOLO PERCENTUALE GRATTATA E COMPLETAMENTO AUTOMATICO
-    // =========================================================================
-    function checkScratchCompletion() {
+    function evaluateScratchPercentage() {
       if (isCompleted) return;
 
-      try {
-        const w = scratchCanvas.width;
-        const h = scratchCanvas.height;
-        if (w === 0 || h === 0) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      const data = ctx.getImageData(0, 0, w, h).data;
+      let cleared = 0;
+      let sampled = 0;
 
-        const data = ctx.getImageData(0, 0, w, h).data;
-        let cleared = 0;
-        let sampled = 0;
+      // Campiona 1 pixel ogni 4 per fluidità totale su mobile
+      for (let i = 3; i < data.length; i += 16) {
+        sampled++;
+        if (data[i] < 128) cleared++;
+      }
 
-        // Campiona 1 pixel ogni 8 per massima velocità senza perdere precisione
-        for (let i = 3; i < data.length; i += 32) {
-          sampled++;
-          if (data[i] < 128) {
-            cleared++;
-          }
-        }
+      const pct = (cleared / sampled) * 100;
+      const isFinalCard = !!tickets[currentIndex].isFinal;
+      // 76% sulle prime 20 schede, 80% sulla 21ª scheda finale
+      const targetPct = isFinalCard ? 80 : 76;
 
-        const percent = sampled > 0 ? (cleared / sampled) * 100 : 0;
-        const card = cardsData[currentIndex];
-        // 30% sulla 21ª scheda finale, 76% sulle prime 20 schede
-        const threshold = card.isFinal ? 30 : 76;
-
-        if (percent >= threshold) {
-          completeCurrentCard();
-        }
-      } catch (_) {
-        // Fallback di sicurezza
+      if (pct >= targetPct) {
+        completeCurrentTicket();
       }
     }
 
-    function completeCurrentCard() {
+    function triggerBump() {
+      ticketCard.classList.remove("animate-bump");
+      void ticketCard.offsetWidth;
+      ticketCard.classList.add("animate-bump");
+    }
+
+    function renderSavedClues() {
+      if (unlockedClues.length === 0) {
+        clueBox.classList.add("hidden");
+        return;
+      }
+      clueCountBadge.textContent = `${unlockedClues.length} / 7`;
+      clueList.innerHTML = unlockedClues
+        .map(
+          (item, idx) => `
+          <div class="bg-white/90 border border-amber-200/80 rounded-xl p-2.5 text-left">
+            <div class="flex items-center justify-between mb-0.5">
+              <span class="text-[10px] font-extrabold text-amber-800 uppercase">Indizio #${idx + 1}</span>
+              <span class="text-[9px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded-full">${item.level}</span>
+            </div>
+            <p class="text-slate-800 text-xs font-semibold leading-snug">${item.text}</p>
+          </div>
+        `
+        )
+        .join("");
+      clueBox.classList.remove("hidden");
+      clueList.scrollTop = clueList.scrollHeight;
+    }
+
+    function openClueModal(clue) {
+      pendingClue = clue;
+      modalClueLevel.textContent = clue.level;
+      modalClueText.textContent = clue.text;
+      clueModalOverlay.classList.remove("hidden");
+    }
+
+    confirmClueBtn.addEventListener("click", () => {
+      if (pendingClue) {
+        const alreadyExists = unlockedClues.some((c) => c.text === pendingClue.text);
+        if (!alreadyExists) {
+          unlockedClues.push(pendingClue);
+        }
+        pendingClue = null;
+      }
+      clueModalOverlay.classList.add("hidden");
+      renderSavedClues();
+      nextCardBtn.classList.remove("hidden");
+    });
+
+    function completeCurrentTicket() {
       if (isCompleted) return;
       isCompleted = true;
       isDrawing = false;
-      lastPos = null;
 
-      const card = cardsData[currentIndex];
+      // Pulizia automatica completa della patina
+      canvas.classList.add("cleared");
+      triggerBump();
 
-      // 1. Pulizia completa della patina con dissolvenza fluida
-      scratchCanvas.classList.add("dissolved");
+      const isFinalCard = !!tickets[currentIndex].isFinal;
 
-      // 2. Animazione elastica "Bump" sulla card
-      scratchCardBox.classList.remove("animate-bump");
-      void scratchCardBox.offsetWidth; // Force reflow per riavviare animazione
-      scratchCardBox.classList.add("animate-bump");
-
-      // Feedback audio leggero
-      playRevealSound(Boolean(card.isFinal));
-
-      // 3. Azione post-completamento
-      if (card.isFinal) {
-        nextActionContainer.classList.add("hidden");
-        finalCelebrationBox.classList.remove("hidden");
-        startConfetti();
+      if (isFinalCard) {
+        playTone("win");
+        launchConfetti();
+        setTimeout(() => {
+          victoryOverlay.classList.remove("hidden");
+        }, 750);
       } else {
-        nextCardBtn.classList.remove("hidden");
+        playTone("pop");
+        // Controlla se questa scheda sblocca un indizio progressivo
+        const clue = progressiveClues[currentIndex];
+        if (clue) {
+          setTimeout(() => {
+            openClueModal(clue);
+          }, 420);
+        } else {
+          nextCardBtn.classList.remove("hidden");
+        }
       }
     }
 
-    // =========================================================================
-    // EVENTI TOUCH (MOBILE) E MOUSE (DESKTOP) DIRETTI E SIMULTANEI
-    // =========================================================================
-    // --- TOUCH ---
-    scratchCanvas.addEventListener("touchstart", function(e) {
-      if (e.cancelable) e.preventDefault();
-      if (isCompleted || e.touches.length === 0) return;
-
+    // Eventi Touch
+    canvas.addEventListener("touchstart", (e) => {
+      e.preventDefault();
       isDrawing = true;
-      moveCount = 0;
-      const touch = e.touches[0];
-      const pos = getRelativeCoordinates(touch.clientX, touch.clientY);
-      lastPos = pos;
-      eraseBrush(null, pos);
-      checkScratchCompletion();
+      lastPos = getPointerPos(e);
+      scratchStroke(lastPos);
     }, { passive: false });
 
-    scratchCanvas.addEventListener("touchmove", function(e) {
-      if (e.cancelable) e.preventDefault();
-      if (!isDrawing || isCompleted || e.touches.length === 0) return;
-
-      const touch = e.touches[0];
-      const pos = getRelativeCoordinates(touch.clientX, touch.clientY);
-      eraseBrush(lastPos, pos);
-      lastPos = pos;
-
-      moveCount++;
-      if (moveCount % 3 === 0) {
-        checkScratchCompletion();
-      }
-    }, { passive: false });
-
-    scratchCanvas.addEventListener("touchend", function(e) {
-      if (e.cancelable) e.preventDefault();
+    canvas.addEventListener("touchmove", (e) => {
+      e.preventDefault();
       if (!isDrawing) return;
-      isDrawing = false;
-      lastPos = null;
-      checkScratchCompletion();
+      scratchStroke(getPointerPos(e));
     }, { passive: false });
 
-    scratchCanvas.addEventListener("touchcancel", function() {
+    canvas.addEventListener("touchend", () => {
+      if (isDrawing) {
+        isDrawing = false;
+        lastPos = null;
+        evaluateScratchPercentage();
+      }
+    });
+
+    canvas.addEventListener("touchcancel", () => {
       isDrawing = false;
       lastPos = null;
     });
 
-    // --- MOUSE ---
-    scratchCanvas.addEventListener("mousedown", function(e) {
-      if (e.button !== 0 || isCompleted) return;
+    // Eventi Mouse
+    canvas.addEventListener("mousedown", (e) => {
       isDrawing = true;
-      moveCount = 0;
-      const pos = getRelativeCoordinates(e.clientX, e.clientY);
-      lastPos = pos;
-      eraseBrush(null, pos);
-      checkScratchCompletion();
+      lastPos = getPointerPos(e);
+      scratchStroke(lastPos);
     });
 
-    scratchCanvas.addEventListener("mousemove", function(e) {
-      if (!isDrawing || isCompleted) return;
-      const pos = getRelativeCoordinates(e.clientX, e.clientY);
-      eraseBrush(lastPos, pos);
-      lastPos = pos;
+    window.addEventListener("mousemove", (e) => {
+      if (!isDrawing) return;
+      scratchStroke(getPointerPos(e));
+    });
 
-      moveCount++;
-      if (moveCount % 3 === 0) {
-        checkScratchCompletion();
+    window.addEventListener("mouseup", () => {
+      if (isDrawing) {
+        isDrawing = false;
+        lastPos = null;
+        evaluateScratchPercentage();
       }
     });
 
-    scratchCanvas.addEventListener("mouseup", function() {
-      if (!isDrawing) return;
-      isDrawing = false;
-      lastPos = null;
-      checkScratchCompletion();
-    });
-
-    scratchCanvas.addEventListener("mouseleave", function() {
-      if (!isDrawing) return;
-      isDrawing = false;
-      lastPos = null;
-      checkScratchCompletion();
-    });
-
     // =========================================================================
-    // PULSANTI DI CONTROLLO (AVANTI / RICOMINCIA)
+    // NAVIGAZIONE AVANTI & VERIFICA PAROLA MISTERIOSA ("Irlanda")
     // =========================================================================
-    nextCardBtn.addEventListener("click", function() {
-      if (isCompleted && currentIndex < cardsData.length - 1) {
-        renderCard(currentIndex + 1);
+    nextCardBtn.addEventListener("click", () => {
+      if (currentIndex < tickets.length - 1) {
+        loadTicket(currentIndex + 1);
       }
     });
 
-    restartBtn.addEventListener("click", function() {
-      renderCard(0);
+    function checkSecretWord() {
+      const value = secretWordInput.value.trim().toLowerCase();
+      if (!value) return;
+
+      if (value === "irlanda") {
+        wrongWordMsg.classList.add("hidden");
+        secretWordInput.blur();
+        playTone("win");
+        launchConfetti();
+        victoryOverlay.classList.remove("hidden");
+      } else {
+        wrongWordMsg.classList.remove("hidden");
+        secretWordInput.classList.add("ring-2", "ring-rose-500");
+        setTimeout(() => {
+          secretWordInput.classList.remove("ring-2", "ring-rose-500");
+        }, 700);
+      }
+    }
+
+    verifyWordBtn.addEventListener("click", checkSecretWord);
+    secretWordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        checkSecretWord();
+      }
+    });
+
+    replayAllBtn.addEventListener("click", () => {
+      victoryOverlay.classList.add("hidden");
+      clueModalOverlay.classList.add("hidden");
+      unlockedClues = [];
+      pendingClue = null;
+      clueList.innerHTML = "";
+      clueBox.classList.add("hidden");
+      secretWordInput.value = "";
+      stopConfetti();
+      loadTicket(0);
     });
 
     // =========================================================================
-    // ANIMAZIONE CORIANDOLI FESTOSI PER LA 21ª SCHEDA
+    // CORIANDOLI CELEBRATIVI
     // =========================================================================
     const confettiCanvas = document.getElementById("confettiCanvas");
     const cCtx = confettiCanvas.getContext("2d");
     let confettiPieces = [];
     let confettiAnimId = null;
 
-    function startConfetti() {
+    function launchConfetti() {
       confettiCanvas.width = window.innerWidth;
       confettiCanvas.height = window.innerHeight;
-      const colors = ["#169B62", "#FFFFFF", "#FF883E", "#FACC15", "#EF4444"];
-
+      const colors = ["#169B62", "#FFFFFF", "#FF883E", "#FBBF24", "#10B981"];
       confettiPieces = Array.from({ length: 130 }, () => ({
         x: Math.random() * confettiCanvas.width,
         y: Math.random() * confettiCanvas.height - confettiCanvas.height,
-        w: Math.random() * 10 + 6,
-        h: Math.random() * 6 + 4,
+        w: Math.random() * 9 + 5,
+        h: Math.random() * 5 + 4,
         color: colors[Math.floor(Math.random() * colors.length)],
-        speedY: Math.random() * 3.2 + 2,
-        speedX: Math.random() * 2 - 1,
-        angle: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 0.15
+        vy: Math.random() * 3 + 2,
+        vx: (Math.random() - 0.5) * 2.5,
+        rot: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 8
       }));
 
-      function loop() {
-        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-        for (const p of confettiPieces) {
-          p.y += p.speedY;
-          p.x += p.speedX + Math.sin(p.angle) * 0.6;
-          p.angle += p.spin;
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      renderConfetti();
+    }
 
-          if (p.y > confettiCanvas.height + 20) {
-            p.y = -15;
-            p.x = Math.random() * confettiCanvas.width;
-          }
-
-          cCtx.save();
-          cCtx.translate(p.x, p.y);
-          cCtx.rotate(p.angle);
-          cCtx.fillStyle = p.color;
-          cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-          cCtx.restore();
+    function renderConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        if (p.y > confettiCanvas.height) {
+          p.y = -15;
+          p.x = Math.random() * confettiCanvas.width;
         }
-        confettiAnimId = requestAnimationFrame(loop);
-      }
-
-      if (!confettiAnimId) loop();
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+      });
+      confettiAnimId = requestAnimationFrame(renderConfetti);
     }
 
     function stopConfetti() {
@@ -751,9 +883,9 @@
       cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
     }
 
-    // Avvio dalla prima scheda
-    window.addEventListener("load", function() {
-      renderCard(0);
+    // Avvio iniziale
+    window.addEventListener("load", () => {
+      loadTicket(0);
     });
   </script>
 </body>
