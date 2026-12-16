@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gratta &amp; Vinci • La Parola Misteriosa</title>
+  <title>Gratta &amp; Vinci • Sorpresa</title>
 
   <!-- Configurazione PWA / Splash Screen / Icone integrate (zero file esterni) -->
-  <meta name="theme-color" content="#f59e0b" />
+  <meta name="theme-color" id="metaThemeColor" content="#f59e0b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -20,13 +20,13 @@
         "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23ea580c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Crect x='56' y='112' width='400' height='288' rx='36' fill='%23ffffff'/%3E%3Crect x='84' y='140' width='344' height='232' rx='22' fill='%23cbd5e1' stroke='%2394a3b8' stroke-width='8' stroke-dasharray='18 12'/%3E%3Ctext x='256' y='245' font-family='sans-serif' font-size='44' font-weight='900' fill='%231e293b' text-anchor='middle'%3EGRATTA%3C/text%3E%3Ctext x='256' y='300' font-family='sans-serif' font-size='44' font-weight='900' fill='%231e293b' text-anchor='middle'%3E%26amp; VINCI%3C/text%3E%3C/svg%3E";
 
       const manifest = {
-        name: "Gratta & Vinci • La Parola Misteriosa",
-        short_name: "Gratta & Vinci",
-        description: "Gratta i biglietti, scopri gli indizi e indovina la parola segreta!",
+        name: "Gratta & Vinci • Dublino 2027",
+        short_name: "Dublino 2027",
+        description: "Gratta i biglietti, scopri gli indizi e apri la guida completa per Dublino!",
         start_url: window.location.href.split("#")[0],
         display: "standalone",
         orientation: "portrait",
-        background_color: "#0f172a",
+        background_color: "#064e3b",
         theme_color: "#f59e0b",
         icons: [
           {
@@ -50,32 +50,61 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+
   <style>
+    :root {
+      --bg: #f3f6f4;
+      --surface: #ffffff;
+      --surface-alt: #eaf2ee;
+      --primary: #065f46;
+      --primary-dark: #064e3b;
+      --primary-light: #d1fae5;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --border: #e5e7eb;
+      --shadow: 0 4px 14px rgba(6, 78, 59, 0.08);
+      --radius: 16px;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    /* =========================================================
+       STILI MODALITÀ 1: GRATTA & VINCI
+       ========================================================= */
+    body.scratch-mode {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #ff5e62 0%, #ff9966 100%);
+      transition: background 0.55s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
       user-select: none;
       -webkit-user-select: none;
     }
 
-    input {
+    body.scratch-mode input {
       user-select: text;
       -webkit-user-select: text;
-    }
-
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background: linear-gradient(135deg, #ff5e62 0%, #ff9966 100%);
-      transition: background 0.55s ease;
-      overflow-x: hidden;
-      min-height: 100dvh;
     }
 
     .font-display {
       font-family: 'Fredoka', sans-serif;
     }
 
-    /* Animazione elastica "bump" al completamento della grattata */
     @keyframes cardBump {
       0% { transform: scale(1); }
       30% { transform: scale(1.06) rotate(-1deg); }
@@ -97,7 +126,6 @@
       animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Biglietto Gratta e Vinci */
     .scratch-ticket {
       position: relative;
       background: #ffffff;
@@ -129,7 +157,6 @@
       pointer-events: none;
     }
 
-    /* Bandiera dell'Irlanda */
     .ireland-flag {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
@@ -151,144 +178,1023 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
+      z-index: 90;
+    }
+
+    /* =========================================================
+       STILI MODALITÀ 2: TRAVEL COMPANION DUBLINO 2027
+       ========================================================= */
+    body.travel-mode {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 84px;
+      display: block;
+    }
+
+    #travelApp {
+      display: none;
+    }
+
+    body.travel-mode #travelApp {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+
+    body.travel-mode #scratchApp {
+      display: none !important;
+    }
+
+    #travelApp header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 20px 18px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .header-title h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-title p {
+      font-size: 0.82rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .badge-countdown {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: right;
+      backdrop-filter: blur(6px);
+    }
+
+    #travelApp main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      white-space: nowrap;
+    }
+
+    .pill.amber {
+      background: var(--accent-light);
+      color: #92400e;
+    }
+
+    .booking-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .info-box {
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .info-box.full {
+      grid-column: 1 / -1;
+    }
+
+    .info-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .info-value {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .copy-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.96);
+    }
+
+    .flight-route {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-alt);
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+
+    .airport {
+      text-align: center;
+    }
+
+    .airport .code {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .airport .time {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .airport .city {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .flight-line {
+      flex: 1;
+      text-align: center;
+      padding: 0 10px;
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .flight-line::after {
+      content: "";
+      display: block;
+      height: 2px;
+      background: repeating-linear-gradient(to right, var(--primary) 0, var(--primary) 6px, transparent 6px, transparent 10px);
+      margin-top: 4px;
+    }
+
+    .action-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      color: var(--primary-dark);
+      border: 1px solid #cce3d8;
+    }
+
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .day-tab {
+      border: none;
+      background: transparent;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      color: var(--text-muted);
+    }
+
+    .day-tab.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(6, 95, 70, 0.28);
+    }
+
+    .day-tab .d-num {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .day-tab .d-date {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    .swipe-hint {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .swipe-container {
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .day-banner {
+      background: linear-gradient(135deg, #065f46, #047857);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .day-banner h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .day-banner p {
+      font-size: 0.84rem;
+      opacity: 0.92;
+      margin-top: 4px;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 18px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: #cbd5e1;
+    }
+
+    .stop {
+      position: relative;
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .stop::before {
+      content: "";
+      position: absolute;
+      left: -17px;
+      top: 18px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .stop.park::before {
+      background: #16a34a;
+      box-shadow: 0 0 0 2px #16a34a;
+    }
+
+    .stop.food::before {
+      background: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .stop-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .stop-time {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .stop.food .stop-time {
+      color: #92400e;
+      background: var(--accent-light);
+    }
+
+    .stop h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .stop p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .stop-tip {
+      margin-top: 8px;
+      padding: 7px 10px;
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      border-radius: 6px;
+      font-size: 0.79rem;
+      color: #334155;
+    }
+
+    .map-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .progress-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #10b981);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .add-item-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .add-item-row input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .add-item-row input:focus {
+      border-color: var(--primary);
+    }
+
+    .add-item-row button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .check-group-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 4px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+    }
+
+    .check-item:last-child {
+      border-bottom: none;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-item span {
+      font-size: 0.9rem;
+      flex: 1;
+      transition: color 0.15s;
+    }
+
+    .check-item.checked span {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+
+    .del-custom {
+      background: none;
+      border: none;
+      color: #ef4444;
+      font-size: 1rem;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    .reset-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .tip-list li {
+      margin-left: 18px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      color: #374151;
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
       z-index: 60;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 12px;
+      border-radius: 10px;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .nav-btn .ico {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
-<body class="flex flex-col items-center justify-center px-4 py-4">
+<body class="scratch-mode">
 
   <!-- Canvas Coriandoli -->
   <canvas id="confettiCanvas"></canvas>
 
-  <!-- POPUP CENTRALE NUOVO INDIZIO SBLOCCATO -->
-  <div id="clueModalOverlay" style="display: none;" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white rounded-3xl p-6 text-center shadow-2xl border-4 border-amber-400 animate-bump">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mb-3 shadow-inner">
-        🔎
+  <!-- =========================================================================
+       SEZIONE 1: GRATTA & VINCI (INIZIALE)
+       ========================================================================= -->
+  <div id="scratchApp" class="w-full flex flex-col items-center justify-center">
+
+    <!-- POPUP CENTRALE NUOVO INDIZIO SBLOCCATO -->
+    <div id="clueModalOverlay" style="display: none;" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-white rounded-3xl p-6 text-center shadow-2xl border-4 border-amber-400 animate-bump">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mb-3 shadow-inner">
+          🔎
+        </div>
+        <span id="modalClueLevel" class="inline-block text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-amber-100 text-amber-800 mb-2">
+          Difficilissimo
+        </span>
+        <h2 class="font-display text-2xl font-bold text-slate-900 mb-2">
+          Nuovo Indizio Sbloccato!
+        </h2>
+        <p id="modalClueText" class="text-slate-700 text-sm font-semibold leading-relaxed bg-amber-50/80 border border-amber-200 rounded-2xl p-3.5 mb-5">
+        </p>
+        <button id="confirmClueBtn" type="button"
+          class="w-full py-3 px-5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm shadow-md active:scale-95 transition">
+          Ho capito! ✓
+        </button>
       </div>
-      <span id="modalClueLevel" class="inline-block text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-amber-100 text-amber-800 mb-2">
-        Difficilissimo
-      </span>
-      <h2 class="font-display text-2xl font-bold text-slate-900 mb-2">
-        Nuovo Indizio Sbloccato!
-      </h2>
-      <p id="modalClueText" class="text-slate-700 text-sm font-semibold leading-relaxed bg-amber-50/80 border border-amber-200 rounded-2xl p-3.5 mb-5">
-      </p>
-      <button id="confirmClueBtn" type="button"
-        class="w-full py-3 px-5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm shadow-md active:scale-95 transition">
-        Ho capito! ✓
-      </button>
     </div>
+
+    <!-- MODALE DI VITTORIA -->
+    <div id="victoryOverlay" style="display: none;" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-white rounded-3xl p-6 text-center shadow-2xl border-4 border-emerald-500 animate-bump">
+        <!-- Bandiera dell'Irlanda -->
+        <div class="w-40 h-24 mx-auto rounded-2xl overflow-hidden shadow-lg border-2 border-slate-200 mb-5">
+          <div class="ireland-flag">
+            <div class="ireland-green"></div>
+            <div class="ireland-white"><span class="text-3xl">☘️</span></div>
+            <div class="ireland-orange"></div>
+          </div>
+        </div>
+
+        <!-- FRASE DI VITTORIA -->
+        <p class="font-display text-xl sm:text-2xl font-bold text-emerald-800 leading-snug">
+          TANTI AUGURI GNETTIPUZZ! INIZIA A PREPARARE LE VALIGIE PERCHE TRA POCHISSIMO SI VA A DUBLINO!!!
+        </p>
+
+        <!-- PULSANTE CHE SBLOCCA DEFINITIVAMENTE L'APP VIAGGIO -->
+        <button id="openDublinAppBtn" type="button"
+          class="mt-6 w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-lg active:scale-95 transition">
+          Apri itinerario e prenotazioni ☘️
+        </button>
+      </div>
+    </div>
+
+    <!-- BIGLIETTO GRATTA E VINCI PRINCIPALE -->
+    <main class="w-full max-w-[380px] flex flex-col items-center z-10">
+      <div id="ticketCard" class="scratch-ticket w-full p-4 sm:p-5">
+        <!-- Intestazione stile biglietto Gratta e Vinci -->
+        <div class="flex items-center justify-between border-b-2 border-dashed border-slate-200 pb-3 mb-3.5">
+          <div>
+            <span class="inline-block text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+              BIGLIETTO FORTUNATO
+            </span>
+            <h1 class="font-display text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">
+              Gratta &amp; Scopri
+            </h1>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-md">
+            🍀
+          </div>
+        </div>
+
+        <!-- Area da grattare -->
+        <div id="scratchZone" class="scratch-zone w-full h-48 sm:h-52">
+          <div id="underneathContent" class="w-full h-full flex flex-col items-center justify-center p-4 text-center"></div>
+          <canvas id="scratchCanvas"></canvas>
+        </div>
+
+        <!-- Bottone Avanti -->
+        <button id="nextCardBtn" type="button"
+          class="hidden mt-3.5 w-full py-3 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-lg active:scale-95 transition animate-pop">
+          Prossima scheda ➔
+        </button>
+
+        <!-- Riquadro indizi raccolti -->
+        <div id="clueBox" class="hidden mt-3.5 rounded-2xl bg-amber-50 border border-amber-200 p-3 animate-pop">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-black uppercase tracking-wider text-amber-800">
+              🔎 Indizi Sbloccati
+            </span>
+            <span id="clueCountBadge" class="text-[10px] font-bold text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded-full">
+              1 / 7
+            </span>
+          </div>
+          <div id="clueList" class="space-y-2 max-h-36 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <!-- Text box per indovinare la parola misteriosa -->
+        <div class="mt-3.5 pt-3 border-t-2 border-dashed border-slate-200">
+          <label for="secretWordInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+            🧩 Conosci già la parola misteriosa?
+          </label>
+          <div class="flex gap-2">
+            <input
+              id="secretWordInput"
+              type="text"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              placeholder="Scrivila qui..."
+              class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-100 border border-slate-300 text-slate-900 placeholder-slate-400 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+            />
+            <button
+              id="verifyWordBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs uppercase tracking-wide shadow active:scale-95 transition shrink-0">
+              Prova
+            </button>
+          </div>
+          <p id="wrongWordMsg" class="hidden mt-1.5 text-center text-[11px] font-bold text-rose-600">
+            Parola sbagliata! Continua a grattare per altri indizi.
+          </p>
+        </div>
+      </div>
+    </main>
   </div>
 
-  <!-- MODALE / OVERLAY UNICO DI VITTORIA -->
-  <div id="victoryOverlay" style="display: none;" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white rounded-3xl p-6 text-center shadow-2xl border-4 border-emerald-500 animate-bump">
-      <!-- Bandiera dell'Irlanda -->
-      <div class="w-40 h-24 mx-auto rounded-2xl overflow-hidden shadow-lg border-2 border-slate-200 mb-5">
-        <div class="ireland-flag">
-          <div class="ireland-green"></div>
-          <div class="ireland-white"><span class="text-3xl">☘️</span></div>
-          <div class="ireland-orange"></div>
+  <!-- =========================================================================
+       SEZIONE 2: TRAVEL COMPANION DUBLINO 2027 (DOPO LA VITTORIA)
+       ========================================================================= -->
+  <div id="travelApp">
+    <header>
+      <div class="header-top">
+        <div class="header-title">
+          <h1>☘️ Dublino 2027</h1>
+          <p>19 – 22 Gennaio • Fabio &amp; Serena</p>
         </div>
+        <div class="badge-countdown" id="countdownBadge">4 Giorni</div>
       </div>
+    </header>
 
-      <!-- UNICA FRASE DI VITTORIA -->
-      <p class="font-display text-xl sm:text-2xl font-bold text-emerald-800 leading-snug">
-        TANTI AUGURI GNETTIPUZZ! INIZIA A PREPARARE LE VALIGIE PERCHE TRA POCHISSIMO SI VA A DUBLINO!!!
-      </p>
-
-      <button id="replayAllBtn" type="button"
-        class="mt-6 w-full py-3 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md active:scale-95 transition">
-        ↻ Ricomincia da capo
-      </button>
-    </div>
-  </div>
-
-  <!-- BIGLIETTO GRATTA E VINCI PRINCIPALE -->
-  <main class="w-full max-w-[380px] flex flex-col items-center z-10">
-
-    <div id="ticketCard" class="scratch-ticket w-full p-4 sm:p-5">
-      <!-- Intestazione stile biglietto Gratta e Vinci -->
-      <div class="flex items-center justify-between border-b-2 border-dashed border-slate-200 pb-3 mb-3.5">
-        <div>
-          <span class="inline-block text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
-            BIGLIETTO FORTUNATO
-          </span>
-          <h1 class="font-display text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">
-            Gratta &amp; Scopri
-          </h1>
-        </div>
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-md">
-          🍀
-        </div>
-      </div>
-
-      <!-- Area da grattare -->
-      <div id="scratchZone" class="scratch-zone w-full h-48 sm:h-52">
-        <!-- Contenuto nascosto sotto la patina -->
-        <div id="underneathContent" class="w-full h-full flex flex-col items-center justify-center p-4 text-center">
-          <!-- Popolato via JS -->
-        </div>
-
-        <!-- Patina metallica grattabile -->
-        <canvas id="scratchCanvas"></canvas>
-      </div>
-
-      <!-- Bottone Avanti (appare dopo la pulizia automatica e il bump) -->
-      <button id="nextCardBtn" type="button"
-        class="hidden mt-3.5 w-full py-3 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-lg active:scale-95 transition animate-pop">
-        Prossima scheda ➔
-      </button>
-
-      <!-- Riquadro indizi raccolti sotto il gratta e vinci -->
-      <div id="clueBox" class="hidden mt-3.5 rounded-2xl bg-amber-50 border border-amber-200 p-3 animate-pop">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-[10px] font-black uppercase tracking-wider text-amber-800">
-            🔎 Indizi Sbloccati
-          </span>
-          <span id="clueCountBadge" class="text-[10px] font-bold text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded-full">
-            1 / 7
-          </span>
-        </div>
-        <div id="clueList" class="space-y-2 max-h-36 overflow-y-auto pr-0.5"></div>
-      </div>
-
-      <!-- Text box integrato per indovinare la parola misteriosa in qualsiasi momento -->
-      <div class="mt-3.5 pt-3 border-t-2 border-dashed border-slate-200">
-        <label for="secretWordInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
-          🧩 Conosci già la parola misteriosa?
-        </label>
-        <div class="flex gap-2">
-          <input
-            id="secretWordInput"
-            type="text"
-            autocomplete="off"
-            autocorrect="off"
-            spellcheck="false"
-            placeholder="Scrivila qui..."
-            class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-100 border border-slate-300 text-slate-900 placeholder-slate-400 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
-          />
-          <button
-            id="verifyWordBtn"
-            type="button"
-            class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs uppercase tracking-wide shadow active:scale-95 transition shrink-0">
-            Prova
+    <main>
+      <!-- TAB 1: ITINERARIO (CON SWIPE) -->
+      <section id="view-itinerary" class="view active">
+        <div class="day-tabs" id="dayTabs">
+          <button class="day-tab active" data-day="0">
+            <span class="d-num">Giorno 1</span>
+            <span class="d-date">Mar 19</span>
+          </button>
+          <button class="day-tab" data-day="1">
+            <span class="d-num">Giorno 2</span>
+            <span class="d-date">Mer 20</span>
+          </button>
+          <button class="day-tab" data-day="2">
+            <span class="d-num">Giorno 3</span>
+            <span class="d-date">Gio 21</span>
+          </button>
+          <button class="day-tab" data-day="3">
+            <span class="d-num">Giorno 4</span>
+            <span class="d-date">Ven 22</span>
           </button>
         </div>
-        <p id="wrongWordMsg" class="hidden mt-1.5 text-center text-[11px] font-bold text-rose-600">
-          Parola sbagliata! Continua a grattare per altri indizi.
-        </p>
-      </div>
-    </div>
 
-  </main>
+        <div class="swipe-hint">
+          <span>👈 Scorri a destra o sinistra per cambiare giorno 👉</span>
+        </div>
+
+        <div class="swipe-container" id="swipeArea">
+          <div id="dayContent"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PRENOTAZIONI -->
+      <section id="view-bookings" class="view">
+        <!-- VOLI -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">✈️ Voli Ryanair</div>
+            <span class="pill">Confermato</span>
+          </div>
+
+          <div class="booking-grid">
+            <div class="info-box">
+              <div class="info-label">Codice Prenotazione</div>
+              <div class="info-value">
+                <span>GB86YH</span>
+                <button class="copy-btn" onclick="copyText('GB86YH')">Copia</button>
+              </div>
+            </div>
+            <div class="info-box">
+              <div class="info-label">Tariffa &amp; Bagagli</div>
+              <div class="info-value" style="font-size:0.8rem;">Priorità + 2 bagagli</div>
+            </div>
+          </div>
+
+          <div class="flight-route">
+            <div class="airport">
+              <div class="code">BGY</div>
+              <div class="time">10:20</div>
+              <div class="city">Bergamo (19 Gen)</div>
+            </div>
+            <div class="flight-line">FR4037 • 2h 35m</div>
+            <div class="airport">
+              <div class="code">DUB</div>
+              <div class="time">11:55</div>
+              <div class="city">Dublino T1</div>
+            </div>
+          </div>
+
+          <div class="flight-route">
+            <div class="airport">
+              <div class="code">DUB</div>
+              <div class="time">18:25</div>
+              <div class="city">Dublino (22 Gen)</div>
+            </div>
+            <div class="flight-line">FR4844 • 2h 30m</div>
+            <div class="airport">
+              <div class="code">BGY</div>
+              <div class="time">21:55</div>
+              <div class="city">Bergamo</div>
+            </div>
+          </div>
+
+          <div class="booking-grid" style="margin-top:10px;">
+            <div class="info-box full">
+              <div class="info-label">Passeggeri (Totale pagato: € 281,98)</div>
+              <div class="info-value" style="font-size:0.85rem; font-weight:600;">
+                Fabio Caselli • Serena Costamagna Lazzarini
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HOTEL -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🏨 Staycity Aparthotels Dublin Castle</div>
+            <span class="pill amber">3 Notti</span>
+          </div>
+
+          <div class="booking-grid">
+            <div class="info-box">
+              <div class="info-label">N° Prenotazione</div>
+              <div class="info-value">
+                <span>6648205098</span>
+                <button class="copy-btn" onclick="copyText('6648205098')">Copia</button>
+              </div>
+            </div>
+            <div class="info-box">
+              <div class="info-label">Codice PIN</div>
+              <div class="info-value">
+                <span>6997</span>
+                <button class="copy-btn" onclick="copyText('6997')">Copia</button>
+              </div>
+            </div>
+            <div class="info-box">
+              <div class="info-label">Check-in</div>
+              <div class="info-value">Mar 19 Gen • 15:00</div>
+            </div>
+            <div class="info-box">
+              <div class="info-label">Check-out</div>
+              <div class="info-value">Ven 22 Gen • 11:00</div>
+            </div>
+            <div class="info-box full">
+              <div class="info-label">Indirizzo &amp; Contatti</div>
+              <div class="info-value" style="font-size:0.85rem;">
+                Chancery Lane, Dublin 8 • Tel: +353 1 919 8003
+              </div>
+            </div>
+            <div class="info-box full">
+              <div class="info-label">Alloggio &amp; Note</div>
+              <div class="info-value" style="font-size:0.83rem; font-weight:500; color:var(--text-muted);">
+                Monolocale (pagato € 218,16). Struttura Cashless (solo carte). Deposito bagagli gratuito pre check-in e post check-out.
+              </div>
+            </div>
+          </div>
+
+          <div class="action-links">
+            <a class="btn-link" href="https://maps.google.com/?q=Staycity+Aparthotels+Dublin+Castle+Chancery+Lane" target="_blank">📍 Apri su Maps</a>
+            <a class="btn-link" href="tel:+35319198003">📞 Chiama Reception</a>
+          </div>
+        </div>
+
+        <!-- TRASFERIMENTI AEROPORTO -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🚌 Transfer Aeroporto ↔ Hotel</div>
+            <span class="pill">Info Rapide</span>
+          </div>
+          <ul class="tip-list">
+            <li><strong>Dublin Express (Linea 782):</strong> Parte fuori dal Terminal 1, scendi a <em>Wellington Quay</em> o <em>Usher's Quay</em> (7-10 min a piedi da Chancery Lane). Circa 8-10€ a tratta (A/R scontato).</li>
+            <li><strong>Bus Urbano TFI (Linea 16):</strong> Molto economico (~2,60€ con Leap Card o monete esatte), ferma vicino a Dame Street / George's Street.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- TAB 3: CHECKLIST VALIGIA -->
+      <section id="view-packing" class="view">
+        <div class="progress-card">
+          <div class="progress-top">
+            <div>
+              <strong style="font-size:1rem; color:var(--primary-dark);">🎒 Stato Valigia</strong>
+              <div style="font-size:0.78rem; color:var(--text-muted);" id="progressText">0 di 0 pronti</div>
+            </div>
+            <button class="reset-btn" onclick="resetChecklist()">Azzera spunte</button>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+
+          <div class="add-item-row">
+            <input type="text" id="newItemInput" placeholder="Aggiungi oggetto extra..." onkeypress="if(event.key==='Enter') addCustomItem()" />
+            <button onclick="addCustomItem()">+ Aggiungi</button>
+          </div>
+        </div>
+
+        <div id="checklistContainer"></div>
+      </section>
+
+      <!-- TAB 4: INFO UTILI -->
+      <section id="view-info" class="view">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔌 Info Pratiche Irlanda</div>
+            <span class="pill">Gennaio</span>
+          </div>
+          <ul class="tip-list">
+            <li><strong>Prese elettriche:</strong> Tipo G (inglese a 3 lamelle rettangolari, 230V). Indispensabile adattatore UK/Irlanda.</li>
+            <li><strong>Clima a Gennaio:</strong> Temperature tra 3°C e 8°C, vento umido e pioggerella frequente ("soft rain"). Vestiti a cipolla + giacca antivento/impermeabile.</li>
+            <li><strong>Pagamenti:</strong> Euro (€). Carte contactless accettate ovunque (incluso Staycity che è 100% cashless).</li>
+            <li><strong>Fuso Orario:</strong> -1 ora rispetto all'Italia (es. 12:00 in Italia = 11:00 a Dublino).</li>
+            <li><strong>Bagaglio Ryanair:</strong> Hai <em>Priorità e 2 bagagli a mano</em>: 1 trolley cabina (max 10 kg, 55×40×20 cm) + 1 zaino piccolo (40×20×25 cm). Liquidi max 100 ml in busta trasparente da 1L.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🍺 Cibo &amp; Pub Tipici da Provare</div>
+          </div>
+          <ul class="tip-list">
+            <li><strong>Irish Stew:</strong> Stufato tradizionale di agnello o manzo con patate, carote e cipolle.</li>
+            <li><strong>Fish &amp; Chips:</strong> Merluzzo fritto pastellato con patatine spesse (iconico da <em>Leo Burdock</em>, a 3 minuti a piedi dal tuo hotel!).</li>
+            <li><strong>Full Irish Breakfast:</strong> Uova, bacon, salsicce, black &amp; white pudding, fagioli e soda bread.</li>
+            <li><strong>Pub Storici (non turistici):</strong> <em>The Brazen Head</em> (il più antico d'Irlanda, 1198), <em>The Long Hall</em>, <em>O'Donoghue's</em> (musica tradizionale dal vivo), <em>The Stag's Head</em>.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-target="view-itinerary">
+        <span class="ico">🗺️</span>
+        <span>Itinerario</span>
+      </button>
+      <button class="nav-btn" data-target="view-bookings">
+        <span class="ico">🎫</span>
+        <span>Prenotazioni</span>
+      </button>
+      <button class="nav-btn" data-target="view-packing">
+        <span class="ico">🧳</span>
+        <span>Valigia</span>
+      </button>
+      <button class="nav-btn" data-target="view-info">
+        <span class="ico">💡</span>
+        <span>Info Utili</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast">Copiato negli appunti!</div>
 
   <script>
     // =========================================================================
-    // INDIZI PROGRESSIVI SULLA PAROLA MISTERIOSA ("Irlanda")
-    // Sbloccati dopo le schede 3 (idx 2), 6 (idx 5), 8 (idx 7),
-    // 11 (idx 10), 14 (idx 13), 17 (idx 16), 19 (idx 18).
+    // CONTROLLO STATO SBLOCCO PERMANENTE (Se già vinto, nasconde per sempre il Gratta & Vinci)
+    // =========================================================================
+    const UNLOCK_STORAGE_KEY = "dublin_scratch_unlocked_v1";
+
+    function activateTravelMode() {
+      stopConfetti();
+      document.body.classList.remove("scratch-mode");
+      document.body.classList.add("travel-mode");
+      document.body.style.background = "";
+      document.title = "Dublino 2027 • Travel Companion";
+      const metaTheme = document.getElementById("metaThemeColor");
+      if (metaTheme) metaTheme.setAttribute("content", "#064e3b");
+
+      renderDay(0);
+      renderChecklist();
+      updateCountdown();
+    }
+
+    // =========================================================================
+    // LOGICA GRATTA & VINCI
     // =========================================================================
     const progressiveClues = {
       2: {
@@ -321,141 +1227,30 @@
       }
     };
 
-    // =========================================================================
-    // 21 SCHEDE COLORATE (20 non vincenti divertenti + 21ª con bandiera Irlanda)
-    // =========================================================================
     const tickets = [
-      {
-        bg: "linear-gradient(135deg, #ff5e62 0%, #ff9966 100%)",
-        foil: "silver",
-        emoji: "😅",
-        text: "Ritenta, sarai più fortunato!"
-      },
-      {
-        bg: "linear-gradient(135deg, #36d1dc 0%, #5b86e5 100%)",
-        foil: "gold",
-        emoji: "🙈",
-        text: "Niente da fare! Qui c'è solo tanta simpatia."
-      },
-      {
-        bg: "linear-gradient(135deg, #f7971e 0%, #ffd200 100%)",
-        foil: "silver",
-        emoji: "💸",
-        text: "Hai vinto... zero euro! Ma guarda qui sotto!"
-      },
-      {
-        bg: "linear-gradient(135deg, #834d9b 0%, #d04ed6 100%)",
-        foil: "gold",
-        emoji: "🐢",
-        text: "Acqua! Nemmeno un centesimo bucato."
-      },
-      {
-        bg: "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)",
-        foil: "silver",
-        emoji: "🤡",
-        text: "Sorpresa! Hai vinto il diritto di grattare ancora."
-      },
-      {
-        bg: "linear-gradient(135deg, #ee0979 0%, #ff6a00 100%)",
-        foil: "gold",
-        emoji: "🌵",
-        text: "Deserto totale! Però si è sbloccato un indizio..."
-      },
-      {
-        bg: "linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)",
-        foil: "silver",
-        emoji: "🍌",
-        text: "Scivolato sulla buccia di banana! Biglietto vuoto."
-      },
-      {
-        bg: "linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%)",
-        foil: "gold",
-        emoji: "🧊",
-        text: "Ghiacciato! Nessuna vincita su questa scheda."
-      },
-      {
-        bg: "linear-gradient(135deg, #00b09b 0%, #96c93d 100%)",
-        foil: "silver",
-        emoji: "🦖",
-        text: "Il premio qui si è estinto milioni di anni fa!"
-      },
-      {
-        bg: "linear-gradient(135deg, #fc466b 0%, #3f5efb 100%)",
-        foil: "gold",
-        emoji: "🧦",
-        text: "Hai vinto un calzino spaiato invisibile!"
-      },
-      {
-        bg: "linear-gradient(135deg, #f857a6 0%, #ff5858 100%)",
-        foil: "silver",
-        emoji: "🛸",
-        text: "Gli alieni hanno rapito il premio di questo biglietto."
-      },
-      {
-        bg: "linear-gradient(135deg, #00c6ff 0%, #0072ff 100%)",
-        foil: "gold",
-        emoji: "🐌",
-        text: "Piano piano ci arriviamo... ma qui non hai vinto!"
-      },
-      {
-        bg: "linear-gradient(135deg, #f953c6 0%, #b91d73 100%)",
-        foil: "silver",
-        emoji: "🍋",
-        text: "Che amarezza! Biglietto completamente bianco."
-      },
-      {
-        bg: "linear-gradient(135deg, #1d976c 0%, #93f9b9 100%)",
-        foil: "gold",
-        emoji: "🎲",
-        text: "Hai fatto 1 con i dadi! Nessun premio qui."
-      },
-      {
-        bg: "linear-gradient(135deg, #eb3349 0%, #f45c43 100%)",
-        foil: "silver",
-        emoji: "🧲",
-        text: "La sfortuna ti attira come una calamita! Ritenta."
-      },
-      {
-        bg: "linear-gradient(135deg, #614385 0%, #516395 100%)",
-        foil: "gold",
-        emoji: "🔮",
-        text: "La sfera di cristallo dice: non hai vinto nemmeno stavolta."
-      },
-      {
-        bg: "linear-gradient(135deg, #ff8008 0%, #ffc837 100%)",
-        foil: "silver",
-        emoji: "🍿",
-        text: "Hai vinto una manciata di aria fresca!"
-      },
-      {
-        bg: "linear-gradient(135deg, #ec008c 0%, #fc6767 100%)",
-        foil: "gold",
-        emoji: "🎭",
-        text: "Scherzetto! Anche questa scheda è non vincente."
-      },
-      {
-        bg: "linear-gradient(135deg, #1488cc 0%, #2b32b2 100%)",
-        foil: "silver",
-        emoji: "🕵️",
-        text: "Abbiamo cercato il premio ovunque, ma non c'era!"
-      },
-      {
-        bg: "linear-gradient(135deg, #f12711 0%, #f5af19 100%)",
-        foil: "gold",
-        emoji: "🥁",
-        text: "Rullo di tamburi... nulla! Ma attenzione alla prossima!"
-      },
-      // 21ª SCHEDA FINALE: BANDIERA IRLANDA
-      {
-        bg: "linear-gradient(135deg, #065f46 0%, #10b981 50%, #f59e0b 100%)",
-        foil: "gold",
-        isFinal: true
-      }
+      { bg: "linear-gradient(135deg, #ff5e62 0%, #ff9966 100%)", foil: "silver", emoji: "😅", text: "Ritenta, sarai più fortunato!" },
+      { bg: "linear-gradient(135deg, #36d1dc 0%, #5b86e5 100%)", foil: "gold", emoji: "🙈", text: "Niente da fare! Qui c'è solo tanta simpatia." },
+      { bg: "linear-gradient(135deg, #f7971e 0%, #ffd200 100%)", foil: "silver", emoji: "💸", text: "Hai vinto... zero euro! Ma guarda qui sotto!" },
+      { bg: "linear-gradient(135deg, #834d9b 0%, #d04ed6 100%)", foil: "gold", emoji: "🐢", text: "Acqua! Nemmeno un centesimo bucato." },
+      { bg: "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)", foil: "silver", emoji: "🤡", text: "Sorpresa! Hai vinto il diritto di grattare ancora." },
+      { bg: "linear-gradient(135deg, #ee0979 0%, #ff6a00 100%)", foil: "gold", emoji: "🌵", text: "Deserto totale! Però si è sbloccato un indizio..." },
+      { bg: "linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)", foil: "silver", emoji: "🍌", text: "Scivolato sulla buccia di banana! Biglietto vuoto." },
+      { bg: "linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%)", foil: "gold", emoji: "🧊", text: "Ghiacciato! Nessuna vincita su questa scheda." },
+      { bg: "linear-gradient(135deg, #00b09b 0%, #96c93d 100%)", foil: "silver", emoji: "🦖", text: "Il premio qui si è estinto milioni di anni fa!" },
+      { bg: "linear-gradient(135deg, #fc466b 0%, #3f5efb 100%)", foil: "gold", emoji: "🧦", text: "Hai vinto un calzino spaiato invisibile!" },
+      { bg: "linear-gradient(135deg, #f857a6 0%, #ff5858 100%)", foil: "silver", emoji: "🛸", text: "Gli alieni hanno rapito il premio di questo biglietto." },
+      { bg: "linear-gradient(135deg, #00c6ff 0%, #0072ff 100%)", foil: "gold", emoji: "🐌", text: "Piano piano ci arriviamo... ma qui non hai vinto!" },
+      { bg: "linear-gradient(135deg, #f953c6 0%, #b91d73 100%)", foil: "silver", emoji: "🍋", text: "Che amarezza! Biglietto completamente bianco." },
+      { bg: "linear-gradient(135deg, #1d976c 0%, #93f9b9 100%)", foil: "gold", emoji: "🎲", text: "Hai fatto 1 con i dadi! Nessun premio qui." },
+      { bg: "linear-gradient(135deg, #eb3349 0%, #f45c43 100%)", foil: "silver", emoji: "🧲", text: "La sfortuna ti attira come una calamita! Ritenta." },
+      { bg: "linear-gradient(135deg, #614385 0%, #516395 100%)", foil: "gold", emoji: "🔮", text: "La sfera di cristallo dice: non hai vinto nemmeno stavolta." },
+      { bg: "linear-gradient(135deg, #ff8008 0%, #ffc837 100%)", foil: "silver", emoji: "🍿", text: "Hai vinto una manciata di aria fresca!" },
+      { bg: "linear-gradient(135deg, #ec008c 0%, #fc6767 100%)", foil: "gold", emoji: "🎭", text: "Scherzetto! Anche questa scheda è non vincente." },
+      { bg: "linear-gradient(135deg, #1488cc 0%, #2b32b2 100%)", foil: "silver", emoji: "🕵️", text: "Abbiamo cercato il premio ovunque, ma non c'era!" },
+      { bg: "linear-gradient(135deg, #f12711 0%, #f5af19 100%)", foil: "gold", emoji: "🥁", text: "Rullo di tamburi... nulla! Ma attenzione alla prossima!" },
+      { bg: "linear-gradient(135deg, #065f46 0%, #10b981 50%, #f59e0b 100%)", foil: "gold", isFinal: true }
     ];
 
-    // =========================================================================
-    // RIFERIMENTI DOM & STATO
-    // =========================================================================
     const bodyEl = document.body;
     const ticketCard = document.getElementById("ticketCard");
     const scratchZone = document.getElementById("scratchZone");
@@ -478,7 +1273,7 @@
     const wrongWordMsg = document.getElementById("wrongWordMsg");
 
     const victoryOverlay = document.getElementById("victoryOverlay");
-    const replayAllBtn = document.getElementById("replayAllBtn");
+    const openDublinAppBtn = document.getElementById("openDublinAppBtn");
 
     let currentIndex = 0;
     let isCompleted = false;
@@ -488,9 +1283,6 @@
     let unlockedClues = [];
     let pendingClue = null;
 
-    // =========================================================================
-    // EFFETTI SONORI LEGGERI (Web Audio API, nessuna risorsa esterna)
-    // =========================================================================
     let audioCtx = null;
     function playTone(type) {
       try {
@@ -528,14 +1320,9 @@
           osc.start(now);
           osc.stop(now + 0.18);
         }
-      } catch (e) {
-        // Ignora se bloccato dal browser
-      }
+      } catch (e) {}
     }
 
-    // =========================================================================
-    // DISEGNO PATINA METALLICA REALISTICA SUL CANVAS
-    // =========================================================================
     function initScratchFoil(foilStyle) {
       const rect = scratchZone.getBoundingClientRect();
       const w = Math.max(260, Math.round(rect.width));
@@ -547,7 +1334,6 @@
 
       ctx.globalCompositeOperation = "source-over";
 
-      // Gradiente metallico argento o oro
       const grad = ctx.createLinearGradient(0, 0, w, h);
       if (foilStyle === "gold") {
         grad.addColorStop(0, "#d4af37");
@@ -565,7 +1351,6 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      // Righe diagonali sottili stile Gratta e Vinci
       ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
       ctx.lineWidth = 2;
       for (let i = -h; i < w + h; i += 14) {
@@ -575,7 +1360,6 @@
         ctx.stroke();
       }
 
-      // Scritta centrale sulla patina
       ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
       ctx.font = "800 16px 'Plus Jakarta Sans', sans-serif";
       ctx.textAlign = "center";
@@ -586,9 +1370,6 @@
       ctx.fillText("Strofina con il dito", w / 2, h / 2 + 13);
     }
 
-    // =========================================================================
-    // CARICAMENTO SCHEDA CORRENTE
-    // =========================================================================
     function loadTicket(index) {
       currentIndex = index;
       isCompleted = false;
@@ -629,9 +1410,6 @@
       });
     }
 
-    // =========================================================================
-    // LOGICA GRATTATURA TOUCH & MOUSE FLUIDA
-    // =========================================================================
     function getPointerPos(e) {
       const rect = canvas.getBoundingClientRect();
       const clientX = e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
@@ -742,6 +1520,8 @@
     });
 
     function showVictory() {
+      // Salva subito la vittoria così il gratta e vinci non ricomparirà mai più
+      localStorage.setItem(UNLOCK_STORAGE_KEY, "true");
       victoryOverlay.style.display = "";
       victoryOverlay.classList.remove("hidden");
     }
@@ -775,7 +1555,6 @@
       }
     }
 
-    // Eventi Touch
     canvas.addEventListener("touchstart", (e) => {
       e.preventDefault();
       isDrawing = true;
@@ -802,7 +1581,6 @@
       lastPos = null;
     });
 
-    // Eventi Mouse
     canvas.addEventListener("mousedown", (e) => {
       isDrawing = true;
       lastPos = getPointerPos(e);
@@ -822,9 +1600,6 @@
       }
     });
 
-    // =========================================================================
-    // NAVIGAZIONE AVANTI & VERIFICA PAROLA MISTERIOSA ("Irlanda")
-    // =========================================================================
     nextCardBtn.addEventListener("click", () => {
       if (currentIndex < tickets.length - 1) {
         loadTicket(currentIndex + 1);
@@ -858,18 +1633,11 @@
       }
     });
 
-    replayAllBtn.addEventListener("click", () => {
+    openDublinAppBtn.addEventListener("click", () => {
       victoryOverlay.classList.add("hidden");
       victoryOverlay.style.display = "none";
-      clueModalOverlay.classList.add("hidden");
-      clueModalOverlay.style.display = "none";
-      unlockedClues = [];
-      pendingClue = null;
-      clueList.innerHTML = "";
-      clueBox.classList.add("hidden");
-      secretWordInput.value = "";
-      stopConfetti();
-      loadTicket(0);
+      localStorage.setItem(UNLOCK_STORAGE_KEY, "true");
+      activateTravelMode();
     });
 
     // =========================================================================
@@ -928,9 +1696,446 @@
       cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
     }
 
-    // Avvio iniziale
+    // =========================================================================
+    // DATI & LOGICA TRAVEL COMPANION DUBLINO 2027
+    // =========================================================================
+    const itineraryData = [
+      {
+        dayLabel: "Giorno 1 • Martedì 19 Gennaio",
+        subtitle: "Arrivo, Cuore Medievale & Atmosfera Pub",
+        stops: [
+          {
+            time: "11:55",
+            type: "default",
+            title: "Atterraggio a Dublino (DUB) & Transfer",
+            desc: "Controllo documenti e trasferimento verso il centro con Dublin Express (linea 782) o Bus 16.",
+            tip: "Lascia i bagagli al deposito gratuito di Staycity (Chancery Lane) se arrivi prima delle 15:00.",
+            map: "https://maps.google.com/?q=Staycity+Aparthotels+Dublin+Castle"
+          },
+          {
+            time: "14:00",
+            type: "food",
+            title: "Pranzo veloce da Leo Burdock",
+            desc: "Storica friggitoria dublinese dal 1913 a pochi passi dal Castello, celebre per il Fish & Chips.",
+            tip: "Ottimo per mangiare qualcosa di caldo appena arrivati senza perdere tempo.",
+            map: "https://maps.google.com/?q=Leo+Burdock+Werburgh+Street+Dublin"
+          },
+          {
+            time: "15:15",
+            type: "default",
+            title: "Check-in & Castello di Dublino (Dublin Castle)",
+            desc: "Presa possesso del monolocale a Chancery Lane e visita ai cortili, ai giardini Dubh Linn e agli Appartamenti di Stato.",
+            tip: "Il Castello è letteralmente dietro l'angolo rispetto al tuo hotel.",
+            map: "https://maps.google.com/?q=Dublin+Castle"
+          },
+          {
+            time: "17:00",
+            type: "default",
+            title: "Cattedrale di San Patrizio & Christ Church",
+            desc: "Passeggiata tra le due imponenti cattedrali gotiche di Dublino e i giardini adiacenti.",
+            tip: "Ammirale illuminate al crepuscolo: l'atmosfera medievale è suggestiva.",
+            map: "https://maps.google.com/?q=St+Patrick's+Cathedral+Dublin"
+          },
+          {
+            time: "19:30",
+            type: "food",
+            title: "Temple Bar (passeggiata) & Cena al Pub",
+            desc: "Foto di rito davanti all'iconico Temple Bar, poi cena e musica live in un pub tradizionale.",
+            tip: "Evita di cenare nei locali più turistici di Temple Bar: spostati verso Dame Street o The Stag's Head.",
+            map: "https://maps.google.com/?q=The+Stag's+Head+Dublin"
+          }
+        ]
+      },
+      {
+        dayLabel: "Giorno 2 • Mercoledì 20 Gennaio",
+        subtitle: "Il Grande Parco della Città, Storia & Guinness",
+        stops: [
+          {
+            time: "09:30",
+            type: "park",
+            title: "Phoenix Park & I Cervi Selvatici",
+            desc: "Uno dei parchi recintati più grandi d'Europa (oltre 700 ettari). Passeggiata lungo Chesterfield Avenue fino al Papal Cross e al Monumento a Wellington.",
+            tip: "Cerca i branchi di daini selvatici che vivono liberi nei prati vicino al Papal Cross e all'Ashtown Castle!",
+            map: "https://maps.google.com/?q=Phoenix+Park+Papal+Cross+Dublin"
+          },
+          {
+            time: "13:00",
+            type: "food",
+            title: "Pranzo al The Brazen Head (1198)",
+            desc: "Il pub più antico d'Irlanda, situato lungo il fiume Liffey tra Phoenix Park e il centro.",
+            tip: "Prova l'Irish Stew (stufato irlandese) accompagnato da pane nero imburrato.",
+            map: "https://maps.google.com/?q=The+Brazen+Head+Dublin"
+          },
+          {
+            time: "15:00",
+            type: "default",
+            title: "Guinness Storehouse (Liberties)",
+            desc: "Tour interattivo di 7 piani sulla storia della birra simbolo d'Irlanda, fino al Gravity Bar panoramico a 360° sulla città.",
+            tip: "Prenota il biglietto online in anticipo per assicurarti l'orario e saltare la fila.",
+            map: "https://maps.google.com/?q=Guinness+Storehouse+Dublin"
+          },
+          {
+            time: "18:30",
+            type: "default",
+            title: "Passeggiata lungo il Liffey & Ha'penny Bridge",
+            desc: "Rientro verso il centro attraversando il celebre ponte pedonale in ghisa del 1816 illuminato.",
+            tip: "Ottimo punto panoramico per foto serali sul fiume.",
+            map: "https://maps.google.com/?q=Ha'penny+Bridge+Dublin"
+          },
+          {
+            time: "20:00",
+            type: "food",
+            title: "Cena in zona Drury Street / South William Street",
+            desc: "Quartiere creativo pieno di bistrot, pub storici (The Long Hall) e ristoranti moderni.",
+            tip: "Zona molto frequentata dai dublinesi.",
+            map: "https://maps.google.com/?q=The+Long+Hall+Dublin"
+          }
+        ]
+      },
+      {
+        dayLabel: "Giorno 3 • Giovedì 21 Gennaio",
+        subtitle: "Cultura, Libri Antichi, Parchi Vittoriani & Shopping",
+        stops: [
+          {
+            time: "09:30",
+            type: "default",
+            title: "Trinity College & Book of Kells (Long Room)",
+            desc: "Visita alla più antica università d'Irlanda, al manoscritto miniato del IX secolo e alla spettacolare biblioteca Long Room.",
+            tip: "Prenota lo slot delle 09:30 per goderti la biblioteca con meno folla.",
+            map: "https://maps.google.com/?q=Trinity+College+Dublin"
+          },
+          {
+            time: "11:30",
+            type: "default",
+            title: "Statua di Molly Malone & Grafton Street",
+            desc: "Saluto alla celebre statua in Suffolk Street e passeggiata lungo Grafton Street tra artisti di strada e negozi storici.",
+            tip: "Fermati a vedere l'elegante galleria commerciale vittoriana Powerscourt Townhouse Centre.",
+            map: "https://maps.google.com/?q=Grafton+Street+Dublin"
+          },
+          {
+            time: "13:00",
+            type: "park",
+            title: "St. Stephen's Green & Merrion Square",
+            desc: "Relax nel raffinato parco vittoriano al termine di Grafton Street (laghetti, ponti in pietra e cigni), proseguendo poi verso le porte colorate georgiane e la statua di Oscar Wilde.",
+            tip: "Perfetto per una pausa nel verde in pieno centro.",
+            map: "https://maps.google.com/?q=St+Stephen's+Green+Dublin"
+          },
+          {
+            time: "15:30",
+            type: "default",
+            title: "National Museum of Ireland (Archaeology)",
+            desc: "Ingresso gratuito. Custodisce i famosi tesori celtici in oro e i misteriosi corpi delle torbiere.",
+            tip: "Si trova in Kildare Street, a 3 minuti da St. Stephen's Green.",
+            map: "https://maps.google.com/?q=National+Museum+of+Ireland+Archaeology"
+          },
+          {
+            time: "19:30",
+            type: "food",
+            title: "Serata di Musica Tradizionale da O'Donoghue's",
+            desc: "Uno dei templi della musica folk irlandese dal vivo vicino a Merrion Row.",
+            tip: "Arriva presto per trovare posto vicino ai musicisti.",
+            map: "https://maps.google.com/?q=O'Donoghue's+Pub+Merrion+Row+Dublin"
+          }
+        ]
+      },
+      {
+        dayLabel: "Giorno 4 • Venerdì 22 Gennaio",
+        subtitle: "O'Connell Street, Spire & Rientro in Italia",
+        stops: [
+          {
+            time: "10:00",
+            type: "default",
+            title: "Check-out & Deposito Bagagli",
+            desc: "Lascia l'appartamento entro le 11:00 e deposita i trolley alla reception di Staycity.",
+            tip: "Controlla di non dimenticare adattatori, caricabatterie e documenti.",
+            map: "https://maps.google.com/?q=Staycity+Aparthotels+Dublin+Castle"
+          },
+          {
+            time: "11:00",
+            type: "default",
+            title: "O'Connell Street, The Spire & GPO",
+            desc: "Attraversa O'Connell Bridge per vedere il monumento The Spire, lo storico General Post Office (simbolo della Rivolta del 1916) e Henry Street.",
+            tip: "Ultimi acquisti di souvenir (maglioni in lana Aran, cioccolata Butlers, tè Barry's).",
+            map: "https://maps.google.com/?q=The+Spire+O'Connell+Street+Dublin"
+          },
+          {
+            time: "13:00",
+            type: "food",
+            title: "Ultimo pranzo dublinese",
+            desc: "Pranzo rilassato in centro prima di recuperare le valigie.",
+            tip: "Prevedi di tornare in hotel verso le 14:45.",
+            map: "https://maps.google.com/?q=Dame+Street+Dublin"
+          },
+          {
+            time: "15:15",
+            type: "default",
+            title: "Ritiro bagagli & Transfer per Aeroporto (DUB)",
+            desc: "Prendi il bus per l'aeroporto di Dublino in modo da arrivare almeno 2 ore prima del volo.",
+            tip: "Il volo FR4844 decolla alle 18:25 (arrivo a Bergamo alle 21:55).",
+            map: "https://maps.google.com/?q=Dublin+Airport+Terminal+1"
+          }
+        ]
+      }
+    ];
+
+    const defaultChecklist = [
+      {
+        category: "📄 Documenti & Soldi",
+        items: [
+          "Carta d'identità valida per l'espatrio (o Passaporto)",
+          "Carta d'imbarco digitale sull'app Ryanair",
+          "Tessera Sanitaria Europea (TEAM)",
+          "Carte di pagamento (Staycity è 100% cashless)",
+          "Prenotazioni salvate offline (Codice volo GB86YH / Hotel 6648205098)"
+        ]
+      },
+      {
+        category: "🧥 Abbigliamento Invernale (4 Giorni)",
+        items: [
+          "Giacca impermeabile e antivento con cappuccio",
+          "3-4 maglioni caldi / felpe (vestirsi a strati)",
+          "4 t-shirt / maglie intime termiche",
+          "2-3 pantaloni comodi (jeans / cargo)",
+          "Scarpe comode impermeabili già rodate per camminare",
+          "Sciarpa, cappello di lana e guanti",
+          "Intimo e calzini caldi (4-5 ricambi) + pigiama"
+        ]
+      },
+      {
+        category: "🔌 Elettronica",
+        items: [
+          "Adattatore presa elettrica UK / Irlanda (Tipo G - 3 poli)",
+          "Smartphone + caricabatterie + cavo",
+          "Powerbank carico (nel bagaglio a mano!)",
+          "Cuffie / auricolari per il volo"
+        ]
+      },
+      {
+        category: "🧴 Beauty & Farmacia (Liquidi max 100 ml)",
+        items: [
+          "Bustina trasparente richiudibile 1L per liquidi",
+          "Spazzolino, dentifricio, deodorante, spazzola",
+          "Burrocacao e crema mani/viso (contro il vento freddo)",
+          "Fazzoletti di carta",
+          "Kit farmaci base (tachipirina, ibuprofene, cerotti per vesciche)"
+        ]
+      },
+      {
+        category: "🎒 Zaino Giornaliero",
+        items: [
+          "Zaino comodo per le escursioni (max 40x20x25 cm per volo)",
+          "Mini ombrello pieghevole resistente al vento",
+          "Borraccia vuota (da riempire dopo i controlli sicurezza)"
+        ]
+      }
+    ];
+
+    let currentDay = 0;
+    let checkedState = JSON.parse(localStorage.getItem("dublin_checked_v1") || "{}");
+    let customItems = JSON.parse(localStorage.getItem("dublin_custom_v1") || "[]");
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.target).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    function renderDay(dayIndex) {
+      currentDay = dayIndex;
+      document.querySelectorAll(".day-tab").forEach((t, idx) => {
+        t.classList.toggle("active", idx === dayIndex);
+      });
+
+      const data = itineraryData[dayIndex];
+      const container = document.getElementById("dayContent");
+
+      let html = `
+        <div class="day-banner">
+          <h2>${data.dayLabel}</h2>
+          <p>${data.subtitle}</p>
+        </div>
+        <div class="timeline">
+      `;
+
+      data.stops.forEach(stop => {
+        const cls = stop.type === "park" ? "stop park" : stop.type === "food" ? "stop food" : "stop";
+        html += `
+          <div class="${cls}">
+            <div class="stop-top">
+              <span class="stop-time">🕒 ${stop.time}</span>
+              ${stop.type === "park" ? '<span class="pill">🌳 Parco</span>' : ""}
+              ${stop.type === "food" ? '<span class="pill amber">🍽️ Food & Pub</span>' : ""}
+            </div>
+            <h3>${stop.title}</h3>
+            <p>${stop.desc}</p>
+            ${stop.tip ? `<div class="stop-tip">💡 ${stop.tip}</div>` : ""}
+            ${stop.map ? `<a class="map-mini" href="${stop.map}" target="_blank">📍 Vedi su Google Maps →</a>` : ""}
+          </div>
+        `;
+      });
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    document.querySelectorAll(".day-tab").forEach(tab => {
+      tab.addEventListener("click", () => renderDay(Number(tab.dataset.day)));
+    });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const swipeArea = document.getElementById("swipeArea");
+
+    swipeArea.addEventListener("touchstart", e => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    swipeArea.addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        if (dx < 0 && currentDay < itineraryData.length - 1) {
+          renderDay(currentDay + 1);
+        } else if (dx > 0 && currentDay > 0) {
+          renderDay(currentDay - 1);
+        }
+      }
+    }, { passive: true });
+
+    function saveChecklist() {
+      localStorage.setItem("dublin_checked_v1", JSON.stringify(checkedState));
+      localStorage.setItem("dublin_custom_v1", JSON.stringify(customItems));
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById("checklistContainer");
+      let html = "";
+      let total = 0;
+      let done = 0;
+
+      if (customItems.length > 0) {
+        html += `<div class="card"><div class="check-group-title">✨ Aggiunti da te</div>`;
+        customItems.forEach((item, idx) => {
+          const key = "custom_" + idx;
+          const isChecked = !!checkedState[key];
+          total++;
+          if (isChecked) done++;
+          html += `
+            <label class="check-item ${isChecked ? "checked" : ""}">
+              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleItem('${key}')" />
+              <span>${escapeHtml(item)}</span>
+              <button class="del-custom" onclick="event.preventDefault(); deleteCustomItem(${idx})" title="Elimina">✕</button>
+            </label>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      defaultChecklist.forEach((group, gIdx) => {
+        html += `<div class="card"><div class="check-group-title">${group.category}</div>`;
+        group.items.forEach((item, iIdx) => {
+          const key = `def_${gIdx}_${iIdx}`;
+          const isChecked = !!checkedState[key];
+          total++;
+          if (isChecked) done++;
+          html += `
+            <label class="check-item ${isChecked ? "checked" : ""}">
+              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleItem('${key}')" />
+              <span>${item}</span>
+            </label>
+          `;
+        });
+        html += `</div>`;
+      });
+
+      container.innerHTML = html;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById("progressFill").style.width = pct + "%";
+      document.getElementById("progressText").textContent = `${done} di ${total} pronti (${pct}%)`;
+    }
+
+    function toggleItem(key) {
+      checkedState[key] = !checkedState[key];
+      saveChecklist();
+      renderChecklist();
+    }
+
+    function addCustomItem() {
+      const input = document.getElementById("newItemInput");
+      const val = input.value.trim();
+      if (!val) return;
+      customItems.unshift(val);
+      input.value = "";
+      saveChecklist();
+      renderChecklist();
+      showToast("Aggiunto alla checklist!");
+    }
+
+    function deleteCustomItem(idx) {
+      customItems.splice(idx, 1);
+      const newChecked = {};
+      Object.keys(checkedState).forEach(k => {
+        if (!k.startsWith("custom_")) newChecked[k] = checkedState[k];
+      });
+      checkedState = newChecked;
+      saveChecklist();
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      checkedState = {};
+      saveChecklist();
+      renderChecklist();
+      showToast("Spunte azzerate");
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(`Copiato: ${text}`);
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function updateCountdown() {
+      const departure = new Date("2027-01-19T10:20:00+01:00");
+      const now = new Date();
+      const diffDays = Math.ceil((departure - now) / (1000 * 60 * 60 * 24));
+      const badge = document.getElementById("countdownBadge");
+      if (diffDays > 0) {
+        badge.textContent = `-${diffDays} giorni`;
+      } else if (diffDays >= -3) {
+        badge.textContent = "In viaggio! 🇮🇪";
+      } else {
+        badge.textContent = "19–22 Gen";
+      }
+    }
+
+    // =========================================================================
+    // AVVIO APPLICAZIONE
+    // =========================================================================
     window.addEventListener("load", () => {
-      loadTicket(0);
+      if (localStorage.getItem(UNLOCK_STORAGE_KEY) === "true") {
+        activateTravelMode();
+      } else {
+        loadTicket(0);
+      }
     });
   </script>
 </body>
