@@ -574,6 +574,7 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 4px;
+      flex-wrap: wrap;
     }
 
     .stop-time {
@@ -611,6 +612,16 @@
       border-radius: 6px;
       font-size: 0.79rem;
       color: #334155;
+    }
+
+    .stop-veg {
+      margin-top: 7px;
+      padding: 7px 10px;
+      background: #ecfdf5;
+      border-left: 3px solid #10b981;
+      border-radius: 6px;
+      font-size: 0.79rem;
+      color: #065f46;
     }
 
     .stop-links-row {
@@ -1211,13 +1222,13 @@
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">🍺 Cibo &amp; Pub Tipici da Provare</div>
+            <div class="card-title">🍺 Cibo &amp; Pub Tipici (con Opzioni Vegetariane)</div>
           </div>
           <ul class="tip-list">
-            <li><strong>Irish Stew:</strong> Stufato tradizionale di agnello o manzo con patate, carote e cipolle.</li>
-            <li><strong>Fish &amp; Chips:</strong> Merluzzo fritto pastellato con patatine spesse (iconico da <em>Leo Burdock</em>, a 3 minuti a piedi dal tuo hotel!).</li>
-            <li><strong>Full Irish Breakfast:</strong> Uova, bacon, salsicce, black &amp; white pudding, fagioli e soda bread.</li>
-            <li><strong>Pub Storici (non turistici):</strong> <em>The Brazen Head</em> (il più antico d'Irlanda, 1198), <em>The Long Hall</em>, <em>O'Donoghue's</em> (musica tradizionale dal vivo), <em>The Stag's Head</em>.</li>
+            <li><strong>Irish Stew &amp; Vegetarian Stew:</strong> Stufato tradizionale irlandese con patate, carote, cipolle ed erbe aromatiche, disponibile anche in versione 100% vegetale (es. da <em>The Brazen Head</em> e <em>The Stag's Head</em>).</li>
+            <li><strong>Boxty Irlandese:</strong> Tradizionale frittella/pancake di patate tipica del nord-ovest irlandese: da <em>Gallagher's Boxty House</em> lo trovi sia con carne sia in molte varianti vegetariane (funghi selvatici, cavolo riccio, formaggio erborinato Cashel Blue).</li>
+            <li><strong>Soda Bread &amp; Zuppe Calde:</strong> Pane integrale irlandese al bicarbonato e latticello accompagnato da vellutate calde (ottime da <em>Cornucopia</em> e nei caffè storici come <em>Bewley's</em>).</li>
+            <li><strong>Pub Storici (non turistici):</strong> <em>The Brazen Head</em> (1198, il più antico d'Irlanda), <em>The Stag's Head</em> (pub vittoriano del 1770), <em>The Long Hall</em>, <em>O'Donoghue's</em> (musica folk dal vivo).</li>
           </ul>
         </div>
       </section>
@@ -1592,7 +1603,6 @@
     });
 
     function showVictory() {
-      // Salva subito la vittoria così il gratta e vinci non ricomparirà mai più
       localStorage.setItem(UNLOCK_STORAGE_KEY, "true");
       victoryOverlay.style.display = "";
       victoryOverlay.classList.remove("hidden");
@@ -1787,10 +1797,11 @@
           {
             time: "14:00",
             type: "food",
-            title: "Pranzo veloce da Leo Burdock",
-            desc: "Storica friggitoria dublinese dal 1913 a pochi passi dal Castello, celebre per il Fish & Chips.",
-            tip: "Ottimo per mangiare qualcosa di caldo appena arrivati senza perdere tempo.",
-            map: "https://maps.google.com/?q=Leo+Burdock+Werburgh+Street+Dublin"
+            title: "Pranzo veloce: The Lord Edward o Beshoff Bros",
+            desc: "A 3 minuti dall'hotel: The Lord Edward (storico locale dublinese del 1890 accanto a Christ Church) oppure Beshoff Bros in Dame Street per uno spuntino caldo appena arrivati.",
+            veg: "Opzioni vegetariane: Tortino caldo di verdure di stagione e contorni della casa (The Lord Edward) oppure veggie burger, patatine spesse e anelli di cipolla pastellati (Beshoff Bros).",
+            tip: "Ottima tappa rapida prima del check-in delle 15:00.",
+            map: "https://maps.google.com/?q=The+Lord+Edward+Christchurch+Place+Dublin"
           },
           {
             time: "15:15",
@@ -1811,10 +1822,11 @@
           {
             time: "19:30",
             type: "food",
-            title: "Temple Bar (passeggiata) & Cena al Pub",
-            desc: "Foto di rito davanti all'iconico Temple Bar, poi cena e musica live in un pub tradizionale.",
-            tip: "Evita di cenare nei locali più turistici di Temple Bar: spostati verso Dame Street o The Stag's Head.",
-            map: "https://maps.google.com/?q=The+Stag's+Head+Dublin"
+            title: "Temple Bar & Cena tipica da The Stag's Head (1770)",
+            desc: "Foto di rito davanti all'iconico Temple Bar, poi cena in uno dei pub vittoriani più autentici e storici della città (vetrate istoriate, legno intagliato e atmosfera d'altri tempi).",
+            veg: "Opzioni vegetariane: Vegetarian Irish Stew (stufato irlandese vegetale con patate, carote ed erbe) e tortino salato alle verdure di stagione, accanto al classico stufato di agnello.",
+            tip: "A 4 minuti a piedi dal tuo hotel; evita i locali troppo turistici nel cuore di Temple Bar.",
+            map: "https://maps.google.com/?q=The+Stag's+Head+Dame+Court+Dublin"
           }
         ]
       },
@@ -1834,9 +1846,10 @@
             time: "13:00",
             type: "food",
             title: "Pranzo al The Brazen Head (1198)",
-            desc: "Il pub più antico d'Irlanda, situato lungo il fiume Liffey tra Phoenix Park e il centro.",
-            tip: "Prova l'Irish Stew (stufato irlandese) accompagnato da pane nero imburrato.",
-            map: "https://maps.google.com/?q=The+Brazen+Head+Dublin"
+            desc: "Il pub più antico d'Irlanda, situato lungo il fiume Liffey a metà strada tra Phoenix Park e la Guinness Storehouse.",
+            veg: "Opzioni vegetariane: Vegetarian Irish Stew accompagnato da tradizionale soda bread irlandese e formaggio Brie impanato con salsa ai mirtilli rossi (oltre al classico stufato di manzo alla Guinness).",
+            tip: "Cortile interno storico e sale interne ricche di cimeli.",
+            map: "https://maps.google.com/?q=The+Brazen+Head+Bridge+Street+Dublin"
           },
           {
             time: "15:00",
@@ -1858,10 +1871,11 @@
           {
             time: "20:00",
             type: "food",
-            title: "Cena in zona Drury Street / South William Street",
-            desc: "Quartiere creativo pieno di bistrot, pub storici (The Long Hall) e ristoranti moderni.",
-            tip: "Zona molto frequentata dai dublinesi.",
-            map: "https://maps.google.com/?q=The+Long+Hall+Dublin"
+            title: "Cena tipica: The Winding Stair o The Bank on College Green",
+            desc: "Due istituzioni dublinesi: The Winding Stair (storica libreria con bistrot irlandese affacciato sull'Ha'penny Bridge) o The Bank (ex sala bancaria vittoriana mozzafiato).",
+            veg: "Opzioni vegetariane: Piatti stagionali della cucina irlandese (gnocchi di patate irlandesi, tortini caldi con formaggi artigianali locali e verdure arrosto) insieme ai piatti tradizionali della casa.",
+            tip: "Consigliato prenotare un tavolo per la sera; dopo cena fai un salto al vicino pub storico The Long Hall.",
+            map: "https://maps.google.com/?q=The+Winding+Stair+Ormond+Quay+Dublin"
           }
         ]
       },
@@ -1887,14 +1901,23 @@
           },
           {
             time: "13:00",
+            type: "food",
+            title: "Pranzo caratteristico: Cornucopia o Bewley's Grafton Street",
+            desc: "A due passi da Grafton Street: Cornucopia (storico ristorante vegetariano dublinese dal 1986 in Wicklow Street) oppure Bewley's Café (caffè letterario storico del 1927 con vetrate art déco).",
+            veg: "Opzioni vegetariane: Stufati vegetali irlandesi, zuppe calde del giorno e soda bread fatto in casa (100% vegetariano/vegano da Cornucopia; doppia scelta classica e veg da Bewley's).",
+            tip: "Perfetto prima di rilassarti nel vicino parco.",
+            map: "https://maps.google.com/?q=Cornucopia+Wicklow+Street+Dublin"
+          },
+          {
+            time: "14:15",
             type: "park",
             title: "St. Stephen's Green & Merrion Square",
-            desc: "Relax nel raffinato parco vittoriano al termine di Grafton Street (laghetti, ponti in pietra e cigni), proseguendo poi verso le porte colorate georgiane e la statua di Oscar Wilde.",
-            tip: "Perfetto per una pausa nel verde in pieno centro.",
+            desc: "Passeggiata nel raffinato parco vittoriano al termine di Grafton Street (laghetti, ponti in pietra e cigni), proseguendo poi verso le porte colorate georgiane e la statua di Oscar Wilde.",
+            tip: "Perfetto per digerire passeggiando nel verde in pieno centro.",
             map: "https://maps.google.com/?q=St+Stephen's+Green+Dublin"
           },
           {
-            time: "15:30",
+            time: "16:00",
             type: "default",
             title: "National Museum of Ireland (Archaeology)",
             desc: "Ingresso gratuito. Custodisce i famosi tesori celtici in oro e i misteriosi corpi delle torbiere.",
@@ -1904,8 +1927,9 @@
           {
             time: "19:30",
             type: "food",
-            title: "Serata di Musica Tradizionale da O'Donoghue's",
-            desc: "Uno dei templi della musica folk irlandese dal vivo vicino a Merrion Row.",
+            title: "Musica Tradizionale & Cena: O'Donoghue's o The Celt",
+            desc: "Serata di musica folk irlandese dal vivo in ambiente autentico con arredi in legno e pietre a vista.",
+            veg: "Opzioni vegetariane: Boxty vegetariano (frittella di patate irlandese con verdure e formaggio), zuppa del giorno con pane nero e piatti caldi senza carne.",
             tip: "Arriva presto per trovare posto vicino ai musicisti.",
             map: "https://maps.google.com/?q=O'Donoghue's+Pub+Merrion+Row+Dublin"
           }
@@ -1934,10 +1958,11 @@
           {
             time: "13:00",
             type: "food",
-            title: "Ultimo pranzo dublinese",
-            desc: "Pranzo rilassato in centro prima di recuperare le valigie.",
-            tip: "Prevedi di tornare in hotel verso le 14:45.",
-            map: "https://maps.google.com/?q=Dame+Street+Dublin"
+            title: "Ultimo pranzo tipico: Gallagher's Boxty House",
+            desc: "Storico ristorante irlandese celebre per il Boxty, la tradizionale frittella/crepe di patate tipica dell'Irlanda nord-occidentale.",
+            veg: "Opzioni vegetariane: Diverse varianti di Boxty vegetariano (funghi selvatici, cavolo riccio, formaggio erborinato irlandese Cashel Blue) accanto alle ricette tradizionali con carne, più stufati e pane fatto in casa.",
+            tip: "Si trova lungo la strada di rientro verso il tuo hotel; prevedi di tornare a ritirare i bagagli verso le 14:45.",
+            map: "https://maps.google.com/?q=Gallagher's+Boxty+House+Temple+Bar+Dublin"
           },
           {
             time: "15:15",
@@ -2040,11 +2065,14 @@
           <div class="${cls}">
             <div class="stop-top">
               <span class="stop-time">🕒 ${stop.time}</span>
-              ${stop.type === "park" ? '<span class="pill">🌳 Parco</span>' : ""}
-              ${stop.type === "food" ? '<span class="pill amber">🍽️ Food & Pub</span>' : ""}
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${stop.type === "park" ? '<span class="pill">🌳 Parco</span>' : ""}
+                ${stop.type === "food" ? '<span class="pill amber">🍽️ Tipico &amp; Veg</span>' : ""}
+              </div>
             </div>
             <h3>${stop.title}</h3>
             <p>${stop.desc}</p>
+            ${stop.veg ? `<div class="stop-veg">🌱 ${stop.veg}</div>` : ""}
             ${stop.tip ? `<div class="stop-tip">💡 ${stop.tip}</div>` : ""}
             ${(stop.map || stop.qrLink) ? `
               <div class="stop-links-row">
