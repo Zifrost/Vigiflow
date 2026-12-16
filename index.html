@@ -4,28 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#064e3b" />
-  <title>Dublino 2027 · Guida & Prenotazioni</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Dublino 2027 • Travel Companion</title>
   <style>
     :root {
-      --bg: #0b1310;
-      --surface: #13211b;
-      --surface-2: #1b2f26;
-      --border: #284438;
-      --text: #ecfdf5;
-      --muted: #94b8a8;
-      --accent: #10b981;
-      --accent-2: #f59e0b;
-      --ryanair: #073590;
-      --ryanair-gold: #f1c933;
-      --booking: #003b95;
+      --bg: #f3f6f4;
+      --surface: #ffffff;
+      --surface-alt: #eaf2ee;
+      --primary: #065f46;
+      --primary-dark: #064e3b;
+      --primary-light: #d1fae5;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --border: #e5e7eb;
+      --shadow: 0 4px 14px rgba(6, 78, 59, 0.08);
       --radius: 16px;
     }
 
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
       margin: 0;
       padding: 0;
-      -webkit-tap-highlight-color: transparent;
     }
 
     body {
@@ -37,58 +40,64 @@
       overflow-x: hidden;
     }
 
+    /* Header */
     header {
-      background: linear-gradient(135deg, #064e3b 0%, #022c22 100%);
-      padding: 20px 18px 16px;
-      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 20px 18px 18px;
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 50;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
     }
 
     .header-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 4px;
+      max-width: 720px;
+      margin: 0 auto;
     }
 
-    h1 {
+    .header-title h1 {
       font-size: 1.35rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.3px;
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .badge-dates {
-      background: rgba(16, 185, 129, 0.2);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #6ee7b7;
+    .header-title p {
+      font-size: 0.82rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .badge-countdown {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 10px;
+      border-radius: 12px;
       font-size: 0.78rem;
       font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
+      text-align: right;
+      backdrop-filter: blur(6px);
     }
 
-    .subtitle {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
+    /* Main container */
     main {
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
       padding: 16px;
     }
 
-    .tab-panel {
+    .view {
       display: none;
-      animation: fadeIn 0.2s ease;
+      animation: fadeIn 0.22s ease;
     }
 
-    .tab-panel.active {
+    .view.active {
       display: block;
     }
 
@@ -97,58 +106,14 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Day Selector Pills */
-    .day-pills {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .day-pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 12px;
-      padding: 8px 4px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .day-pill.active {
-      background: var(--accent);
-      color: #022c22;
-      border-color: var(--accent);
-      font-weight: 800;
-    }
-
-    .day-pill .d-num {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    .day-pill .d-date {
-      display: block;
-      font-size: 0.7rem;
-      opacity: 0.85;
-    }
-
-    .swipe-hint {
-      text-align: center;
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-
     /* Cards */
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
       margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(0, 0, 0, 0.04);
     }
 
     .card-header {
@@ -162,120 +127,58 @@
     .card-title {
       font-size: 1.05rem;
       font-weight: 700;
-      color: var(--text);
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .tag {
+    .pill {
       font-size: 0.72rem;
       font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
       white-space: nowrap;
     }
 
-    .tag-flight { background: var(--ryanair); color: var(--ryanair-gold); border: 1px solid var(--ryanair-gold); }
-    .tag-hotel { background: var(--booking); color: #fff; }
-    .tag-green { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); }
-
-    /* Timeline */
-    .timeline-item {
-      position: relative;
-      padding-left: 18px;
-      border-left: 2px solid var(--border);
-      padding-bottom: 14px;
+    .pill.amber {
+      background: var(--accent-light);
+      color: #92400e;
     }
 
-    .timeline-item:last-child {
-      padding-bottom: 0;
-      border-left-color: transparent;
-    }
-
-    .timeline-item::before {
-      content: "";
-      position: absolute;
-      left: -6px;
-      top: 5px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
-
-    .t-time {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--accent-2);
-    }
-
-    .t-place {
-      font-size: 0.96rem;
-      font-weight: 700;
-      margin: 2px 0;
-    }
-
-    .t-desc {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    /* Flight & Hotel Specifics */
-    .flight-route {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--surface-2);
-      padding: 12px;
-      border-radius: 12px;
-      margin: 10px 0;
-    }
-
-    .airport-code {
-      font-size: 1.4rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-    }
-
-    .airport-time {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #6ee7b7;
-    }
-
-    .airport-city {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .flight-arrow {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.8rem;
-    }
-
-    .info-grid {
+    /* Booking Grid */
+    .booking-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
       margin-top: 10px;
     }
 
     .info-box {
-      background: var(--surface-2);
+      background: var(--bg);
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .info-box.full {
+      grid-column: 1 / -1;
     }
 
     .info-label {
-      font-size: 0.72rem;
-      color: var(--muted);
+      font-size: 0.7rem;
       text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      font-weight: 600;
     }
 
-    .info-val {
+    .info-value {
       font-size: 0.92rem;
       font-weight: 700;
+      color: var(--text);
       margin-top: 2px;
       display: flex;
       align-items: center;
@@ -284,162 +187,458 @@
     }
 
     .copy-btn {
-      background: rgba(16, 185, 129, 0.2);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #6ee7b7;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 4px 8px;
       font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
+      font-weight: 600;
       cursor: pointer;
     }
 
     .copy-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.96);
+    }
+
+    .flight-route {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-alt);
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+
+    .airport {
+      text-align: center;
+    }
+
+    .airport .code {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .airport .time {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .airport .city {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .flight-line {
+      flex: 1;
+      text-align: center;
+      padding: 0 10px;
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .flight-line::after {
+      content: "";
+      display: block;
+      height: 2px;
+      background: repeating-linear-gradient(to right, var(--primary) 0, var(--primary) 6px, transparent 6px, transparent 10px);
+      margin-top: 4px;
     }
 
     .action-links {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       margin-top: 12px;
-      flex-wrap: wrap;
     }
 
     .btn-link {
-      flex: 1;
-      text-align: center;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       text-decoration: none;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      color: var(--primary-dark);
+      border: 1px solid #cce3d8;
+    }
+
+    /* Day Selector & Swipe Area */
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .day-tab {
+      border: none;
+      background: transparent;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      color: var(--text-muted);
+    }
+
+    .day-tab.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(6, 95, 70, 0.28);
+    }
+
+    .day-tab .d-num {
+      display: block;
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 10px 12px;
-      border-radius: 10px;
-      display: inline-block;
+      text-transform: uppercase;
     }
 
-    .btn-link.primary {
+    .day-tab .d-date {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    .swipe-hint {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .swipe-container {
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .day-banner {
+      background: linear-gradient(135deg, #065f46, #047857);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .day-banner h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .day-banner p {
+      font-size: 0.84rem;
+      opacity: 0.92;
+      margin-top: 4px;
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 18px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: #cbd5e1;
+    }
+
+    .stop {
+      position: relative;
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .stop::before {
+      content: "";
+      position: absolute;
+      left: -17px;
+      top: 18px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .stop.park::before {
+      background: #16a34a;
+      box-shadow: 0 0 0 2px #16a34a;
+    }
+
+    .stop.food::before {
       background: var(--accent);
-      color: #022c22;
-      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent);
     }
 
-    .notice-box {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fcd34d;
-      font-size: 0.82rem;
-      padding: 10px 12px;
-      border-radius: 10px;
-      margin-top: 10px;
+    .stop-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .stop-time {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .stop.food .stop-time {
+      color: #92400e;
+      background: var(--accent-light);
+    }
+
+    .stop h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .stop p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .stop-tip {
+      margin-top: 8px;
+      padding: 7px 10px;
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      border-radius: 6px;
+      font-size: 0.79rem;
+      color: #334155;
+    }
+
+    .map-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
     }
 
     /* Checklist */
-    .check-group-title {
+    .progress-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #10b981);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .add-item-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .add-item-row input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .add-item-row input:focus {
+      border-color: var(--primary);
+    }
+
+    .add-item-row button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-weight: 700;
       font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .check-group-title {
+      font-size: 0.88rem;
       font-weight: 800;
-      color: #6ee7b7;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin: 14px 0 8px;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .check-item {
       display: flex;
       align-items: center;
-      gap: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 12px 14px;
-      border-radius: 12px;
-      margin-bottom: 8px;
+      gap: 10px;
+      padding: 9px 4px;
+      border-bottom: 1px solid #f1f5f9;
       cursor: pointer;
+    }
+
+    .check-item:last-child {
+      border-bottom: none;
     }
 
     .check-item input[type="checkbox"] {
       width: 20px;
       height: 20px;
-      accent-color: var(--accent);
+      accent-color: var(--primary);
       cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-item span {
+      font-size: 0.9rem;
+      flex: 1;
+      transition: color 0.15s;
     }
 
     .check-item.checked span {
       text-decoration: line-through;
-      color: var(--muted);
+      color: #9ca3af;
     }
 
-    .progress-bar-wrap {
-      background: var(--surface-2);
-      height: 8px;
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 8px 0 14px;
+    .del-custom {
+      background: none;
+      border: none;
+      color: #ef4444;
+      font-size: 1rem;
+      padding: 2px 6px;
+      cursor: pointer;
     }
 
-    .progress-bar-fill {
-      background: var(--accent);
-      height: 100%;
-      width: 0%;
-      transition: width 0.25s ease;
+    .reset-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
     }
 
-    /* Bottom Navigation */
+    /* Info / Practical Tips */
+    .tip-list li {
+      margin-left: 18px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      color: #374151;
+    }
+
+    /* Bottom Nav */
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: #08100d;
+      background: #ffffff;
       border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      height: 68px;
-      z-index: 30;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+      z-index: 60;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
     }
 
     .nav-btn {
       background: none;
       border: none;
-      color: var(--muted);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 4px;
-      font-size: 0.75rem;
-      font-weight: 600;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
       cursor: pointer;
+      padding: 4px 12px;
+      border-radius: 10px;
     }
 
     .nav-btn.active {
-      color: var(--accent);
-      font-weight: 800;
+      color: var(--primary);
     }
 
-    .nav-icon {
+    .nav-btn .ico {
       font-size: 1.25rem;
+      line-height: 1;
     }
 
     /* Toast */
-    #toast {
+    .toast {
       position: fixed;
-      bottom: 82px;
+      bottom: 78px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: #10b981;
-      color: #022c22;
-      font-weight: 800;
-      font-size: 0.82rem;
+      background: #111827;
+      color: #fff;
       padding: 8px 16px;
       border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.2s ease;
-      z-index: 50;
+      transition: all 0.25s ease;
+      z-index: 100;
     }
 
-    #toast.show {
+    .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
@@ -447,399 +646,688 @@
 </head>
 <body>
 
-  <header>
-    <div class="header-top">
+<header>
+  <div class="header-top">
+    <div class="header-title">
       <h1>☘️ Dublino 2027</h1>
-      <span class="badge-dates">19 – 22 Gen 2027</span>
+      <p>19 – 22 Gennaio • Fabio &amp; Serena</p>
     </div>
-    <div class="subtitle">Fabio Caselli & Serena Costamagna Lazzarini · 4 Giorni</div>
-  </header>
+    <div class="badge-countdown" id="countdownBadge">4 Giorni</div>
+  </div>
+</header>
 
-  <main>
-    <!-- TAB 1: ITINERARIO -->
-    <section id="tab-itinerary" class="tab-panel active">
-      <div class="day-pills" id="dayPills">
-        <button class="day-pill active" data-day="0">
-          <span class="d-num">Giorno 1</span>
-          <span class="d-date">Mar 19 Gen</span>
-        </button>
-        <button class="day-pill" data-day="1">
-          <span class="d-num">Giorno 2</span>
-          <span class="d-date">Mer 20 Gen</span>
-        </button>
-        <button class="day-pill" data-day="2">
-          <span class="d-num">Giorno 3</span>
-          <span class="d-date">Gio 21 Gen</span>
-        </button>
-        <button class="day-pill" data-day="3">
-          <span class="d-num">Giorno 4</span>
-          <span class="d-date">Ven 22 Gen</span>
-        </button>
+<main>
+  <!-- TAB 1: ITINERARIO (CON SWIPE) -->
+  <section id="view-itinerary" class="view active">
+    <div class="day-tabs" id="dayTabs">
+      <button class="day-tab active" data-day="0">
+        <span class="d-num">Giorno 1</span>
+        <span class="d-date">Mar 19</span>
+      </button>
+      <button class="day-tab" data-day="1">
+        <span class="d-num">Giorno 2</span>
+        <span class="d-date">Mer 20</span>
+      </button>
+      <button class="day-tab" data-day="2">
+        <span class="d-num">Giorno 3</span>
+        <span class="d-date">Gio 21</span>
+      </button>
+      <button class="day-tab" data-day="3">
+        <span class="d-num">Giorno 4</span>
+        <span class="d-date">Ven 22</span>
+      </button>
+    </div>
+
+    <div class="swipe-hint">
+      <span>👈 Scorri a destra o sinistra per cambiare giorno 👉</span>
+    </div>
+
+    <div class="swipe-container" id="swipeArea">
+      <div id="dayContent"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PRENOTAZIONI -->
+  <section id="view-bookings" class="view">
+    <!-- VOLI -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">✈️ Voli Ryanair</div>
+        <span class="pill">Confermato</span>
       </div>
-      <div class="swipe-hint">👈 Scorri a destra o sinistra per cambiare giorno 👉</div>
 
-      <div id="itineraryContainer"></div>
-    </section>
-
-    <!-- TAB 2: VOLO & HOTEL -->
-    <section id="tab-bookings" class="tab-panel">
-      <!-- VOLO ANDATA -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">✈️ Volo di Andata · Ryanair FR4037</div>
-            <div class="t-desc">Martedì 19 Gennaio 2027</div>
-          </div>
-          <span class="tag tag-flight">Confermato</span>
-        </div>
-
-        <div class="flight-route">
-          <div>
-            <div class="airport-code">BGY</div>
-            <div class="airport-time">10:20</div>
-            <div class="airport-city">Milano Bergamo</div>
-          </div>
-          <div class="flight-arrow">
-            <div>2h 35m</div>
-            <div>─────✈️─────</div>
-            <div>Diretto</div>
-          </div>
-          <div style="text-align: right;">
-            <div class="airport-code">DUB</div>
-            <div class="airport-time">11:55</div>
-            <div class="airport-city">Dublino</div>
+      <div class="booking-grid">
+        <div class="info-box">
+          <div class="info-label">Codice Prenotazione</div>
+          <div class="info-value">
+            <span>GB86YH</span>
+            <button class="copy-btn" onclick="copyText('GB86YH')">Copia</button>
           </div>
         </div>
-
-        <div class="info-grid">
-          <div class="info-box">
-            <div class="info-label">Codice Prenotazione (PNR)</div>
-            <div class="info-val">
-              <span>GB86YH</span>
-              <button class="copy-btn" onclick="copyText('GB86YH')">Copia</button>
-            </div>
-          </div>
-          <div class="info-box">
-            <div class="info-label">Bagagli Inclusi</div>
-            <div class="info-val">Priorità + 2 a mano</div>
-          </div>
+        <div class="info-box">
+          <div class="info-label">Tariffa &amp; Bagagli</div>
+          <div class="info-value" style="font-size:0.8rem;">Priorità + 2 bagagli</div>
         </div>
       </div>
 
-      <!-- VOLO RITORNO -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">✈️ Volo di Ritorno · Ryanair FR4844</div>
-            <div class="t-desc">Venerdì 22 Gennaio 2027</div>
-          </div>
-          <span class="tag tag-flight">Confermato</span>
+      <div class="flight-route">
+        <div class="airport">
+          <div class="code">BGY</div>
+          <div class="time">10:20</div>
+          <div class="city">Bergamo (19 Gen)</div>
         </div>
-
-        <div class="flight-route">
-          <div>
-            <div class="airport-code">DUB</div>
-            <div class="airport-time">18:25</div>
-            <div class="airport-city">Dublino</div>
-          </div>
-          <div class="flight-arrow">
-            <div>2h 30m</div>
-            <div>─────✈️─────</div>
-            <div>Diretto</div>
-          </div>
-          <div style="text-align: right;">
-            <div class="airport-code">BGY</div>
-            <div class="airport-time">21:55</div>
-            <div class="airport-city">Milano Bergamo</div>
-          </div>
-        </div>
-
-        <div class="info-grid">
-          <div class="info-box">
-            <div class="info-label">Passeggeri (2)</div>
-            <div class="info-val" style="font-size:0.8rem;">Fabio C. · Serena C.L.</div>
-          </div>
-          <div class="info-box">
-            <div class="info-label">Totale Voli Pagato</div>
-            <div class="info-val">€ 281,98</div>
-          </div>
-        </div>
-
-        <div class="notice-box">
-          📱 <strong>Carta d'imbarco:</strong> Ryanair accetta solo la carta d'imbarco digitale tramite l'app ufficiale (niente carte stampate).
-        </div>
-
-        <div class="action-links">
-          <a class="btn-link primary" href="https://www.ryanair.com/it/it/check-in" target="_blank" rel="noopener">Check-in Online</a>
-          <a class="btn-link" href="https://www.ryanair.com/it/it/trip/manage/BookingId:985155243" target="_blank" rel="noopener">Gestisci Volo</a>
+        <div class="flight-line">FR4037 • 2h 35m</div>
+        <div class="airport">
+          <div class="code">DUB</div>
+          <div class="time">11:55</div>
+          <div class="city">Dublino T1</div>
         </div>
       </div>
 
-      <!-- HOTEL -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">🏨 Staycity Aparthotels Dublin Castle</div>
-            <div class="t-desc">Chancery Lane, Dublino · Irlanda</div>
-          </div>
-          <span class="tag tag-hotel">Booking</span>
+      <div class="flight-route">
+        <div class="airport">
+          <div class="code">DUB</div>
+          <div class="time">18:25</div>
+          <div class="city">Dublino (22 Gen)</div>
         </div>
-
-        <div class="info-grid">
-          <div class="info-box">
-            <div class="info-label">Numero Prenotazione</div>
-            <div class="info-val">
-              <span>6648205098</span>
-              <button class="copy-btn" onclick="copyText('6648205098')">Copia</button>
-            </div>
-          </div>
-          <div class="info-box">
-            <div class="info-label">Codice PIN</div>
-            <div class="info-val">
-              <span>6997</span>
-              <button class="copy-btn" onclick="copyText('6997')">Copia</button>
-            </div>
-          </div>
-          <div class="info-box">
-            <div class="info-label">Check-in</div>
-            <div class="info-val">Mar 19 Gen · 15:00</div>
-          </div>
-          <div class="info-box">
-            <div class="info-label">Check-out</div>
-            <div class="info-val">Ven 22 Gen · 11:00</div>
-          </div>
-          <div class="info-box">
-            <div class="info-label">Alloggio</div>
-            <div class="info-val">1 Monolocale (3 notti)</div>
-          </div>
-          <div class="info-box">
-            <div class="info-label">Totale Pagato</div>
-            <div class="info-val">€ 218,16</div>
-          </div>
-        </div>
-
-        <div class="notice-box">
-          💳 <strong>Info Struttura:</strong> Pagamento <em>Cashless</em> (no contanti). Al check-in servono documento con foto e carta di credito. Wi-Fi gratuito incluso. Tel: <a href="tel:+35319198003" style="color:#fcd34d;">+353 1 919 8003</a>
-        </div>
-
-        <div class="action-links">
-          <a class="btn-link primary" href="https://maps.google.com/?q=Staycity+Aparthotels+Dublin+Castle+Chancery+Lane+Dublin" target="_blank" rel="noopener">📍 Apri su Maps</a>
-          <a class="btn-link" href="tel:+35319198003">📞 Chiama Hotel</a>
+        <div class="flight-line">FR4844 • 2h 30m</div>
+        <div class="airport">
+          <div class="code">BGY</div>
+          <div class="time">21:55</div>
+          <div class="city">Bergamo</div>
         </div>
       </div>
-    </section>
 
-    <!-- TAB 3: CHECKLIST -->
-    <section id="tab-checklist" class="tab-panel">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">🎒 Lista Bagaglio & Controlli</div>
-            <div class="t-desc" id="checkCounter">0 di 0 completati</div>
+      <div class="booking-grid" style="margin-top:10px;">
+        <div class="info-box full">
+          <div class="info-label">Passeggeri (Totale pagato: € 281,98)</div>
+          <div class="info-value" style="font-size:0.85rem; font-weight:600;">
+            Fabio Caselli • Serena Costamagna Lazzarini
           </div>
-          <button class="copy-btn" onclick="resetChecklist()">Reset</button>
         </div>
-        <div class="progress-bar-wrap">
-          <div class="progress-bar-fill" id="progressBar"></div>
-        </div>
-        <div id="checklistContainer"></div>
       </div>
-    </section>
-  </main>
+    </div>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="tab-itinerary">
-      <span class="nav-icon">🗺️</span>
-      <span>Itinerario</span>
-    </button>
-    <button class="nav-btn" data-tab="tab-bookings">
-      <span class="nav-icon">✈️</span>
-      <span>Volo & Hotel</span>
-    </button>
-    <button class="nav-btn" data-tab="tab-checklist">
-      <span class="nav-icon">✅</span>
-      <span>Checklist</span>
-    </button>
-  </nav>
+    <!-- HOTEL -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🏨 Staycity Aparthotels Dublin Castle</div>
+        <span class="pill amber">3 Notti</span>
+      </div>
 
-  <div id="toast">Copiato negli appunti!</div>
-
-  <script>
-    const itineraryData = [
-      {
-        title: "Giorno 1 · Arrivo & Centro Storico",
-        badge: "Mar 19 Gen",
-        events: [
-          { time: "10:20 – 11:55", place: "Volo Ryanair FR4037 (BGY → DUB)", desc: "Arrivo all'aeroporto di Dublino. Trasferimento verso il centro con Dublin Express o Aircoach (~35-45 min)." },
-          { time: "13:30", place: "Pranzo veloce & Deposito bagagli", desc: "Arrivo in zona Chancery Lane / Dublin Castle. Check-in in hotel disponibile dalle ore 15:00." },
-          { time: "15:30", place: "Dublin Castle & Dubh Linn Garden", desc: "Visita al cortile del Castello di Dublino, a due passi dallo Staycity Aparthotels." },
-          { time: "17:30", place: "Temple Bar & Ha'penny Bridge", desc: "Passeggiata lungo il fiume Liffey al tramonto e prima pinta al The Temple Bar o The Palace Bar." }
-        ]
-      },
-      {
-        title: "Giorno 2 · Cultura & Guinness",
-        badge: "Mer 20 Gen",
-        events: [
-          { time: "09:30", place: "Trinity College & Book of Kells", desc: "Visita alla Long Room della Old Library (consigliata prenotazione anticipata online)." },
-          { time: "12:00", place: "Grafton Street & St. Stephen's Green", desc: "Passeggiata tra gli artisti di strada, pausa caffè e giro nel parco vittoriano." },
-          { time: "15:00", place: "Guinness Storehouse", desc: "Tour interattivo di 7 piani con pinta finale al Gravity Bar con vista panoramica a 360° su Dublino." },
-          { time: "20:00", place: "Cena & Musica dal vivo", desc: "Serata tradizionale in zona Camden Street o South William Street." }
-        ]
-      },
-      {
-        title: "Giorno 3 · Cattedrali & Distillerie",
-        badge: "Gio 21 Gen",
-        events: [
-          { time: "10:00", place: "St. Patrick's Cathedral", desc: "La più grande chiesa d'Irlanda, a meno di 10 minuti a piedi dall'hotel." },
-          { time: "11:45", place: "Christ Church Cathedral & Dublinia", desc: "Esplorazione della cattedrale medievale e del ponte coperto in pietra." },
-          { time: "15:00", place: "Jameson Distillery Bow St. (o Teeling)", desc: "Degustazione guidata di whiskey irlandese nello storico quartiere di Smithfield." },
-          { time: "19:30", place: "The Brazen Head", desc: "Cena nel pub più antico d'Irlanda (fondato nel 1198) con stufato irlandese." }
-        ]
-      },
-      {
-        title: "Giorno 4 · Ultimi acquisti & Rientro",
-        badge: "Ven 22 Gen",
-        events: [
-          { time: "10:30", place: "Check-out Staycity Aparthotels", desc: "Lascio camera entro le 11:00 e deposito bagagli in reception." },
-          { time: "11:30", place: "O'Connell Street & GPO", desc: "Passeggiata a nord del Liffey, The Spire e shopping souvenir lungo Henry Street." },
-          { time: "15:30", place: "Trasferimento in Aeroporto (DUB)", desc: "Ritiro bagagli in hotel e partenza per il Terminal 1 (essere in aeroporto almeno 2h prima)." },
-          { time: "18:25 – 21:55", place: "Volo Ryanair FR4844 (DUB → BGY)", desc: "Volo di rientro a Milano Bergamo." }
-        ]
-      }
-    ];
-
-    const checklistItems = [
-      { group: "Documenti & App", text: "Carta d'identità valida / Passaporto (Fabio & Serena)" },
-      { group: "Documenti & App", text: "App Ryanair installata con carte d'imbarco scaricate" },
-      { group: "Documenti & App", text: "Carta di credito/debito fisica (hotel cashless)" },
-      { group: "Documenti & App", text: "Tessera Sanitaria Europea (TEAM)" },
-      { group: "Bagaglio a mano (Priorità)", text: "Trolley 10 kg (55x40x20 cm) + Zaino (40x20x25 cm)" },
-      { group: "Bagaglio a mano (Priorità)", text: "Adattatore presa elettrica UK/Irlanda (Tipo G)" },
-      { group: "Bagaglio a mano (Priorità)", text: "Giacca antivento/antipioggia + sciarpa e guanti (Gennaio)" },
-      { group: "Bagaglio a mano (Priorità)", text: "Powerbank + cavi di ricarica" },
-      { group: "Bagaglio a mano (Priorità)", text: "Liquidi max 100ml in busta trasparente richiudibile" }
-    ];
-
-    let currentDay = 0;
-
-    function renderItinerary(dayIdx) {
-      currentDay = dayIdx;
-      document.querySelectorAll(".day-pill").forEach((btn, i) => {
-        btn.classList.toggle("active", i === dayIdx);
-      });
-
-      const day = itineraryData[dayIdx];
-      const container = document.getElementById("itineraryContainer");
-      container.innerHTML = `
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">${day.title}</div>
-            <span class="tag tag-green">${day.badge}</span>
+      <div class="booking-grid">
+        <div class="info-box">
+          <div class="info-label">N° Prenotazione</div>
+          <div class="info-value">
+            <span>6648205098</span>
+            <button class="copy-btn" onclick="copyText('6648205098')">Copia</button>
           </div>
-          ${day.events.map(ev => `
-            <div class="timeline-item">
-              <div class="t-time">${ev.time}</div>
-              <div class="t-place">${ev.place}</div>
-              <div class="t-desc">${ev.desc}</div>
-            </div>
-          `).join("")}
+        </div>
+        <div class="info-box">
+          <div class="info-label">Codice PIN</div>
+          <div class="info-value">
+            <span>6997</span>
+            <button class="copy-btn" onclick="copyText('6997')">Copia</button>
+          </div>
+        </div>
+        <div class="info-box">
+          <div class="info-label">Check-in</div>
+          <div class="info-value">Mar 19 Gen • 15:00</div>
+        </div>
+        <div class="info-box">
+          <div class="info-label">Check-out</div>
+          <div class="info-value">Ven 22 Gen • 11:00</div>
+        </div>
+        <div class="info-box full">
+          <div class="info-label">Indirizzo &amp; Contatti</div>
+          <div class="info-value" style="font-size:0.85rem;">
+            Chancery Lane, Dublin 8 • Tel: +353 1 919 8003
+          </div>
+        </div>
+        <div class="info-box full">
+          <div class="info-label">Alloggio &amp; Note</div>
+          <div class="info-value" style="font-size:0.83rem; font-weight:500; color:var(--text-muted);">
+            Monolocale (pagato € 218,16). Struttura Cashless (solo carte). Deposito bagagli gratuito pre check-in e post check-out.
+          </div>
+        </div>
+      </div>
+
+      <div class="action-links">
+        <a class="btn-link" href="https://maps.google.com/?q=Staycity+Aparthotels+Dublin+Castle+Chancery+Lane" target="_blank">📍 Apri su Maps</a>
+        <a class="btn-link" href="tel:+35319198003">📞 Chiama Reception</a>
+      </div>
+    </div>
+
+    <!-- TRASFERIMENTI AEROPORTO -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🚌 Transfer Aeroporto ↔ Hotel</div>
+        <span class="pill">Info Rapide</span>
+      </div>
+      <ul class="tip-list">
+        <li><strong>Dublin Express (Linea 782):</strong> Parte fuori dal Terminal 1, scendi a <em>Wellington Quay</em> o <em>Usher's Quay</em> (7-10 min a piedi da Chancery Lane). Circa 8-10€ a tratta (A/R scontato).</li>
+        <li><strong>Bus Urbano TFI (Linea 16):</strong> Molto economico (~2,60€ con Leap Card o monete esatte), ferma vicino a Dame Street / George's Street.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- TAB 3: CHECKLIST VALIGIA -->
+  <section id="view-packing" class="view">
+    <div class="progress-card">
+      <div class="progress-top">
+        <div>
+          <strong style="font-size:1rem; color:var(--primary-dark);">🎒 Stato Valigia</strong>
+          <div style="font-size:0.78rem; color:var(--text-muted);" id="progressText">0 di 0 pronti</div>
+        </div>
+        <button class="reset-btn" onclick="resetChecklist()">Azzera spunte</button>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="add-item-row">
+        <input type="text" id="newItemInput" placeholder="Aggiungi oggetto extra..." onkeypress="if(event.key==='Enter') addCustomItem()" />
+        <button onclick="addCustomItem()">+ Aggiungi</button>
+      </div>
+    </div>
+
+    <div id="checklistContainer"></div>
+  </section>
+
+  <!-- TAB 4: INFO UTILI -->
+  <section id="view-info" class="view">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🔌 Info Pratiche Irlanda</div>
+        <span class="pill">Gennaio</span>
+      </div>
+      <ul class="tip-list">
+        <li><strong>Prese elettriche:</strong> Tipo G (inglese a 3 lamelle rettangolari, 230V). Indispensabile adattatore UK/Irlanda.</li>
+        <li><strong>Clima a Gennaio:</strong> Temperature tra 3°C e 8°C, vento umido e pioggerella frequente ("soft rain"). Vestiti a cipolla + giacca antivento/impermeabile.</li>
+        <li><strong>Pagamenti:</strong> Euro (€). Carte contactless accettate ovunque (incluso Staycity che è 100% cashless).</li>
+        <li><strong>Fuso Orario:</strong> -1 ora rispetto all'Italia (es. 12:00 in Italia = 11:00 a Dublino).</li>
+        <li><strong>Bagaglio Ryanair:</strong> Hai <em>Priorità e 2 bagagli a mano</em>: 1 trolley cabina (max 10 kg, 55×40×20 cm) + 1 zaino piccolo (40×20×25 cm). Liquidi max 100 ml in busta trasparente da 1L.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🍺 Cibo &amp; Pub Tipici da Provare</div>
+      </div>
+      <ul class="tip-list">
+        <li><strong>Irish Stew:</strong> Stufato tradizionale di agnello o manzo con patate, carote e cipolle.</li>
+        <li><strong>Fish &amp; Chips:</strong> Merluzzo fritto pastellato con patatine spesse (iconico da <em>Leo Burdock</em>, a 3 minuti a piedi dal tuo hotel!).</li>
+        <li><strong>Full Irish Breakfast:</strong> Uova, bacon, salsicce, black &amp; white pudding, fagioli e soda bread.</li>
+        <li><strong>Pub Storici (non turistici):</strong> <em>The Brazen Head</em> (il più antico d'Irlanda, 1198), <em>The Long Hall</em>, <em>O'Donoghue's</em> (musica tradizionale dal vivo), <em>The Stag's Head</em>.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-target="view-itinerary">
+    <span class="ico">🗺️</span>
+    <span>Itinerario</span>
+  </button>
+  <button class="nav-btn" data-target="view-bookings">
+    <span class="ico">🎫</span>
+    <span>Prenotazioni</span>
+  </button>
+  <button class="nav-btn" data-target="view-packing">
+    <span class="ico">🧳</span>
+    <span>Valigia</span>
+  </button>
+  <button class="nav-btn" data-target="view-info">
+    <span class="ico">💡</span>
+    <span>Info Utili</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast">Copiato negli appunti!</div>
+
+<script>
+  // --- DATI ITINERARIO ---
+  const itineraryData = [
+    {
+      dayLabel: "Giorno 1 • Martedì 19 Gennaio",
+      subtitle: "Arrivo, Cuore Medievale & Atmosfera Pub",
+      stops: [
+        {
+          time: "11:55",
+          type: "default",
+          title: "Atterraggio a Dublino (DUB) & Transfer",
+          desc: "Controllo documenti e trasferimento verso il centro con Dublin Express (linea 782) o Bus 16.",
+          tip: "Lascia i bagagli al deposito gratuito di Staycity (Chancery Lane) se arrivi prima delle 15:00.",
+          map: "https://maps.google.com/?q=Staycity+Aparthotels+Dublin+Castle"
+        },
+        {
+          time: "14:00",
+          type: "food",
+          title: "Pranzo veloce da Leo Burdock",
+          desc: "Storica friggitoria dublinese dal 1913 a pochi passi dal Castello, celebre per il Fish & Chips.",
+          tip: "Ottimo per mangiare qualcosa di caldo appena arrivati senza perdere tempo.",
+          map: "https://maps.google.com/?q=Leo+Burdock+Werburgh+Street+Dublin"
+        },
+        {
+          time: "15:15",
+          type: "default",
+          title: "Check-in & Castello di Dublino (Dublin Castle)",
+          desc: "Presa possesso del monolocale a Chancery Lane e visita ai cortili, ai giardini Dubh Linn e agli Appartamenti di Stato.",
+          tip: "Il Castello è letteralmente dietro l'angolo rispetto al tuo hotel.",
+          map: "https://maps.google.com/?q=Dublin+Castle"
+        },
+        {
+          time: "17:00",
+          type: "default",
+          title: "Cattedrale di San Patrizio & Christ Church",
+          desc: "Passeggiata tra le due imponenti cattedrali gotiche di Dublino e i giardini adiacenti.",
+          tip: "Ammirale illuminate al crepuscolo: l'atmosfera medievale è suggestiva.",
+          map: "https://maps.google.com/?q=St+Patrick's+Cathedral+Dublin"
+        },
+        {
+          time: "19:30",
+          type: "food",
+          title: "Temple Bar (passeggiata) & Cena al Pub",
+          desc: "Foto di rito davanti all'iconico Temple Bar, poi cena e musica live in un pub tradizionale.",
+          tip: "Evita di cenare nei locali più turistici di Temple Bar: spostati verso Dame Street o The Stag's Head.",
+          map: "https://maps.google.com/?q=The+Stag's+Head+Dublin"
+        }
+      ]
+    },
+    {
+      dayLabel: "Giorno 2 • Mercoledì 20 Gennaio",
+      subtitle: "Il Grande Parco della Città, Storia & Guinness",
+      stops: [
+        {
+          time: "09:30",
+          type: "park",
+          title: "Phoenix Park & I Cervi Selvatici",
+          desc: "Uno dei parchi recintati più grandi d'Europa (oltre 700 ettari). Passeggiata lungo Chesterfield Avenue fino al Papal Cross e al Monumento a Wellington.",
+          tip: "Cerca i branchi di daini selvatici che vivono liberi nei prati vicino al Papal Cross e all'Ashtown Castle!",
+          map: "https://maps.google.com/?q=Phoenix+Park+Papal+Cross+Dublin"
+        },
+        {
+          time: "13:00",
+          type: "food",
+          title: "Pranzo al The Brazen Head (1198)",
+          desc: "Il pub più antico d'Irlanda, situato lungo il fiume Liffey tra Phoenix Park e il centro.",
+          tip: "Prova l'Irish Stew (stufato irlandese) accompagnato da pane nero imburrato.",
+          map: "https://maps.google.com/?q=The+Brazen+Head+Dublin"
+        },
+        {
+          time: "15:00",
+          type: "default",
+          title: "Guinness Storehouse (Liberties)",
+          desc: "Tour interattivo di 7 piani sulla storia della birra simbolo d'Irlanda, fino al Gravity Bar panoramico a 360° sulla città.",
+          tip: "Prenota il biglietto online in anticipo per assicurarti l'orario e saltare la fila.",
+          map: "https://maps.google.com/?q=Guinness+Storehouse+Dublin"
+        },
+        {
+          time: "18:30",
+          type: "default",
+          title: "Passeggiata lungo il Liffey & Ha'penny Bridge",
+          desc: "Rientro verso il centro attraversando il celebre ponte pedonale in ghisa del 1816 illuminato.",
+          tip: "Ottimo punto panoramico per foto serali sul fiume.",
+          map: "https://maps.google.com/?q=Ha'penny+Bridge+Dublin"
+        },
+        {
+          time: "20:00",
+          type: "food",
+          title: "Cena in zona Drury Street / South William Street",
+          desc: "Quartiere creativo pieno di bistrot, pub storici (The Long Hall) e ristoranti moderni.",
+          tip: "Zona molto frequentata dai dublinesi.",
+          map: "https://maps.google.com/?q=The+Long+Hall+Dublin"
+        }
+      ]
+    },
+    {
+      dayLabel: "Giorno 3 • Giovedì 21 Gennaio",
+      subtitle: "Cultura, Libri Antichi, Parchi Vittoriani & Shopping",
+      stops: [
+        {
+          time: "09:30",
+          type: "default",
+          title: "Trinity College & Book of Kells (Long Room)",
+          desc: "Visita alla più antica università d'Irlanda, al manoscritto miniato del IX secolo e alla spettacolare biblioteca Long Room.",
+          tip: "Prenota lo slot delle 09:30 per goderti la biblioteca con meno folla.",
+          map: "https://maps.google.com/?q=Trinity+College+Dublin"
+        },
+        {
+          time: "11:30",
+          type: "default",
+          title: "Statua di Molly Malone & Grafton Street",
+          desc: "Saluto alla celebre statua in Suffolk Street e passeggiata lungo Grafton Street tra artisti di strada e negozi storici.",
+          tip: "Fermati a vedere l'elegante galleria commerciale vittoriana Powerscourt Townhouse Centre.",
+          map: "https://maps.google.com/?q=Grafton+Street+Dublin"
+        },
+        {
+          time: "13:00",
+          type: "park",
+          title: "St. Stephen's Green & Merrion Square",
+          desc: "Relax nel raffinato parco vittoriano al termine di Grafton Street (laghetti, ponti in pietra e cigni), proseguendo poi verso le porte colorate georgiane e la statua di Oscar Wilde.",
+          tip: "Perfetto per una pausa nel verde in pieno centro.",
+          map: "https://maps.google.com/?q=St+Stephen's+Green+Dublin"
+        },
+        {
+          time: "15:30",
+          type: "default",
+          title: "National Museum of Ireland (Archaeology)",
+          desc: "Ingresso gratuito. Custodisce i famosi tesori celtici in oro e i misteriosi corpi delle torbiere.",
+          tip: "Si trova in Kildare Street, a 3 minuti da St. Stephen's Green.",
+          map: "https://maps.google.com/?q=National+Museum+of+Ireland+Archaeology"
+        },
+        {
+          time: "19:30",
+          type: "food",
+          title: "Serata di Musica Tradizionale da O'Donoghue's",
+          desc: "Uno dei templi della musica folk irlandese dal vivo vicino a Merrion Row.",
+          tip: "Arriva presto per trovare posto vicino ai musicisti.",
+          map: "https://maps.google.com/?q=O'Donoghue's+Pub+Merrion+Row+Dublin"
+        }
+      ]
+    },
+    {
+      dayLabel: "Giorno 4 • Venerdì 22 Gennaio",
+      subtitle: "O'Connell Street, Spire & Rientro in Italia",
+      stops: [
+        {
+          time: "10:00",
+          type: "default",
+          title: "Check-out & Deposito Bagagli",
+          desc: "Lascia l'appartamento entro le 11:00 e deposita i trolley alla reception di Staycity.",
+          tip: "Controlla di non dimenticare adattatori, caricabatterie e documenti.",
+          map: "https://maps.google.com/?q=Staycity+Aparthotels+Dublin+Castle"
+        },
+        {
+          time: "11:00",
+          type: "default",
+          title: "O'Connell Street, The Spire & GPO",
+          desc: "Attraversa O'Connell Bridge per vedere il monumento The Spire, lo storico General Post Office (simbolo della Rivolta del 1916) e Henry Street.",
+          tip: "Ultimi acquisti di souvenir (maglioni in lana Aran, cioccolata Butlers, tè Barry's).",
+          map: "https://maps.google.com/?q=The+Spire+O'Connell+Street+Dublin"
+        },
+        {
+          time: "13:00",
+          type: "food",
+          title: "Ultimo pranzo dublinese",
+          desc: "Pranzo rilassato in centro prima di recuperare le valigie.",
+          tip: "Prevedi di tornare in hotel verso le 14:45.",
+          map: "https://maps.google.com/?q=Dame+Street+Dublin"
+        },
+        {
+          time: "15:15",
+          type: "default",
+          title: "Ritiro bagagli & Transfer per Aeroporto (DUB)",
+          desc: "Prendi il bus per l'aeroporto di Dublino in modo da arrivare almeno 2 ore prima del volo.",
+          tip: "Il volo FR4844 decolla alle 18:25 (arrivo a Bergamo alle 21:55).",
+          map: "https://maps.google.com/?q=Dublin+Airport+Terminal+1"
+        }
+      ]
+    }
+  ];
+
+  // --- DATI CHECKLIST VALIGIA ---
+  const defaultChecklist = [
+    {
+      category: "📄 Documenti & Soldi",
+      items: [
+        "Carta d'identità valida per l'espatrio (o Passaporto)",
+        "Carta d'imbarco digitale sull'app Ryanair",
+        "Tessera Sanitaria Europea (TEAM)",
+        "Carte di pagamento (Staycity è 100% cashless)",
+        "Prenotazioni salvate offline (Codice volo GB86YH / Hotel 6648205098)"
+      ]
+    },
+    {
+      category: "🧥 Abbigliamento Invernale (4 Giorni)",
+      items: [
+        "Giacca impermeabile e antivento con cappuccio",
+        "3-4 maglioni caldi / felpe (vestirsi a strati)",
+        "4 t-shirt / maglie intime termiche",
+        "2-3 pantaloni comodi (jeans / cargo)",
+        "Scarpe comode impermeabili già rodate per camminare",
+        "Sciarpa, cappello di lana e guanti",
+        "Intimo e calzini caldi (4-5 ricambi) + pigiama"
+      ]
+    },
+    {
+      category: "🔌 Elettronica",
+      items: [
+        "Adattatore presa elettrica UK / Irlanda (Tipo G - 3 poli)",
+        "Smartphone + caricabatterie + cavo",
+        "Powerbank carico (nel bagaglio a mano!)",
+        "Cuffie / auricolari per il volo"
+      ]
+    },
+    {
+      category: "🧴 Beauty & Farmacia (Liquidi max 100 ml)",
+      items: [
+        "Bustina trasparente richiudibile 1L per liquidi",
+        "Spazzolino, dentifricio, deodorante, spazzola",
+        "Burrocacao e crema mani/viso (contro il vento freddo)",
+        "Fazzoletti di carta",
+        "Kit farmaci base (tachipirina, ibuprofene, cerotti per vesciche)"
+      ]
+    },
+    {
+      category: "🎒 Zaino Giornaliero",
+      items: [
+        "Zaino comodo per le escursioni (max 40x20x25 cm per volo)",
+        "Mini ombrello pieghevole resistente al vento",
+        "Borraccia vuota (da riempire dopo i controlli sicurezza)"
+      ]
+    }
+  ];
+
+  // --- STATO APP ---
+  let currentDay = 0;
+  let checkedState = JSON.parse(localStorage.getItem("dublin_checked_v1") || "{}");
+  let customItems = JSON.parse(localStorage.getItem("dublin_custom_v1") || "[]");
+
+  // --- NAVIGAZIONE BOTTOM TABS ---
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.target).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  // --- RENDER ITINERARIO & SWIPE ---
+  function renderDay(dayIndex) {
+    currentDay = dayIndex;
+    document.querySelectorAll(".day-tab").forEach((t, idx) => {
+      t.classList.toggle("active", idx === dayIndex);
+    });
+
+    const data = itineraryData[dayIndex];
+    const container = document.getElementById("dayContent");
+
+    let html = `
+      <div class="day-banner">
+        <h2>${data.dayLabel}</h2>
+        <p>${data.subtitle}</p>
+      </div>
+      <div class="timeline">
+    `;
+
+    data.stops.forEach(stop => {
+      const cls = stop.type === "park" ? "stop park" : stop.type === "food" ? "stop food" : "stop";
+      html += `
+        <div class="${cls}">
+          <div class="stop-top">
+            <span class="stop-time">🕒 ${stop.time}</span>
+            ${stop.type === "park" ? '<span class="pill">🌳 Parco</span>' : ""}
+            ${stop.type === "food" ? '<span class="pill amber">🍽️ Food & Pub</span>' : ""}
+          </div>
+          <h3>${stop.title}</h3>
+          <p>${stop.desc}</p>
+          ${stop.tip ? `<div class="stop-tip">💡 ${stop.tip}</div>` : ""}
+          ${stop.map ? `<a class="map-mini" href="${stop.map}" target="_blank">📍 Vedi su Google Maps →</a>` : ""}
         </div>
       `;
-    }
-
-    // Day pill clicks
-    document.querySelectorAll(".day-pill").forEach(btn => {
-      btn.addEventListener("click", () => renderItinerary(Number(btn.dataset.day)));
     });
 
-    // Touch swipe for itinerary
-    let touchStartX = 0;
-    const itPanel = document.getElementById("tab-itinerary");
-    itPanel.addEventListener("touchstart", e => {
-      touchStartX = e.changedTouches[0].screenX;
-    }, { passive: true });
+    html += `</div>`;
+    container.innerHTML = html;
+  }
 
-    itPanel.addEventListener("touchend", e => {
-      const diff = e.changedTouches[0].screenX - touchStartX;
-      if (Math.abs(diff) > 50) {
-        if (diff < 0 && currentDay < itineraryData.length - 1) {
-          renderItinerary(currentDay + 1);
-        } else if (diff > 0 && currentDay > 0) {
-          renderItinerary(currentDay - 1);
-        }
+  document.querySelectorAll(".day-tab").forEach(tab => {
+    tab.addEventListener("click", () => renderDay(Number(tab.dataset.day)));
+  });
+
+  // Touch Swipe Logic
+  let touchStartX = 0;
+  let touchStartY = 0;
+  const swipeArea = document.getElementById("swipeArea");
+
+  swipeArea.addEventListener("touchstart", e => {
+    touchStartX = e.changedTouches[0].screenX;
+    touchStartY = e.changedTouches[0].screenY;
+  }, { passive: true });
+
+  swipeArea.addEventListener("touchend", e => {
+    const dx = e.changedTouches[0].screenX - touchStartX;
+    const dy = e.changedTouches[0].screenY - touchStartY;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      if (dx < 0 && currentDay < itineraryData.length - 1) {
+        renderDay(currentDay + 1);
+      } else if (dx > 0 && currentDay > 0) {
+        renderDay(currentDay - 1);
       }
-    }, { passive: true });
+    }
+  }, { passive: true });
 
-    // Bottom Nav Tabs
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.tab).classList.add("active");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    });
+  // --- CHECKLIST LOGIC ---
+  function saveChecklist() {
+    localStorage.setItem("dublin_checked_v1", JSON.stringify(checkedState));
+    localStorage.setItem("dublin_custom_v1", JSON.stringify(customItems));
+  }
 
-    // Checklist with localStorage
-    const STORAGE_KEY = "dublin_2027_checklist";
-    let savedChecks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  function renderChecklist() {
+    const container = document.getElementById("checklistContainer");
+    let html = "";
+    let total = 0;
+    let done = 0;
 
-    function renderChecklist() {
-      const container = document.getElementById("checklistContainer");
-      let html = "";
-      let lastGroup = "";
-      let completed = 0;
-
-      checklistItems.forEach((item, idx) => {
-        if (item.group !== lastGroup) {
-          html += `<div class="check-group-title">${item.group}</div>`;
-          lastGroup = item.group;
-        }
-        const isChecked = !!savedChecks[idx];
-        if (isChecked) completed++;
+    // Custom items card if any
+    if (customItems.length > 0) {
+      html += `<div class="card"><div class="check-group-title">✨ Aggiunti da te</div>`;
+      customItems.forEach((item, idx) => {
+        const key = "custom_" + idx;
+        const isChecked = !!checkedState[key];
+        total++;
+        if (isChecked) done++;
         html += `
           <label class="check-item ${isChecked ? "checked" : ""}">
-            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleCheck(${idx})">
-            <span>${item.text}</span>
+            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleItem('${key}')" />
+            <span>${escapeHtml(item)}</span>
+            <button class="del-custom" onclick="event.preventDefault(); deleteCustomItem(${idx})" title="Elimina">✕</button>
           </label>
         `;
       });
-
-      container.innerHTML = html;
-      document.getElementById("checkCounter").textContent = `${completed} di ${checklistItems.length} completati`;
-      document.getElementById("progressBar").style.width = `${(completed / checklistItems.length) * 100}%`;
+      html += `</div>`;
     }
 
-    function toggleCheck(idx) {
-      savedChecks[idx] = !savedChecks[idx];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedChecks));
-      renderChecklist();
-    }
-
-    function resetChecklist() {
-      savedChecks = {};
-      localStorage.removeItem(STORAGE_KEY);
-      renderChecklist();
-      showToast("Checklist azzerata");
-    }
-
-    // Copy helper
-    function copyText(text) {
-      navigator.clipboard.writeText(text).then(() => {
-        showToast(`Copiato: ${text}`);
+    defaultChecklist.forEach((group, gIdx) => {
+      html += `<div class="card"><div class="check-group-title">${group.category}</div>`;
+      group.items.forEach((item, iIdx) => {
+        const key = `def_${gIdx}_${iIdx}`;
+        const isChecked = !!checkedState[key];
+        total++;
+        if (isChecked) done++;
+        html += `
+          <label class="check-item ${isChecked ? "checked" : ""}">
+            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleItem('${key}')" />
+            <span>${item}</span>
+          </label>
+        `;
       });
-    }
+      html += `</div>`;
+    });
 
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 2000);
-    }
+    container.innerHTML = html;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    document.getElementById("progressFill").style.width = pct + "%";
+    document.getElementById("progressText").textContent = `${done} di ${total} pronti (${pct}%)`;
+  }
 
-    renderItinerary(0);
+  function toggleItem(key) {
+    checkedState[key] = !checkedState[key];
+    saveChecklist();
     renderChecklist();
-  </script>
+  }
+
+  function addCustomItem() {
+    const input = document.getElementById("newItemInput");
+    const val = input.value.trim();
+    if (!val) return;
+    customItems.unshift(val);
+    input.value = "";
+    saveChecklist();
+    renderChecklist();
+    showToast("Aggiunto alla checklist!");
+  }
+
+  function deleteCustomItem(idx) {
+    customItems.splice(idx, 1);
+    // Rebuild custom keys cleanly
+    const newChecked = {};
+    Object.keys(checkedState).forEach(k => {
+      if (!k.startsWith("custom_")) newChecked[k] = checkedState[k];
+    });
+    checkedState = newChecked;
+    saveChecklist();
+    renderChecklist();
+  }
+
+  function resetChecklist() {
+    checkedState = {};
+    saveChecklist();
+    renderChecklist();
+    showToast("Spunte azzerate");
+  }
+
+  // --- UTILS ---
+  function copyText(text) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast(`Copiato: ${text}`);
+    });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2000);
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  function updateCountdown() {
+    const departure = new Date("2027-01-19T10:20:00+01:00");
+    const now = new Date();
+    const diffDays = Math.ceil((departure - now) / (1000 * 60 * 60 * 24));
+    const badge = document.getElementById("countdownBadge");
+    if (diffDays > 0) {
+      badge.textContent = `-${diffDays} giorni`;
+    } else if (diffDays >= -3) {
+      badge.textContent = "In viaggio! 🇮🇪";
+    } else {
+      badge.textContent = "19–22 Gen";
+    }
+  }
+
+  // Init
+  renderDay(0);
+  renderChecklist();
+  updateCountdown();
+</script>
 </body>
 </html>
