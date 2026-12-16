@@ -63,6 +63,19 @@
       animation: floatSlow 2.6s ease-in-out infinite;
     }
 
+    /* Animazione "Bump" elastica al completamento della grattata */
+    @keyframes cardBump {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.075); }
+      65% { transform: scale(0.975); }
+      85% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    .animate-bump {
+      animation: cardBump 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     /* Canvas coriandoli sopra tutto ma non cliccabile */
     #confettiCanvas {
       position: fixed;
@@ -74,42 +87,18 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between items-center p-4 sm:p-6 overflow-x-hidden">
+<body class="min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 overflow-x-hidden">
 
   <!-- Canvas Coriandoli per il finale -->
   <canvas id="confettiCanvas"></canvas>
 
-  <!-- Barra superiore con contatore e indicatore progresso -->
-  <header class="w-full max-w-md flex items-center justify-between pt-1 pb-2 z-10">
-    <button id="prevBtn" aria-label="Scheda precedente"
-      class="w-10 h-10 rounded-full bg-white/85 backdrop-blur-md shadow-md flex items-center justify-center text-gray-800 font-bold text-lg active:scale-90 transition disabled:opacity-30 disabled:pointer-events-none">
-      ←
-    </button>
-
-    <div class="flex flex-col items-center">
-      <span id="counterBadge"
-        class="px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md shadow-sm text-gray-900 font-extrabold text-sm tracking-wide">
-        Scheda 1 / 21
-      </span>
-      <!-- Mini barra di avanzamento generale -->
-      <div class="w-32 h-1.5 bg-black/15 rounded-full mt-2 overflow-hidden">
-        <div id="overallProgress" class="h-full bg-white rounded-full transition-all duration-300" style="width: 4.76%"></div>
-      </div>
-    </div>
-
-    <button id="nextHeaderBtn" aria-label="Scheda successiva"
-      class="w-10 h-10 rounded-full bg-white/85 backdrop-blur-md shadow-md flex items-center justify-center text-gray-800 font-bold text-lg active:scale-90 transition opacity-0 pointer-events-none">
-      →
-    </button>
-  </header>
-
-  <!-- Corpo centrale con Card Gratta e Vinci -->
-  <main class="w-full max-w-md flex-1 flex flex-col items-center justify-center my-auto py-2 z-10">
+  <!-- Corpo centrale con Card Gratta e Vinci (interfaccia pulita senza counter né frecce) -->
+  <main class="w-full max-w-md flex flex-col items-center justify-center my-auto py-4 z-10">
     
     <!-- Titolo scheda -->
-    <div class="text-center mb-4 px-2">
-      <span id="cardTag" class="inline-block text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-black/15 text-white mb-2">
-        Biglietto Misterioso
+    <div class="text-center mb-5 px-2">
+      <span id="cardTag" class="inline-block text-xs font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full bg-black/15 text-white mb-2.5">
+        TENTATIVO #1
       </span>
       <h1 id="cardHeading" class="font-display text-2xl sm:text-3xl font-bold text-white drop-shadow-sm">
         Gratta e scopri se hai vinto!
@@ -121,7 +110,7 @@
 
     <!-- Contenitore del Gratta e Vinci -->
     <div id="scratchCardBox"
-      class="relative w-full aspect-[16/10] max-w-[380px] rounded-3xl bg-white shadow-2xl border-4 border-white/90 overflow-hidden">
+      class="relative w-full aspect-[16/10] max-w-[380px] rounded-3xl bg-white shadow-2xl border-4 border-white/95 overflow-hidden">
       
       <!-- Contenuto rivelato sotto la patina (Frase ironica O Bandiera Irlanda) -->
       <div id="revealLayer" class="absolute inset-0 w-full h-full flex items-center justify-center p-5 text-center">
@@ -132,15 +121,8 @@
       <canvas id="scratchCanvas" class="absolute inset-0 w-full h-full block"></canvas>
     </div>
 
-    <!-- Indicatore % grattata -->
-    <div class="mt-3 flex items-center gap-2 text-white/95 text-xs font-bold bg-black/15 px-3.5 py-1 rounded-full backdrop-blur-sm">
-      <span id="scratchPercentText">Grattato: 0%</span>
-      <span class="opacity-60">•</span>
-      <span id="scratchGoalText">Obiettivo: 30%</span>
-    </div>
-
-    <!-- Area Messaggio Finale (visibile solo nella 21ª scheda al >= 30%) -->
-    <div id="finalCelebrationBox" class="hidden mt-5 text-center px-3">
+    <!-- Area Messaggio Finale (visibile solo nella 21ª scheda al reveal) -->
+    <div id="finalCelebrationBox" class="hidden mt-6 text-center px-2 w-full max-w-[380px]">
       <div class="bg-white/95 backdrop-blur-md rounded-3xl p-5 shadow-2xl border-2 border-emerald-400 animate-pop">
         <div class="text-3xl mb-1 animate-float">🎄☘️✈️</div>
         <h2 class="font-display text-2xl sm:text-3xl font-black text-emerald-700 leading-tight tracking-tight">
@@ -152,22 +134,15 @@
       </div>
     </div>
 
-    <!-- Pulsante Prossima Scheda (schede 1..20 al >= 30%) -->
-    <div id="nextActionContainer" class="mt-5 min-h-[56px] flex items-center justify-center w-full">
+    <!-- Pulsante Prossima Scheda (appare solo a scheda completamente pulita) -->
+    <div id="nextActionContainer" class="mt-6 min-h-[58px] flex items-center justify-center w-full">
       <button id="nextCardBtn"
-        class="hidden animate-pop px-7 py-3.5 rounded-2xl bg-gray-900 text-white font-extrabold text-base shadow-xl hover:bg-gray-800 active:scale-95 transition flex items-center gap-2 border-2 border-white/20">
+        class="hidden animate-pop px-8 py-4 rounded-2xl bg-slate-900 text-white font-extrabold text-base shadow-2xl hover:bg-slate-800 active:scale-95 transition flex items-center gap-2.5 border border-white/15">
         <span>Prossima scheda</span>
         <span class="text-lg">➔</span>
       </button>
     </div>
   </main>
-
-  <!-- Footer discreto con hint swipe -->
-  <footer class="w-full max-w-md text-center pb-1 z-10">
-    <p id="footerHint" class="text-white/80 text-xs font-medium">
-      Gratta almeno il 30% per sbloccare la scheda successiva
-    </p>
-  </footer>
 
   <script>
     // =========================================================================
@@ -292,7 +267,7 @@
         bg: "linear-gradient(135deg, #fd9644 0%, #fa8231 100%)",
         foil: "gold",
         emoji: "🥁",
-        text: "Rullo di tamburi... nulla! Però la prossima è la 21ª..."
+        text: "Rullo di tamburi... nulla! Però la prossima scheda..."
       },
       // 21ª SCHEDA FINALE: BANDIERA IRLANDA
       {
@@ -314,17 +289,13 @@
 
     // Riferimenti DOM
     const bodyEl = document.body;
-    const counterBadge = document.getElementById("counterBadge");
-    const overallProgress = document.getElementById("overallProgress");
-    const prevBtn = document.getElementById("prevBtn");
-    const nextHeaderBtn = document.getElementById("nextHeaderBtn");
     const cardTag = document.getElementById("cardTag");
     const cardHeading = document.getElementById("cardHeading");
     const cardSubheading = document.getElementById("cardSubheading");
+    const scratchCardBox = document.getElementById("scratchCardBox");
     const revealLayer = document.getElementById("revealLayer");
     const scratchCanvas = document.getElementById("scratchCanvas");
     const ctx = scratchCanvas.getContext("2d", { willReadFrequently: true });
-    const scratchPercentText = document.getElementById("scratchPercentText");
     const nextCardBtn = document.getElementById("nextCardBtn");
     const finalCelebrationBox = document.getElementById("finalCelebrationBox");
     const footerHint = document.getElementById("footerHint");
@@ -445,32 +416,22 @@
     function renderCard(index) {
       currentIndex = index;
       const card = cardsData[index];
-      const total = cardsData.length;
 
-      // Aggiorna sfondo e UI
+      // Aggiorna sfondo
       bodyEl.style.background = card.bg;
-      counterBadge.textContent = `Scheda ${index + 1} / ${total}`;
-      overallProgress.style.width = `${((index + 1) / total) * 100}%`;
 
-      // Pulsanti header
-      prevBtn.disabled = index === 0;
-      if (unlockedCards[index] && index < total - 1) {
-        nextHeaderBtn.classList.remove("opacity-0", "pointer-events-none");
-      } else {
-        nextHeaderBtn.classList.add("opacity-0", "pointer-events-none");
-      }
+      // Rimuove eventuale animazione bump precedente
+      scratchCardBox.classList.remove("animate-bump");
 
       // Titoli
       if (card.isFinal) {
-        cardTag.textContent = "🎄 Gran Finale • Scheda 21 🎄";
-        cardHeading.textContent = "L'ultima scheda... quella buona!";
-        cardSubheading.textContent = "Gratta la patina e scopri cosa ti aspetta";
-        footerHint.textContent = "Gratta al 30% per rivelare la sorpresa finale!";
+        cardTag.textContent = "🎄 SPECIALE NATALE 🎄";
+        cardHeading.textContent = "Gratta e scopri la sorpresa!";
+        cardSubheading.textContent = "Strofina il dito sulla patina argentata";
       } else {
-        cardTag.textContent = `Tentativo #${index + 1}`;
+        cardTag.textContent = `TENTATIVO #${index + 1}`;
         cardHeading.textContent = "Gratta e scopri se hai vinto!";
         cardSubheading.textContent = "Strofina il dito sulla patina argentata";
-        footerHint.textContent = "Gratta almeno il 30% per passare alla prossima scheda";
       }
 
       // Contenuto nascosto sotto la patina
@@ -501,24 +462,10 @@
 
       // Prepara canvas
       setupScratchCanvas(card);
-
-      // Se la scheda era già stata completata in precedenza (tornando indietro con le frecce)
-      if (unlockedCards[index]) {
-        scratchPercentText.textContent = "Grattato: 100%";
-        if (card.isFinal) {
-          scratchCanvas.classList.add("dissolved");
-          finalCelebrationBox.classList.remove("hidden");
-          startConfetti();
-        } else {
-          nextCardBtn.classList.remove("hidden");
-        }
-      } else {
-        scratchPercentText.textContent = "Grattato: 0%";
-      }
     }
 
     // =========================================================================
-    // LOGICA DI GRATTATURA (TOUCH & MOUSE) + CALCOLO PERCENTUALE
+    // LOGICA DI GRATTATURA (TOUCH & MOUSE) + PULIZIA AUTOMATICA + BUMP
     // =========================================================================
     function getPointerPos(e) {
       const rect = scratchCanvas.getBoundingClientRect();
@@ -548,15 +495,8 @@
       } else {
         ctx.moveTo(pos.x, pos.y);
       }
-      ctx.lineTo(pos.x, pos.y);
-      ctx.stroke();
-      ctx.restore();
-
-      lastPoint = pos;
-      strokeCounter++;
-
-      // Calcola la percentuale ogni 6 movimenti per mantenere 60fps fluidissimi
-      if (strokeCounter % 6 === 0) {
+      // Calcola la percentuale ogni 5 movimenti per mantenere 60fps fluidissimi
+      if (strokeCounter % 5 === 0) {
         evaluateScratchPercentage();
       }
     }
@@ -564,7 +504,7 @@
     function evaluateScratchPercentage() {
       const w = scratchCanvas.width;
       const h = scratchCanvas.height;
-      if (!w || !h) return;
+      if (!w || !h || unlockedCards[currentIndex]) return;
 
       const imgData = ctx.getImageData(0, 0, w, h).data;
       let cleared = 0;
@@ -579,25 +519,32 @@
       }
 
       const percent = Math.min(100, Math.round((cleared / sampled) * 100));
-      scratchPercentText.textContent = `Grattato: ${percent}%`;
+      const isFinal = !!cardsData[currentIndex].isFinal;
+      // Soglia: 30% per la bandiera finale, 62% per considerare pulita l'area centrale nelle schede 1..20
+      const threshold = isFinal ? 30 : 62;
 
-      // Soglia del 30% raggiunta!
-      if (percent >= 30 && !unlockedCards[currentIndex]) {
+      if (percent >= threshold) {
         unlockedCards[currentIndex] = true;
-        const isFinal = !!cardsData[currentIndex].isFinal;
+        isDrawing = false;
+        lastPoint = null;
 
+        // 1. Pulisce automaticamente tutta la patina residua al 100%
+        scratchCanvas.classList.add("dissolved");
+
+        // 2. Esegue l'animazione elastica "bump" sulla scheda
+        scratchCardBox.classList.remove("animate-bump");
+        void scratchCardBox.offsetWidth; // force reflow per riavviare l'animazione
+        scratchCardBox.classList.add("animate-bump");
+
+        // Effetto sonoro leggero
         playUnlockSound(isFinal);
 
+        // 3. Mostra il risultato finale o il bottone per avanzare
         if (isFinal) {
-          // Dissolve fluidamente la patina restante per mostrare tutta la bandiera dell'Irlanda
-          scratchCanvas.classList.add("dissolved");
-          scratchPercentText.textContent = "Grattato: 100% 🎉";
           finalCelebrationBox.classList.remove("hidden");
-          footerHint.textContent = "🇮🇪 Valigie pronte! Buon Natale!";
           startConfetti();
         } else {
           nextCardBtn.classList.remove("hidden");
-          nextHeaderBtn.classList.remove("opacity-0", "pointer-events-none");
         }
       }
     }
@@ -645,7 +592,7 @@
     });
 
     // =========================================================================
-    // NAVIGAZIONE TRA LE SCHEDE (Pulsanti + Frecce Tastiera + Swipe esterno)
+    // NAVIGAZIONE AVANTI TRAMITE PULSANTE
     // =========================================================================
     function goNext() {
       if (currentIndex < cardsData.length - 1 && unlockedCards[currentIndex]) {
@@ -653,37 +600,7 @@
       }
     }
 
-    function goPrev() {
-      if (currentIndex > 0) {
-        renderCard(currentIndex - 1);
-      }
-    }
-
     nextCardBtn.addEventListener("click", goNext);
-    nextHeaderBtn.addEventListener("click", goNext);
-    prevBtn.addEventListener("click", goPrev);
-
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowRight") goNext();
-      if (e.key === "ArrowLeft") goPrev();
-    });
-
-    // Swipe fuori dal canvas per cambiare scheda se sbloccata
-    let swipeStartX = 0;
-    document.body.addEventListener("touchstart", (e) => {
-      if (e.target === scratchCanvas) return;
-      swipeStartX = e.touches[0].clientX;
-    }, { passive: true });
-
-    document.body.addEventListener("touchend", (e) => {
-      if (e.target === scratchCanvas || !swipeStartX) return;
-      const diffX = e.changedTouches[0].clientX - swipeStartX;
-      if (Math.abs(diffX) > 65) {
-        if (diffX < 0) goNext();
-        else goPrev();
-      }
-      swipeStartX = 0;
-    }, { passive: true });
 
     // Ridimensionamento finestra
     window.addEventListener("resize", () => {
