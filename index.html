@@ -2,1058 +2,844 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Dublino 4 Giorni • Itinerario & Valigia (19–22)</title>
-  <meta name="theme-color" content="#065f46" />
-  <meta name="description" content="Itinerario interattivo di 4 giorni a Dublino (19–22) e checklist valigia." />
-
-  <!-- PWA Inline Manifest & iOS Support -->
-  <link rel="manifest" id="inline-manifest" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Dublino 19–22" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23065f46'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='270'%3E%F0%9F%87%AE%F0%9F%87%AA%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23065f46'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='270'%3E%F0%9F%87%AE%F0%9F%87%AA%3C/text%3E%3C/svg%3E" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#064e3b" />
+  <title>Dublino 2027 · Guida & Prenotazioni</title>
   <style>
+    :root {
+      --bg: #0b1310;
+      --surface: #13211b;
+      --surface-2: #1b2f26;
+      --border: #284438;
+      --text: #ecfdf5;
+      --muted: #94b8a8;
+      --accent: #10b981;
+      --accent-2: #f59e0b;
+      --ryanair: #073590;
+      --ryanair-gold: #f1c933;
+      --booking: #003b95;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
-      overscroll-behavior-x: none;
-      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 84px;
+      overflow-x: hidden;
     }
-    .bottom-tab-active {
-      background-color: #065f46;
-      color: #ffffff;
-      box-shadow: 0 2px 8px rgba(6, 95, 70, 0.25);
+
+    header {
+      background: linear-gradient(135deg, #064e3b 0%, #022c22 100%);
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    .bottom-tab-packing-active {
-      background-color: #f59e0b;
-      color: #0f172a;
-      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
     }
-    .card-completed { opacity: 0.72; background-color: #f1f5f9; }
-    .card-completed h3 { text-decoration: line-through; color: #64748b; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @keyframes slideFade {
-      from { opacity: 0; transform: translateY(5px); }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-dates {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-view { animation: slideFade 0.18s ease-out; }
+
+    /* Day Selector Pills */
+    .day-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .day-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .day-pill.active {
+      background: var(--accent);
+      color: #022c22;
+      border-color: var(--accent);
+      font-weight: 800;
+    }
+
+    .day-pill .d-num {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .day-pill .d-date {
+      display: block;
+      font-size: 0.7rem;
+      opacity: 0.85;
+    }
+
+    .swipe-hint {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .tag-flight { background: var(--ryanair); color: var(--ryanair-gold); border: 1px solid var(--ryanair-gold); }
+    .tag-hotel { background: var(--booking); color: #fff; }
+    .tag-green { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    /* Timeline */
+    .timeline-item {
+      position: relative;
+      padding-left: 18px;
+      border-left: 2px solid var(--border);
+      padding-bottom: 14px;
+    }
+
+    .timeline-item:last-child {
+      padding-bottom: 0;
+      border-left-color: transparent;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -6px;
+      top: 5px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .t-time {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-2);
+    }
+
+    .t-place {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin: 2px 0;
+    }
+
+    .t-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Flight & Hotel Specifics */
+    .flight-route {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-2);
+      padding: 12px;
+      border-radius: 12px;
+      margin: 10px 0;
+    }
+
+    .airport-code {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .airport-time {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #6ee7b7;
+    }
+
+    .airport-city {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .flight-arrow {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .info-box {
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .info-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .info-val {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .copy-btn {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.95);
+    }
+
+    .action-links {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-link {
+      flex: 1;
+      text-align: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: inline-block;
+    }
+
+    .btn-link.primary {
+      background: var(--accent);
+      color: #022c22;
+      border-color: var(--accent);
+    }
+
+    .notice-box {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      font-size: 0.82rem;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+
+    /* Checklist */
+    .check-group-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #6ee7b7;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 14px 0 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .check-item.checked span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .progress-bar-wrap {
+      background: var(--surface-2);
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 14px;
+    }
+
+    .progress-bar-fill {
+      background: var(--accent);
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #08100d;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 68px;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .nav-icon {
+      font-size: 1.25rem;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 82px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #10b981;
+      color: #022c22;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col select-none sm:select-auto">
+<body>
 
-  <!-- Slim Top Header -->
-  <header class="bg-emerald-900 text-white shadow-sm sticky top-0 z-30 border-b border-emerald-800" style="padding-top: env(safe-area-inset-top);">
-    <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="text-base shrink-0">🇮🇪</span>
-        <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Dublino 19–22</h1>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <!-- Install PWA Button (shown automatically when installable) -->
-        <button id="install-pwa-btn" class="hidden items-center gap-1 bg-amber-400 text-slate-950 font-extrabold text-[11px] px-2.5 py-1 rounded-full shadow-xs hover:bg-amber-300 transition">
-          📲 Installa
-        </button>
-
-        <!-- Compact Stats Pill -->
-        <div class="flex items-center gap-2 bg-emerald-950/60 border border-emerald-700/60 rounded-full px-3 py-1 text-xs shrink-0">
-          <div class="flex items-center gap-1.5">
-            <span id="stat-icon" class="text-emerald-300 font-semibold">Tappe</span>
-            <span id="progress-text" class="font-bold text-white">0/0</span>
-            <span id="progress-pct" class="text-[10px] bg-emerald-500/25 text-emerald-200 px-1.5 py-0.2 rounded-full font-semibold">0%</span>
-          </div>
-          <span class="text-emerald-700">•</span>
-          <span id="budget-total" class="font-bold text-amber-300">€0</span>
-        </div>
-      </div>
+  <header>
+    <div class="header-top">
+      <h1>☘️ Dublino 2027</h1>
+      <span class="badge-dates">19 – 22 Gen 2027</span>
     </div>
+    <div class="subtitle">Fabio Caselli & Serena Costamagna Lazzarini · 4 Giorni</div>
   </header>
 
-  <!-- Main Swipeable Area -->
-  <main id="swipe-area" class="max-w-5xl w-full mx-auto px-4 pt-4 pb-6 flex-1 space-y-4 touch-pan-y">
-
-    <!-- ==================== VIEW 1: ITINERARY DAY ==================== -->
-    <div id="itinerary-view" class="space-y-4 animate-view">
-      <!-- Day Overview Banner -->
-      <section id="day-header" class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 sm:p-5"></section>
-
-      <!-- Filter & Add Stop Bar -->
-      <section class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" id="category-filters">
-          <button data-cat="all" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white transition">Tutte</button>
-          <button data-cat="cultura" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">🏛️ Cultura</button>
-          <button data-cat="food" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">🍺 Pub & Cibo</button>
-          <button data-cat="natura" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">🌊 Costa</button>
-          <button data-cat="logistica" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">✈️ Logistica</button>
-        </div>
-
-        <button onclick="openAddModal()" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 transition shadow-xs">
-          + Tappa
+  <main>
+    <!-- TAB 1: ITINERARIO -->
+    <section id="tab-itinerary" class="tab-panel active">
+      <div class="day-pills" id="dayPills">
+        <button class="day-pill active" data-day="0">
+          <span class="d-num">Giorno 1</span>
+          <span class="d-date">Mar 19 Gen</span>
         </button>
-      </section>
+        <button class="day-pill" data-day="1">
+          <span class="d-num">Giorno 2</span>
+          <span class="d-date">Mer 20 Gen</span>
+        </button>
+        <button class="day-pill" data-day="2">
+          <span class="d-num">Giorno 3</span>
+          <span class="d-date">Gio 21 Gen</span>
+        </button>
+        <button class="day-pill" data-day="3">
+          <span class="d-num">Giorno 4</span>
+          <span class="d-date">Ven 22 Gen</span>
+        </button>
+      </div>
+      <div class="swipe-hint">👈 Scorri a destra o sinistra per cambiare giorno 👉</div>
 
-      <!-- Timeline List -->
-      <section id="timeline-container" class="space-y-3"></section>
+      <div id="itineraryContainer"></div>
+    </section>
 
-      <!-- Personal Notes for the Day -->
-      <section class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 sm:p-5">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-            📝 Note del Giorno
-          </h3>
-          <span id="note-saved-badge" class="text-xs text-emerald-600 font-medium opacity-0 transition-opacity">Salvato ✓</span>
-        </div>
-        <textarea id="day-notes" rows="2" placeholder="Orari voli, indirizzo alloggio, ristoranti prenotati..." class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition"></textarea>
-      </section>
-    </div>
-
-    <!-- ==================== VIEW 2: PACKING CHECKLIST TAB ==================== -->
-    <div id="packing-view" class="hidden space-y-4 animate-view">
-      <!-- Packing Header & Quick Add -->
-      <section class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 sm:p-5">
-        <div class="flex items-center justify-between gap-3">
+    <!-- TAB 2: VOLO & HOTEL -->
+    <section id="tab-bookings" class="tab-panel">
+      <!-- VOLO ANDATA -->
+      <div class="card">
+        <div class="card-header">
           <div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">🎒 Checklist Valigia</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">4 giorni / 3 notti • Salvataggio automatico</p>
+            <div class="card-title">✈️ Volo di Andata · Ryanair FR4037</div>
+            <div class="t-desc">Martedì 19 Gennaio 2027</div>
           </div>
-          <div class="shrink-0 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 text-right">
-            <div class="text-[10px] font-bold text-emerald-700 uppercase">Pronti</div>
-            <div id="packing-summary-badge" class="text-base font-extrabold text-emerald-900">0 / 0</div>
+          <span class="tag tag-flight">Confermato</span>
+        </div>
+
+        <div class="flight-route">
+          <div>
+            <div class="airport-code">BGY</div>
+            <div class="airport-time">10:20</div>
+            <div class="airport-city">Milano Bergamo</div>
+          </div>
+          <div class="flight-arrow">
+            <div>2h 35m</div>
+            <div>─────✈️─────</div>
+            <div>Diretto</div>
+          </div>
+          <div style="text-align: right;">
+            <div class="airport-code">DUB</div>
+            <div class="airport-time">11:55</div>
+            <div class="airport-city">Dublino</div>
           </div>
         </div>
 
-        <!-- Add Custom Packing Item Form -->
-        <form id="add-packing-form" class="mt-3.5 pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
-          <select id="pack-cat-select" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
-            <option value="abbigliamento">🧥 Abbigliamento</option>
-            <option value="intimo">🧦 Intimo & Pigiama</option>
-            <option value="cavi">🔌 Cavi & Tech</option>
-            <option value="accessori">🎒 Accessori & Pioggia</option>
-            <option value="igiene">🧴 Igiene & Farmacia</option>
-            <option value="documenti">🛂 Documenti & Soldi</option>
-          </select>
-          <input type="text" id="pack-item-input" placeholder="Aggiungi oggetto (es. Guanti, Powerbank...)" required class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
-          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 transition shrink-0">
-            + Aggiungi
-          </button>
-        </form>
-      </section>
-
-      <!-- Practical Dublin Tips Box -->
-      <section class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-950">
-          <h3 class="font-bold text-amber-900 mb-0.5">🔌 Presa Elettrica & Meteo</h3>
-          <p class="leading-relaxed">Presa <strong>Tipo G</strong> (3 lamelle UK/Irlanda). Vestiti <strong>a cipolla</strong> con strato esterno antivento/antipioggia.</p>
+        <div class="info-grid">
+          <div class="info-box">
+            <div class="info-label">Codice Prenotazione (PNR)</div>
+            <div class="info-val">
+              <span>GB86YH</span>
+              <button class="copy-btn" onclick="copyText('GB86YH')">Copia</button>
+            </div>
+          </div>
+          <div class="info-box">
+            <div class="info-label">Bagagli Inclusi</div>
+            <div class="info-val">Priorità + 2 a mano</div>
+          </div>
         </div>
-        <div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-3.5 text-xs text-emerald-950">
-          <h3 class="font-bold text-emerald-900 mb-0.5">🎟️ Prenotazioni & Pagamenti</h3>
-          <p class="leading-relaxed">Quasi 100% <strong>cashless</strong>. Prenota online in anticipo <em>Trinity College</em> e <em>Guinness Storehouse</em>.</p>
+      </div>
+
+      <!-- VOLO RITORNO -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">✈️ Volo di Ritorno · Ryanair FR4844</div>
+            <div class="t-desc">Venerdì 22 Gennaio 2027</div>
+          </div>
+          <span class="tag tag-flight">Confermato</span>
         </div>
-      </section>
 
-      <!-- Categories Grid -->
-      <section id="packing-categories-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></section>
-    </div>
+        <div class="flight-route">
+          <div>
+            <div class="airport-code">DUB</div>
+            <div class="airport-time">18:25</div>
+            <div class="airport-city">Dublino</div>
+          </div>
+          <div class="flight-arrow">
+            <div>2h 30m</div>
+            <div>─────✈️─────</div>
+            <div>Diretto</div>
+          </div>
+          <div style="text-align: right;">
+            <div class="airport-code">BGY</div>
+            <div class="airport-time">21:55</div>
+            <div class="airport-city">Milano Bergamo</div>
+          </div>
+        </div>
 
-    <!-- Subtle Reset Link at Bottom of Content -->
-    <div class="pt-2 pb-4 text-center">
-      <button onclick="resetAllData()" class="text-[11px] text-slate-400 hover:text-rose-600 transition">
-        Ripristina itinerario e valigia originali
-      </button>
-    </div>
+        <div class="info-grid">
+          <div class="info-box">
+            <div class="info-label">Passeggeri (2)</div>
+            <div class="info-val" style="font-size:0.8rem;">Fabio C. · Serena C.L.</div>
+          </div>
+          <div class="info-box">
+            <div class="info-label">Totale Voli Pagato</div>
+            <div class="info-val">€ 281,98</div>
+          </div>
+        </div>
 
+        <div class="notice-box">
+          📱 <strong>Carta d'imbarco:</strong> Ryanair accetta solo la carta d'imbarco digitale tramite l'app ufficiale (niente carte stampate).
+        </div>
+
+        <div class="action-links">
+          <a class="btn-link primary" href="https://www.ryanair.com/it/it/check-in" target="_blank" rel="noopener">Check-in Online</a>
+          <a class="btn-link" href="https://www.ryanair.com/it/it/trip/manage/BookingId:985155243" target="_blank" rel="noopener">Gestisci Volo</a>
+        </div>
+      </div>
+
+      <!-- HOTEL -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🏨 Staycity Aparthotels Dublin Castle</div>
+            <div class="t-desc">Chancery Lane, Dublino · Irlanda</div>
+          </div>
+          <span class="tag tag-hotel">Booking</span>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <div class="info-label">Numero Prenotazione</div>
+            <div class="info-val">
+              <span>6648205098</span>
+              <button class="copy-btn" onclick="copyText('6648205098')">Copia</button>
+            </div>
+          </div>
+          <div class="info-box">
+            <div class="info-label">Codice PIN</div>
+            <div class="info-val">
+              <span>6997</span>
+              <button class="copy-btn" onclick="copyText('6997')">Copia</button>
+            </div>
+          </div>
+          <div class="info-box">
+            <div class="info-label">Check-in</div>
+            <div class="info-val">Mar 19 Gen · 15:00</div>
+          </div>
+          <div class="info-box">
+            <div class="info-label">Check-out</div>
+            <div class="info-val">Ven 22 Gen · 11:00</div>
+          </div>
+          <div class="info-box">
+            <div class="info-label">Alloggio</div>
+            <div class="info-val">1 Monolocale (3 notti)</div>
+          </div>
+          <div class="info-box">
+            <div class="info-label">Totale Pagato</div>
+            <div class="info-val">€ 218,16</div>
+          </div>
+        </div>
+
+        <div class="notice-box">
+          💳 <strong>Info Struttura:</strong> Pagamento <em>Cashless</em> (no contanti). Al check-in servono documento con foto e carta di credito. Wi-Fi gratuito incluso. Tel: <a href="tel:+35319198003" style="color:#fcd34d;">+353 1 919 8003</a>
+        </div>
+
+        <div class="action-links">
+          <a class="btn-link primary" href="https://maps.google.com/?q=Staycity+Aparthotels+Dublin+Castle+Chancery+Lane+Dublin" target="_blank" rel="noopener">📍 Apri su Maps</a>
+          <a class="btn-link" href="tel:+35319198003">📞 Chiama Hotel</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CHECKLIST -->
+    <section id="tab-checklist" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🎒 Lista Bagaglio & Controlli</div>
+            <div class="t-desc" id="checkCounter">0 di 0 completati</div>
+          </div>
+          <button class="copy-btn" onclick="resetChecklist()">Reset</button>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+        <div id="checklistContainer"></div>
+      </div>
+    </section>
   </main>
 
-  <!-- Fixed Bottom Navigation Bar (Days + Valigia) -->
-  <nav aria-label="Navigazione giorni e checklist"
-    class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]"
-    style="padding-bottom: env(safe-area-inset-bottom);">
-    <div id="bottom-tabs" class="max-w-5xl mx-auto px-2 py-2 grid grid-cols-5 gap-1.5"></div>
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tab-itinerary">
+      <span class="nav-icon">🗺️</span>
+      <span>Itinerario</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-bookings">
+      <span class="nav-icon">✈️</span>
+      <span>Volo & Hotel</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-checklist">
+      <span class="nav-icon">✅</span>
+      <span>Checklist</span>
+    </button>
   </nav>
 
-  <!-- Modal: Add Custom Stop -->
-  <div id="add-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-bold text-slate-900">Aggiungi Tappa Personalizzata</h3>
-        <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
-      </div>
-      <form id="add-stop-form" class="space-y-3">
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Orario</label>
-            <input type="text" id="new-time" placeholder="es. 16:30" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Categoria</label>
-            <select id="new-cat" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-              <option value="cultura">🏛️ Cultura & Storia</option>
-              <option value="food">🍺 Pub & Cibo</option>
-              <option value="natura">🌊 Passeggiate & Costa</option>
-              <option value="logistica">✈️ Logistica</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Titolo Tappa</label>
-          <input type="text" id="new-title" placeholder="es. Visita a St. Michan's Church" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Zona / Indirizzo (per Google Maps)</label>
-          <input type="text" id="new-location" placeholder="es. Church Street, Dublin 7" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Costo Stimato (€)</label>
-            <input type="number" id="new-cost" value="0" min="0" step="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Prenotazione?</label>
-            <select id="new-booking" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-              <option value="No">Libero / Sul posto</option>
-              <option value="Consigliata">Consigliata online</option>
-              <option value="Obbligatoria">Obbligatoria online</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Descrizione / Consigli</label>
-          <textarea id="new-desc" rows="2" placeholder="Dettagli utili, cosa vedere o ordinare..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100">Annulla</button>
-          <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-700 text-white hover:bg-emerald-800">Salva Tappa</button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <div id="toast">Copiato negli appunti!</div>
 
   <script>
-    // ==================== SINGLE-FILE PWA SETUP (MANIFEST + SERVICE WORKER) ====================
-    (function setupSingleFilePWA() {
-      const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23065f46'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='270'%3E%F0%9F%87%AE%F0%9F%87%AA%3C/text%3E%3C/svg%3E";
-      const pageUrl = window.location.href.split("#")[0];
-      const baseScope = pageUrl.substring(0, pageUrl.lastIndexOf("/") + 1);
-
-      const manifestObj = {
-        name: "Dublino Express 19–22",
-        short_name: "Dublino 19–22",
-        description: "Itinerario giornaliero di 4 giorni a Dublino e checklist valigia.",
-        start_url: pageUrl,
-        scope: baseScope,
-        display: "standalone",
-        orientation: "portrait",
-        background_color: "#f8fafc",
-        theme_color: "#065f46",
-        icons: [
-          { src: iconSvg, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-          { src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+    const itineraryData = [
+      {
+        title: "Giorno 1 · Arrivo & Centro Storico",
+        badge: "Mar 19 Gen",
+        events: [
+          { time: "10:20 – 11:55", place: "Volo Ryanair FR4037 (BGY → DUB)", desc: "Arrivo all'aeroporto di Dublino. Trasferimento verso il centro con Dublin Express o Aircoach (~35-45 min)." },
+          { time: "13:30", place: "Pranzo veloce & Deposito bagagli", desc: "Arrivo in zona Chancery Lane / Dublin Castle. Check-in in hotel disponibile dalle ore 15:00." },
+          { time: "15:30", place: "Dublin Castle & Dubh Linn Garden", desc: "Visita al cortile del Castello di Dublino, a due passi dallo Staycity Aparthotels." },
+          { time: "17:30", place: "Temple Bar & Ha'penny Bridge", desc: "Passeggiata lungo il fiume Liffey al tramonto e prima pinta al The Temple Bar o The Palace Bar." }
         ]
-      };
-
-      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-      document.getElementById("inline-manifest").setAttribute("href", URL.createObjectURL(manifestBlob));
-
-      if ("serviceWorker" in navigator) {
-        const swCode = `
-          const CACHE_NAME = "dublino-singlefile-v1";
-          self.addEventListener("install", (e) => {
-            e.waitUntil(
-              caches.open(CACHE_NAME).then((cache) =>
-                cache.addAll(["${pageUrl}", "https://cdn.tailwindcss.com"]).catch(() => {})
-              )
-            );
-            self.skipWaiting();
-          });
-          self.addEventListener("activate", (e) => {
-            e.waitUntil(
-              caches.keys().then((keys) =>
-                Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-              )
-            );
-            self.clients.claim();
-          });
-          self.addEventListener("fetch", (e) => {
-            if (e.request.method !== "GET") return;
-            e.respondWith(
-              caches.match(e.request).then((cached) =>
-                cached || fetch(e.request).then((res) => {
-                  if (res && res.status === 200) {
-                    const copy = res.clone();
-                    caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
-                  }
-                  return res;
-                }).catch(() => caches.match("${pageUrl}"))
-              )
-            );
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: "application/javascript" });
-        const swUrl = URL.createObjectURL(swBlob);
-        window.addEventListener("load", () => {
-          navigator.serviceWorker.register(swUrl).catch(() => {});
-        });
+      },
+      {
+        title: "Giorno 2 · Cultura & Guinness",
+        badge: "Mer 20 Gen",
+        events: [
+          { time: "09:30", place: "Trinity College & Book of Kells", desc: "Visita alla Long Room della Old Library (consigliata prenotazione anticipata online)." },
+          { time: "12:00", place: "Grafton Street & St. Stephen's Green", desc: "Passeggiata tra gli artisti di strada, pausa caffè e giro nel parco vittoriano." },
+          { time: "15:00", place: "Guinness Storehouse", desc: "Tour interattivo di 7 piani con pinta finale al Gravity Bar con vista panoramica a 360° su Dublino." },
+          { time: "20:00", place: "Cena & Musica dal vivo", desc: "Serata tradizionale in zona Camden Street o South William Street." }
+        ]
+      },
+      {
+        title: "Giorno 3 · Cattedrali & Distillerie",
+        badge: "Gio 21 Gen",
+        events: [
+          { time: "10:00", place: "St. Patrick's Cathedral", desc: "La più grande chiesa d'Irlanda, a meno di 10 minuti a piedi dall'hotel." },
+          { time: "11:45", place: "Christ Church Cathedral & Dublinia", desc: "Esplorazione della cattedrale medievale e del ponte coperto in pietra." },
+          { time: "15:00", place: "Jameson Distillery Bow St. (o Teeling)", desc: "Degustazione guidata di whiskey irlandese nello storico quartiere di Smithfield." },
+          { time: "19:30", place: "The Brazen Head", desc: "Cena nel pub più antico d'Irlanda (fondato nel 1198) con stufato irlandese." }
+        ]
+      },
+      {
+        title: "Giorno 4 · Ultimi acquisti & Rientro",
+        badge: "Ven 22 Gen",
+        events: [
+          { time: "10:30", place: "Check-out Staycity Aparthotels", desc: "Lascio camera entro le 11:00 e deposito bagagli in reception." },
+          { time: "11:30", place: "O'Connell Street & GPO", desc: "Passeggiata a nord del Liffey, The Spire e shopping souvenir lungo Henry Street." },
+          { time: "15:30", place: "Trasferimento in Aeroporto (DUB)", desc: "Ritiro bagagli in hotel e partenza per il Terminal 1 (essere in aeroporto almeno 2h prima)." },
+          { time: "18:25 – 21:55", place: "Volo Ryanair FR4844 (DUB → BGY)", desc: "Volo di rientro a Milano Bergamo." }
+        ]
       }
-    })();
-
-    const PACKING_CATEGORIES = [
-      { id: "abbigliamento", title: "🧥 Abbigliamento (a cipolla)" },
-      { id: "intimo", title: "🧦 Intimo & Notte" },
-      { id: "cavi", title: "🔌 Cavi & Elettronica" },
-      { id: "accessori", title: "🎒 Accessori & Pioggia" },
-      { id: "igiene", title: "🧴 Igiene & Farmacia" },
-      { id: "documenti", title: "🛂 Documenti & Pagamenti" }
     ];
 
-    const DEFAULT_DATA = {
-      days: [
-        {
-          id: 1,
-          shortLabel: "19",
-          dateLabel: "Giorno 1 • 19",
-          title: "Arrivo, Cuore Storico & Atmosfera Pub",
-          subtitle: "Arrivo in mattinata, deposito bagagli, passeggiata tra Trinity College, Grafton Street e prima pinta a Temple Bar.",
-          tip: "Se arrivi prima del check-in (ore 15:00), lascia i bagagli in hotel o in un deposito vicino a O'Connell St / Connolly.",
-          stops: [
-            {
-              id: "d1-1",
-              time: "09:30",
-              title: "Arrivo a Dublin Airport (DUB) & Transfer in Centro",
-              location: "Dublin Airport Terminal 1",
-              category: "logistica",
-              cost: 10,
-              booking: "Consigliata",
-              desc: "Prendi Dublin Express (linea 782/784) o Aircoach verso il centro città (30 min circa). Ritira o attiva la TFI Leap Card.",
-              done: false
-            },
-            {
-              id: "d1-2",
-              time: "11:00",
-              title: "Deposito Bagagli & Caffè/Snack di Benvenuto",
-              location: "Grafton Street, Dublin",
-              category: "logistica",
-              cost: 8,
-              booking: "No",
-              desc: "Lascia i bagagli in struttura. Passeggiata lungo Grafton Street tra artisti di strada e ingresso nella storica galleria coperta George's Street Arcade.",
-              done: false
-            },
-            {
-              id: "d1-3",
-              time: "12:30",
-              title: "Trinity College & Book of Kells Experience",
-              location: "Trinity College Dublin",
-              category: "cultura",
-              cost: 22,
-              booking: "Obbligatoria",
-              desc: "Visita il campus universitario più famoso d'Irlanda, il manoscritto miniato del IX secolo e la scenografica Long Room.",
-              done: false
-            },
-            {
-              id: "d1-4",
-              time: "14:30",
-              title: "Pranzo Veloce al Pub & St. Stephen's Green",
-              location: "St Stephen's Green, Dublin",
-              category: "food",
-              cost: 18,
-              booking: "No",
-              desc: "Pranzo informale nei dintorni di Dawson Street / South Anne Street, seguito da una passeggiata rilassante nel parco vittoriano di St. Stephen's Green.",
-              done: false
-            },
-            {
-              id: "d1-5",
-              time: "16:30",
-              title: "Molly Malone, Dublin Castle (esterni) & Check-in",
-              location: "Dame Street, Dublin",
-              category: "cultura",
-              cost: 0,
-              booking: "No",
-              desc: "Foto di rito alla statua di Molly Malone su Suffolk Street, passaggio nei cortili del Castello di Dublino e rientro in hotel per sistemarsi.",
-              done: false
-            },
-            {
-              id: "d1-6",
-              time: "19:30",
-              title: "Cena Tradizionale & Musica Live",
-              location: "The Brazen Head, Dublin",
-              category: "food",
-              cost: 30,
-              booking: "Consigliata",
-              desc: "Cena al The Brazen Head (il pub più antico d'Irlanda, 1198) con Irish Stew o Fish & Chips. A seguire passeggiata serale attraversando l'Ha'penny Bridge.",
-              done: false
-            }
-          ]
-        },
-        {
-          id: 2,
-          shortLabel: "20",
-          dateLabel: "Giorno 2 • 20",
-          title: "Dublino Medievale, Cattedrali & Guinness",
-          subtitle: "Alla scoperta del quartiere The Liberties, le due cattedrali storiche e la vista a 360° dal Gravity Bar.",
-          tip: "Tutto l'itinerario di oggi si sviluppa nel quadrante sud-ovest (Dublin 8) ed è comodamente percorribile interamente a piedi.",
-          stops: [
-            {
-              id: "d2-1",
-              time: "09:30",
-              title: "Christ Church Cathedral & Dublinia",
-              location: "Christchurch Place, Dublin 8",
-              category: "cultura",
-              cost: 12,
-              booking: "No",
-              desc: "Ammira la cattedrale medievale fondata nell'XI secolo e scendi nella cripta sotterranea. Accanto trovi anche il museo interattivo vichingo Dublinia.",
-              done: false
-            },
-            {
-              id: "d2-2",
-              time: "11:15",
-              title: "St. Patrick's Cathedral & Marsh's Library",
-              location: "St Patrick's Close, Dublin 8",
-              category: "cultura",
-              cost: 11,
-              booking: "Consigliata",
-              desc: "La più grande cattedrale d'Irlanda, legata a Jonathan Swift (autore de I viaggi di Gulliver). Subito accanto merita una sosta la storica Marsh's Library.",
-              done: false
-            },
-            {
-              id: "d2-3",
-              time: "13:15",
-              title: "Pranzo nel Quartiere The Liberties",
-              location: "Thomas Street, Dublin 8",
-              category: "food",
-              cost: 18,
-              booking: "No",
-              desc: "Sosta pranzo lungo Thomas Street o Francis Street (quartiere degli antiquari) prima di raggiungere la fabbrica della Guinness.",
-              done: false
-            },
-            {
-              id: "d2-4",
-              time: "14:45",
-              title: "Guinness Storehouse & Gravity Bar",
-              location: "St. James's Gate, Dublin 8",
-              category: "cultura",
-              cost: 28,
-              booking: "Obbligatoria",
-              desc: "Sette piani di storia, luppolo e pubblicità iconiche. Inclusa una pinta di Guinness (o analcolica) al Gravity Bar al 7° piano con panorama su tutta Dublino.",
-              done: false
-            },
-            {
-              id: "d2-5",
-              time: "17:30",
-              title: "Distilleria Jameson Bow St. (o Teeling Whiskey)",
-              location: "Bow Street, Smithfield, Dublin 7",
-              category: "food",
-              cost: 26,
-              booking: "Consigliata",
-              desc: "Attraversa il fiume Liffey verso Smithfield per una degustazione guidata di whiskey irlandese.",
-              done: false
-            },
-            {
-              id: "d2-6",
-              time: "20:00",
-              title: "Serata Trad Session a Smithfield",
-              location: "The Cobblestone, Smithfield, Dublin",
-              category: "food",
-              cost: 25,
-              booking: "No",
-              desc: "Cena informale in zona e pinta al The Cobblestone, celebre pub frequentato dai locali per la musica tradizionale irlandese autentica (senza trappole per turisti).",
-              done: false
-            }
-          ]
-        },
-        {
-          id: 3,
-          shortLabel: "21",
-          dateLabel: "Giorno 3 • 21",
-          title: "Scogliere di Howth & Musei Gratuiti",
-          subtitle: "Mattinata sul Mare d'Irlanda tra falesie e foche nel porto di Howth; pomeriggio culturale in centro.",
-          tip: "Controlla il meteo al mattino: se piove forte, inverti la giornata visitando i musei nazionali al mattino e Howth nel pomeriggio.",
-          stops: [
-            {
-              id: "d3-1",
-              time: "09:15",
-              title: "Treno Costiero DART verso Howth",
-              location: "Dublin Connolly Station",
-              category: "logistica",
-              cost: 6,
-              booking: "No",
-              desc: "Prendi il treno verde DART direzione Howth (circa 25–30 min dalle stazioni di Connolly, Tara Street o Pearse).",
-              done: false
-            },
-            {
-              id: "d3-2",
-              time: "10:00",
-              title: "Howth Cliff Walk (Sentiero delle Scogliere)",
-              location: "Howth Cliff Walk, Co. Dublin",
-              category: "natura",
-              cost: 0,
-              booking: "No",
-              desc: "Percorso panoramico ad anello facile/medio (circa 1h30–2h) lungo la penisola con vista sulla baia di Dublino e sul faro di Baily.",
-              done: false
-            },
-            {
-              id: "d3-3",
-              time: "12:45",
-              title: "Pranzo di Pesce sul Porto di Howth",
-              location: "West Pier, Howth",
-              category: "food",
-              cost: 22,
-              booking: "No",
-              desc: "Fish & chips appena fritto o zuppa di pesce (Seafood Chowder) sul molo, tenendo d'occhio le foche che nuotano vicino alle barche.",
-              done: false
-            },
-            {
-              id: "d3-4",
-              time: "15:00",
-              title: "Rientro in Centro & National Museum of Ireland",
-              location: "Kildare Street, Dublin 2",
-              category: "cultura",
-              cost: 0,
-              booking: "No",
-              desc: "Ingresso gratuito al Museo Archeologico su Kildare Street: imperdibile la sala dei tesori celtici in oro e le misteriose 'Bog Bodies'.",
-              done: false
-            },
-            {
-              id: "d3-5",
-              time: "17:00",
-              title: "Porte Georgiane di Merrion Square & Oscar Wilde",
-              location: "Merrion Square, Dublin 2",
-              category: "cultura",
-              cost: 0,
-              booking: "No",
-              desc: "Passeggiata tra le celebri porte colorate in stile georgiano di Merrion Square e saluto alla statua policroma di Oscar Wilde.",
-              done: false
-            },
-            {
-              id: "d3-6",
-              time: "20:00",
-              title: "Ultima Cena Irlandese & Pub Storici",
-              location: "Baggot Street / Drury Street, Dublin",
-              category: "food",
-              cost: 32,
-              booking: "Consigliata",
-              desc: "Cena tra Drury Street e South William Street, poi brindisi finale in pub storici come O'Donoghue's o Kehoe's.",
-              done: false
-            }
-          ]
-        },
-        {
-          id: 4,
-          shortLabel: "22",
-          dateLabel: "Giorno 4 • 22",
-          title: "Fiume Liffey, Shopping & Partenza Pomeridiana",
-          subtitle: "Ultime ore senza fretta tra librerie, storia contemporanea su O'Connell Street e trasferimento in aeroporto.",
-          tip: "Parti dal centro verso l'aeroporto almeno 2 ore e 45 minuti prima del volo pomeridiano (il traffico sulla M1 può rallentare il bus).",
-          stops: [
-            {
-              id: "d4-1",
-              time: "09:30",
-              title: "Check-out & Deposito Bagagli in Hotel",
-              location: "O'Connell Street, Dublin",
-              category: "logistica",
-              cost: 0,
-              booking: "No",
-              desc: "Lascia i bagagli in reception dopo il check-out per goderti la mattinata a mani libere.",
-              done: false
-            },
-            {
-              id: "d4-2",
-              time: "10:00",
-              title: "EPIC The Irish Emigration Museum (o National Gallery)",
-              location: "Custom House Quay, Dublin 1",
-              category: "cultura",
-              cost: 21,
-              booking: "Consigliata",
-              desc: "Museo interattivo pluripremiato sulla storia dell'emigrazione irlandese nel mondo (in alternativa: National Gallery of Ireland, ingresso gratuito).",
-              done: false
-            },
-            {
-              id: "d4-3",
-              time: "12:00",
-              title: "O'Connell Street, GPO & Ultimi Souvenir",
-              location: "General Post Office, O'Connell St",
-              category: "cultura",
-              cost: 15,
-              booking: "No",
-              desc: "Passaggio davanti al General Post Office (simbolo della Rivolta di Pasqua del 1916), The Spire e acquisto di ultimi souvenir (tè Barry's, cioccolato Butlers, lana).",
-              done: false
-            },
-            {
-              id: "d4-4",
-              time: "13:15",
-              title: "Ultimo Pranzo Veloce in Centro",
-              location: "Abbey Street / Henry Street, Dublin",
-              category: "food",
-              cost: 16,
-              booking: "No",
-              desc: "Pranzo comodo vicino alle fermate dei bus aeroportuali lungo il fiume Liffey o O'Connell Street.",
-              done: false
-            },
-            {
-              id: "d4-5",
-              time: "14:30",
-              title: "Ritiro Bagagli & Bus per Dublin Airport (DUB)",
-              location: "Dublin Airport Terminal 1",
-              category: "logistica",
-              cost: 10,
-              booking: "Consigliata",
-              desc: "Recupera i bagagli e sali sul bus diretto per l'aeroporto (30–40 min). Controlli di sicurezza e volo di rientro nel pomeriggio. Slán go fóill!",
-              done: false
-            }
-          ]
-        }
-      ],
-      notes: { 1: "", 2: "", 3: "", 4: "" },
-      packing: [
-        { id: "p-ab1", cat: "abbigliamento", text: "Giacca antivento e impermeabile con cappuccio", done: false },
-        { id: "p-ab2", cat: "abbigliamento", text: "2 felpe / maglioni caldi", done: false },
-        { id: "p-ab3", cat: "abbigliamento", text: "4 t-shirt / maglie intime termiche", done: false },
-        { id: "p-ab4", cat: "abbigliamento", text: "2 pantaloni comodi (jeans / cargo / chino)", done: false },
-        { id: "p-ab5", cat: "abbigliamento", text: "Scarpe comode impermeabili (sampietrini + scogliere Howth)", done: false },
-        { id: "p-ab6", cat: "abbigliamento", text: "1 cambio scarpe di riserva", done: false },
-        { id: "p-in1", cat: "intimo", text: "5 slip / boxer (4 giorni + 1 scorta)", done: false },
-        { id: "p-in2", cat: "intimo", text: "5 paia di calze calde / tecniche (1 scorta anti-pioggia)", done: false },
-        { id: "p-in3", cat: "intimo", text: "Pigiama / t-shirt per dormire", done: false },
-        { id: "p-in4", cat: "intimo", text: "Sacchetto per biancheria sporca", done: false },
-        { id: "p-ca1", cat: "cavi", text: "Adattatore presa elettrica Tipo G (3 lamelle UK/Irlanda)", done: false },
-        { id: "p-ca2", cat: "cavi", text: "Caricabatterie smartphone + cavo USB-C / Lightning", done: false },
-        { id: "p-ca3", cat: "cavi", text: "Powerbank carico + cavetto corto", done: false },
-        { id: "p-ca4", cat: "cavi", text: "Cuffie / auricolari + relativo cavo di ricarica", done: false },
-        { id: "p-ca5", cat: "cavi", text: "Caricatore smartwatch (se usato)", done: false },
-        { id: "p-ac1", cat: "accessori", text: "Zaino giornaliero leggero (per escursioni e Howth)", done: false },
-        { id: "p-ac2", cat: "accessori", text: "Ombrello pieghevole antivento", done: false },
-        { id: "p-ac3", cat: "accessori", text: "Sciarpa / scaldacollo e berretto (vento sul mare)", done: false },
-        { id: "p-ac4", cat: "accessori", text: "Occhiali da sole", done: false },
-        { id: "p-ac5", cat: "accessori", text: "Borraccia vuota (da riempire dopo i controlli in aeroporto)", done: false },
-        { id: "p-ig1", cat: "igiene", text: "Beauty case liquidi (max 100 ml in busta trasparente)", done: false },
-        { id: "p-ig2", cat: "igiene", text: "Spazzolino, dentifricio, deodorante", done: false },
-        { id: "p-ig3", cat: "igiene", text: "Cerotti per vesciche (Compeed) + antidolorifico/paracetamolo", done: false },
-        { id: "p-ig4", cat: "igiene", text: "Fazzoletti e gel igienizzante mani", done: false },
-        { id: "p-do1", cat: "documenti", text: "Carta d'identità elettronica o Passaporto valido", done: false },
-        { id: "p-do2", cat: "documenti", text: "Tessera Sanitaria Europea (TEAM)", done: false },
-        { id: "p-do3", cat: "documenti", text: "Carte contactless / Apple Pay / Google Pay + piccolo contante (€)", done: false },
-        { id: "p-do4", cat: "documenti", text: "Carte d'imbarco, prenotazione hotel e biglietti (Trinity/Guinness) offline", done: false }
-      ]
-    };
+    const checklistItems = [
+      { group: "Documenti & App", text: "Carta d'identità valida / Passaporto (Fabio & Serena)" },
+      { group: "Documenti & App", text: "App Ryanair installata con carte d'imbarco scaricate" },
+      { group: "Documenti & App", text: "Carta di credito/debito fisica (hotel cashless)" },
+      { group: "Documenti & App", text: "Tessera Sanitaria Europea (TEAM)" },
+      { group: "Bagaglio a mano (Priorità)", text: "Trolley 10 kg (55x40x20 cm) + Zaino (40x20x25 cm)" },
+      { group: "Bagaglio a mano (Priorità)", text: "Adattatore presa elettrica UK/Irlanda (Tipo G)" },
+      { group: "Bagaglio a mano (Priorità)", text: "Giacca antivento/antipioggia + sciarpa e guanti (Gennaio)" },
+      { group: "Bagaglio a mano (Priorità)", text: "Powerbank + cavi di ricarica" },
+      { group: "Bagaglio a mano (Priorità)", text: "Liquidi max 100ml in busta trasparente richiudibile" }
+    ];
 
-    const STORAGE_KEY = "dublin_4day_itinerary_v2";
-    let appState = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(DEFAULT_DATA);
-    const TAB_ORDER = ["1", "2", "3", "4", "packing"];
-    let activeTab = "1";
-    let activeCategory = "all";
+    let currentDay = 0;
 
-    const CATEGORY_STYLES = {
-      cultura: { label: "🏛️ Cultura", badge: "bg-indigo-50 text-indigo-700 border-indigo-200" },
-      food: { label: "🍺 Pub & Cibo", badge: "bg-amber-50 text-amber-800 border-amber-200" },
-      natura: { label: "🌊 Costa & Natura", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-      logistica: { label: "✈️ Logistica", badge: "bg-slate-100 text-slate-700 border-slate-300" }
-    };
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      updateStats();
-    }
-
-    function updateStats() {
-      let totalStops = 0, completedStops = 0, totalCost = 0;
-      appState.days.forEach(d => {
-        d.stops.forEach(s => {
-          totalStops++;
-          if (s.done) completedStops++;
-          totalCost += Number(s.cost || 0);
-        });
+    function renderItinerary(dayIdx) {
+      currentDay = dayIdx;
+      document.querySelectorAll(".day-pill").forEach((btn, i) => {
+        btn.classList.toggle("active", i === dayIdx);
       });
 
-      const totalPack = appState.packing.length;
-      const donePack = appState.packing.filter(p => p.done).length;
-
-      if (activeTab === "packing") {
-        const pct = totalPack ? Math.round((donePack / totalPack) * 100) : 0;
-        document.getElementById("stat-icon").textContent = "Valigia";
-        document.getElementById("progress-text").textContent = `${donePack}/${totalPack}`;
-        document.getElementById("progress-pct").textContent = `${pct}%`;
-      } else {
-        const pct = totalStops ? Math.round((completedStops / totalStops) * 100) : 0;
-        document.getElementById("stat-icon").textContent = "Tappe";
-        document.getElementById("progress-text").textContent = `${completedStops}/${totalStops}`;
-        document.getElementById("progress-pct").textContent = `${pct}%`;
-      }
-
-      document.getElementById("budget-total").textContent = `€${totalCost}`;
-      const packBadge = document.getElementById("packing-summary-badge");
-      if (packBadge) packBadge.textContent = `${donePack} / ${totalPack}`;
-    }
-
-    function renderBottomTabs() {
-      const nav = document.getElementById("bottom-tabs");
-      const dayTabsHtml = appState.days.map(day => {
-        const isActive = String(day.id) === activeTab;
-        const doneCount = day.stops.filter(s => s.done).length;
-        return `
-          <button onclick="selectTab('${day.id}')"
-            class="py-1.5 px-1 rounded-xl flex flex-col items-center justify-center transition ${
-              isActive
-                ? "bottom-tab-active"
-                : "text-slate-600 hover:bg-slate-100"
-            }">
-            <span class="text-[10px] font-semibold uppercase tracking-tight ${isActive ? "text-emerald-200" : "text-slate-400"}">Gio ${day.id}</span>
-            <span class="text-sm font-extrabold leading-tight">${day.shortLabel}</span>
-            <span class="text-[10px] leading-tight ${isActive ? "text-emerald-100" : "text-slate-400"}">${doneCount}/${day.stops.length}</span>
-          </button>
-        `;
-      }).join("");
-
-      const isPackingActive = activeTab === "packing";
-      const donePack = appState.packing.filter(p => p.done).length;
-      const packingTabHtml = `
-        <button onclick="selectTab('packing')"
-          class="py-1.5 px-1 rounded-xl flex flex-col items-center justify-center transition ${
-            isPackingActive
-              ? "bottom-tab-packing-active"
-              : "text-slate-600 hover:bg-slate-100"
-          }">
-          <span class="text-sm leading-tight">🎒</span>
-          <span class="text-[11px] font-extrabold leading-tight">Valigia</span>
-          <span class="text-[10px] leading-tight ${isPackingActive ? "text-slate-800 font-semibold" : "text-slate-400"}">${donePack}/${appState.packing.length}</span>
-        </button>
-      `;
-
-      nav.innerHTML = dayTabsHtml + packingTabHtml;
-    }
-
-    function renderDayHeader(day) {
-      const dayCost = day.stops.reduce((acc, s) => acc + Number(s.cost || 0), 0);
-      document.getElementById("day-header").innerHTML = `
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 mb-1">
-              ${day.dateLabel}
-            </span>
-            <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 leading-snug">${day.title}</h2>
-            <p class="text-xs sm:text-sm text-slate-600 mt-1">${day.subtitle}</p>
+      const day = itineraryData[dayIdx];
+      const container = document.getElementById("itineraryContainer");
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">${day.title}</div>
+            <span class="tag tag-green">${day.badge}</span>
           </div>
-          <div class="shrink-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-right">
-            <div class="text-[10px] font-semibold text-slate-500 uppercase">Giorno</div>
-            <div class="text-sm sm:text-base font-extrabold text-slate-800">~€${dayCost}</div>
-          </div>
-        </div>
-        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-start gap-2 text-xs text-slate-600">
-          <span class="text-amber-500">💡</span>
-          <span><strong>Tip:</strong> ${day.tip}</span>
+          ${day.events.map(ev => `
+            <div class="timeline-item">
+              <div class="t-time">${ev.time}</div>
+              <div class="t-place">${ev.place}</div>
+              <div class="t-desc">${ev.desc}</div>
+            </div>
+          `).join("")}
         </div>
       `;
     }
 
-    function renderTimeline(day) {
-      const container = document.getElementById("timeline-container");
-      const filteredStops = day.stops.filter(s => activeCategory === "all" || s.category === activeCategory);
+    // Day pill clicks
+    document.querySelectorAll(".day-pill").forEach(btn => {
+      btn.addEventListener("click", () => renderItinerary(Number(btn.dataset.day)));
+    });
 
-      if (!filteredStops.length) {
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
-            Nessuna tappa in questa categoria per il ${day.dateLabel}.
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = filteredStops.map(stop => {
-        const cat = CATEGORY_STYLES[stop.category] || CATEGORY_STYLES.cultura;
-        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.location + ", Dublin, Ireland")}`;
-        const bookingBadge = stop.booking === "Obbligatoria"
-          ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">🎟️ Obbligatoria</span>`
-          : stop.booking === "Consigliata"
-          ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">🎟️ Consigliata</span>`
-          : "";
-
-        return `
-          <article class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 transition hover:border-emerald-300 ${stop.done ? "card-completed" : ""}">
-            <div class="flex items-start gap-3">
-              <button onclick="toggleStop('${stop.id}')" aria-label="Segna completata"
-                class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${
-                  stop.done
-                    ? "bg-emerald-600 border-emerald-600 text-white"
-                    : "border-slate-300 hover:border-emerald-600 bg-white"
-                }">
-                ${stop.done ? "✓" : ""}
-              </button>
-
-              <div class="flex-1 min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                  <span class="text-xs font-extrabold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-md">
-                    ${stop.time}
-                  </span>
-                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${cat.badge}">
-                    ${cat.label}
-                  </span>
-                  ${bookingBadge}
-                  <span class="text-xs font-semibold text-slate-500 ml-auto">
-                    ${Number(stop.cost) > 0 ? `~€${stop.cost}` : "Gratis"}
-                  </span>
-                </div>
-
-                <h3 class="text-base font-bold text-slate-900 leading-snug">${stop.title}</h3>
-                <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${stop.desc}</p>
-
-                <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-                  <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:text-emerald-900 hover:underline truncate">
-                    📍 ${stop.location} ↗
-                  </a>
-                  <button onclick="deleteStop('${stop.id}')" class="text-slate-400 hover:text-rose-600 transition font-medium shrink-0">
-                    Elimina
-                  </button>
-                </div>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    function renderPackingView() {
-      const grid = document.getElementById("packing-categories-grid");
-      grid.innerHTML = PACKING_CATEGORIES.map(cat => {
-        const items = appState.packing.filter(p => p.cat === cat.id);
-        const doneCount = items.filter(i => i.done).length;
-        return `
-          <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 flex flex-col">
-            <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100">
-              <h3 class="font-extrabold text-slate-900 text-sm">${cat.title}</h3>
-              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${
-                doneCount === items.length && items.length > 0
-                  ? "bg-emerald-100 text-emerald-800"
-                  : "bg-slate-100 text-slate-600"
-              }">${doneCount}/${items.length}</span>
-            </div>
-            <div class="space-y-1.5 flex-1">
-              ${items.map(item => `
-                <div class="flex items-center justify-between gap-2 p-2 rounded-xl border transition ${
-                  item.done ? "bg-slate-50 border-slate-200/70" : "bg-white border-slate-200 hover:border-emerald-300"
-                }">
-                  <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
-                    <input type="checkbox" ${item.done ? "checked" : ""} onchange="togglePackItem('${item.id}')"
-                      class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 shrink-0 cursor-pointer" />
-                    <span class="text-xs sm:text-sm leading-snug ${item.done ? "line-through text-slate-400" : "text-slate-700 font-medium"}">
-                      ${item.text}
-                    </span>
-                  </label>
-                  <button onclick="deletePackItem('${item.id}')" title="Rimuovi" class="text-slate-300 hover:text-rose-500 text-sm px-1 transition">
-                    &times;
-                  </button>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderAll() {
-      renderBottomTabs();
-      const itineraryView = document.getElementById("itinerary-view");
-      const packingView = document.getElementById("packing-view");
-
-      if (activeTab === "packing") {
-        itineraryView.classList.add("hidden");
-        packingView.classList.remove("hidden");
-        renderPackingView();
-      } else {
-        packingView.classList.add("hidden");
-        itineraryView.classList.remove("hidden");
-        const dayId = Number(activeTab);
-        const day = appState.days.find(d => d.id === dayId) || appState.days[0];
-        renderDayHeader(day);
-        renderTimeline(day);
-        document.getElementById("day-notes").value = appState.notes[day.id] || "";
-      }
-
-      updateStats();
-    }
-
-    function selectTab(tabId) {
-      if (activeTab === String(tabId)) return;
-      activeTab = String(tabId);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      renderAll();
-    }
-
-    // ==================== SWIPE GESTURES ====================
+    // Touch swipe for itinerary
     let touchStartX = 0;
-    let touchStartY = 0;
-    const swipeArea = document.getElementById("swipe-area");
-
-    swipeArea.addEventListener("touchstart", (e) => {
-      if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+    const itPanel = document.getElementById("tab-itinerary");
+    itPanel.addEventListener("touchstart", e => {
       touchStartX = e.changedTouches[0].screenX;
-      touchStartY = e.changedTouches[0].screenY;
     }, { passive: true });
 
-    swipeArea.addEventListener("touchend", (e) => {
-      if (!touchStartX) return;
-      const touchEndX = e.changedTouches[0].screenX;
-      const touchEndY = e.changedTouches[0].screenY;
-      const diffX = touchEndX - touchStartX;
-      const diffY = touchEndY - touchStartY;
-
-      touchStartX = 0;
-      touchStartY = 0;
-
-      if (Math.abs(diffX) > 60 && Math.abs(diffX) > Math.abs(diffY) * 1.4) {
-        const currentIndex = TAB_ORDER.indexOf(activeTab);
-        if (diffX < 0 && currentIndex < TAB_ORDER.length - 1) {
-          selectTab(TAB_ORDER[currentIndex + 1]);
-        } else if (diffX > 0 && currentIndex > 0) {
-          selectTab(TAB_ORDER[currentIndex - 1]);
+    itPanel.addEventListener("touchend", e => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 50) {
+        if (diff < 0 && currentDay < itineraryData.length - 1) {
+          renderItinerary(currentDay + 1);
+        } else if (diff > 0 && currentDay > 0) {
+          renderItinerary(currentDay - 1);
         }
       }
     }, { passive: true });
 
-    // ==================== ITINERARY ACTIONS ====================
-    function toggleStop(stopId) {
-      const day = appState.days.find(d => d.id === Number(activeTab));
-      if (!day) return;
-      const stop = day.stops.find(s => s.id === stopId);
-      if (stop) {
-        stop.done = !stop.done;
-        saveState();
-        renderAll();
-      }
-    }
-
-    function deleteStop(stopId) {
-      const day = appState.days.find(d => d.id === Number(activeTab));
-      if (!day) return;
-      day.stops = day.stops.filter(s => s.id !== stopId);
-      saveState();
-      renderAll();
-    }
-
-    document.querySelectorAll(".cat-btn").forEach(btn => {
+    // Bottom Nav Tabs
+    document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        activeCategory = btn.dataset.cat;
-        document.querySelectorAll(".cat-btn").forEach(b => {
-          b.classList.remove("bg-slate-900", "text-white");
-          b.classList.add("bg-white", "border", "border-slate-200", "text-slate-700");
-        });
-        btn.classList.remove("bg-white", "border", "border-slate-200", "text-slate-700");
-        btn.classList.add("bg-slate-900", "text-white");
-        renderAll();
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
 
-    let noteTimeout;
-    document.getElementById("day-notes").addEventListener("input", (e) => {
-      if (activeTab === "packing") return;
-      appState.notes[Number(activeTab)] = e.target.value;
-      saveState();
-      const badge = document.getElementById("note-saved-badge");
-      badge.classList.remove("opacity-0");
-      clearTimeout(noteTimeout);
-      noteTimeout = setTimeout(() => badge.classList.add("opacity-0"), 1500);
-    });
+    // Checklist with localStorage
+    const STORAGE_KEY = "dublin_2027_checklist";
+    let savedChecks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
 
-    function openAddModal() {
-      document.getElementById("add-modal").classList.remove("hidden");
-      document.getElementById("add-modal").classList.add("flex");
-    }
-    function closeAddModal() {
-      document.getElementById("add-modal").classList.add("hidden");
-      document.getElementById("add-modal").classList.remove("flex");
-    }
+    function renderChecklist() {
+      const container = document.getElementById("checklistContainer");
+      let html = "";
+      let lastGroup = "";
+      let completed = 0;
 
-    document.getElementById("add-stop-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const day = appState.days.find(d => d.id === Number(activeTab));
-      if (!day) return;
-      day.stops.push({
-        id: "custom-" + Date.now(),
-        time: document.getElementById("new-time").value.trim(),
-        category: document.getElementById("new-cat").value,
-        title: document.getElementById("new-title").value.trim(),
-        location: document.getElementById("new-location").value.trim(),
-        cost: Number(document.getElementById("new-cost").value) || 0,
-        booking: document.getElementById("new-booking").value,
-        desc: document.getElementById("new-desc").value.trim() || "Tappa aggiunta manualmente.",
-        done: false
+      checklistItems.forEach((item, idx) => {
+        if (item.group !== lastGroup) {
+          html += `<div class="check-group-title">${item.group}</div>`;
+          lastGroup = item.group;
+        }
+        const isChecked = !!savedChecks[idx];
+        if (isChecked) completed++;
+        html += `
+          <label class="check-item ${isChecked ? "checked" : ""}">
+            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleCheck(${idx})">
+            <span>${item.text}</span>
+          </label>
+        `;
       });
-      day.stops.sort((a, b) => a.time.localeCompare(b.time));
-      saveState();
-      renderAll();
-      e.target.reset();
-      closeAddModal();
-    });
 
-    // ==================== PACKING ACTIONS ====================
-    function togglePackItem(id) {
-      const item = appState.packing.find(p => p.id === id);
-      if (item) {
-        item.done = !item.done;
-        saveState();
-        renderAll();
-      }
+      container.innerHTML = html;
+      document.getElementById("checkCounter").textContent = `${completed} di ${checklistItems.length} completati`;
+      document.getElementById("progressBar").style.width = `${(completed / checklistItems.length) * 100}%`;
     }
 
-    function deletePackItem(id) {
-      appState.packing = appState.packing.filter(p => p.id !== id);
-      saveState();
-      renderAll();
+    function toggleCheck(idx) {
+      savedChecks[idx] = !savedChecks[idx];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedChecks));
+      renderChecklist();
     }
 
-    document.getElementById("add-packing-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const input = document.getElementById("pack-item-input");
-      const cat = document.getElementById("pack-cat-select").value;
-      const text = input.value.trim();
-      if (!text) return;
-      appState.packing.push({
-        id: "pack-" + Date.now(),
-        cat: cat,
-        text: text,
-        done: false
+    function resetChecklist() {
+      savedChecks = {};
+      localStorage.removeItem(STORAGE_KEY);
+      renderChecklist();
+      showToast("Checklist azzerata");
+    }
+
+    // Copy helper
+    function copyText(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(`Copiato: ${text}`);
       });
-      input.value = "";
-      saveState();
-      renderAll();
-    });
-
-    function resetAllData() {
-      if (confirm("Vuoi ripristinare sia l'itinerario che la lista valigia originali?")) {
-        appState = structuredClone(DEFAULT_DATA);
-        saveState();
-        renderAll();
-      }
     }
 
-    // ==================== INSTALL PROMPT ====================
-    let deferredPrompt;
-    const installBtn = document.getElementById("install-pwa-btn");
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      installBtn.classList.remove("hidden");
-      installBtn.classList.add("inline-flex");
-    });
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
 
-    installBtn.addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === "accepted") {
-        installBtn.classList.add("hidden");
-      }
-      deferredPrompt = null;
-    });
-
-    renderAll();
+    renderItinerary(0);
+    renderChecklist();
   </script>
 </body>
 </html>
