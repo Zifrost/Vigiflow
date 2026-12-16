@@ -3,1621 +3,754 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#064e3b" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Dublino 2027 • Travel Companion</title>
+  <title>Gratta e Vinci • Speciale Natale</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Fredoka per un look giocoso e festoso -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Tone.js per effetti sonori leggeri opzionali al completamento -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
   <style>
-    :root {
-      --bg: #f3f6f4;
-      --surface: #ffffff;
-      --surface-alt: #eaf2ee;
-      --primary: #065f46;
-      --primary-dark: #064e3b;
-      --primary-light: #d1fae5;
-      --accent: #d97706;
-      --accent-light: #fef3c7;
-      --text: #111827;
-      --text-muted: #4b5563;
-      --border: #e5e7eb;
-      --shadow: 0 4px 14px rgba(6, 78, 59, 0.08);
-      --radius: 16px;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      margin: 0;
-      padding: 0;
-    }
-
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding-bottom: 84px;
-      overflow-x: hidden;
-    }
-
-    /* Schermata di caricamento prima visita con Gratta e Vinci */
-    #splash-natale {
-      position: fixed;
-      inset: 0;
-      background-color: #ffffff;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 99999;
-      padding: 24px;
-      transition: opacity 0.8s ease, visibility 0.8s ease;
-    }
-
-    #splash-natale.nascosto {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    #splash-natale h1 {
-      color: #111827;
-      font-size: 1.85rem;
-      font-weight: 800;
-      text-align: center;
-      letter-spacing: -0.4px;
-      margin-bottom: 8px;
-      animation: fadeInSplash 0.85s ease-out;
-    }
-
-    .splash-sub {
-      color: #6b7280;
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin-bottom: 22px;
-      text-align: center;
-      animation: fadeInSplash 1s ease-out;
-    }
-
-    /* Contenitore Gratta e Vinci */
-    .scratch-wrapper {
-      position: relative;
-      width: 280px;
-      height: 175px;
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
-      border: 3px solid #e5e7eb;
+      font-family: 'Inter', sans-serif;
+      overscroll-behavior: none;
       user-select: none;
       -webkit-user-select: none;
-      touch-action: none;
-      animation: fadeInSplash 1.1s ease-out;
+      transition: background 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Sfondo rivelato sotto la bandiera */
-    .scratch-reveal {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, #169b62 0%, #ffffff 50%, #ff883e 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      text-align: center;
+    .font-display {
+      font-family: 'Fredoka', 'Inter', sans-serif;
     }
 
-    .scratch-reveal-badge {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(4px);
-      padding: 12px 16px;
-      border-radius: 14px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-    }
-
-    .scratch-reveal-badge .flag-ico {
-      font-size: 2rem;
-      line-height: 1;
-      margin-bottom: 4px;
-    }
-
-    .scratch-reveal-badge strong {
-      display: block;
-      font-size: 1.05rem;
-      color: #064e3b;
-      font-weight: 800;
-    }
-
-    .scratch-reveal-badge span {
-      display: block;
-      font-size: 0.78rem;
-      color: #374151;
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
-    /* Canvas bandiera da grattare */
+    /* Area grattabile: impedisce lo scroll mentre si gratta col dito */
     #scratchCanvas {
-      position: absolute;
+      touch-action: none;
+      cursor: grab;
+      transition: opacity 0.65s ease-out, transform 0.65s ease-out;
+    }
+
+    #scratchCanvas:active {
+      cursor: grabbing;
+    }
+
+    #scratchCanvas.dissolved {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.03);
+    }
+
+    /* Animazione comparsa pulsante e testi finali */
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.92); }
+      70% { opacity: 1; transform: translateY(-3px) scale(1.02); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 2.6s ease-in-out infinite;
+    }
+
+    /* Canvas coriandoli sopra tutto ma non cliccabile */
+    #confettiCanvas {
+      position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
-      cursor: grab;
-      transition: opacity 0.5s ease;
-    }
-
-    #scratchCanvas.cleared {
-      opacity: 0;
       pointer-events: none;
-    }
-
-    .scratch-progress-hint {
-      margin-top: 14px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #065f46;
-      min-height: 22px;
-      text-align: center;
-    }
-
-    @keyframes fadeInSplash {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Header */
-    header {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #fff;
-      padding: 20px 18px 18px;
-      position: sticky;
-      top: 0;
       z-index: 50;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
-    }
-
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
-    .header-title h1 {
-      font-size: 1.35rem;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .header-title p {
-      font-size: 0.82rem;
-      opacity: 0.9;
-      margin-top: 2px;
-    }
-
-    .badge-countdown {
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 6px 10px;
-      border-radius: 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-align: right;
-      backdrop-filter: blur(6px);
-    }
-
-    /* Main container */
-    main {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    .view {
-      display: none;
-      animation: fadeIn 0.22s ease;
-    }
-
-    .view.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Cards */
-    .card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-      border: 1px solid rgba(0, 0, 0, 0.04);
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pill {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      white-space: nowrap;
-    }
-
-    .pill.amber {
-      background: var(--accent-light);
-      color: #92400e;
-    }
-
-    /* Booking Grid */
-    .booking-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .info-box {
-      background: var(--bg);
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .info-box.full {
-      grid-column: 1 / -1;
-    }
-
-    .info-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .info-value {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-top: 2px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .copy-btn {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .copy-btn:active {
-      transform: scale(0.96);
-    }
-
-    .flight-route {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--surface-alt);
-      padding: 12px;
-      border-radius: 12px;
-      margin-top: 8px;
-    }
-
-    .airport {
-      text-align: center;
-    }
-
-    .airport .code {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--primary-dark);
-    }
-
-    .airport .time {
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .airport .city {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-    }
-
-    .flight-line {
-      flex: 1;
-      text-align: center;
-      padding: 0 10px;
-      color: var(--primary);
-      font-size: 0.75rem;
-      font-weight: 700;
-    }
-
-    .flight-line::after {
-      content: "";
-      display: block;
-      height: 2px;
-      background: repeating-linear-gradient(to right, var(--primary) 0, var(--primary) 6px, transparent 6px, transparent 10px);
-      margin-top: 4px;
-    }
-
-    .action-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .btn-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      text-decoration: none;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: var(--surface-alt);
-      color: var(--primary-dark);
-      border: 1px solid #cce3d8;
-    }
-
-    /* Day Selector & Swipe Area */
-    .day-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-      background: var(--surface);
-      padding: 6px;
-      border-radius: 14px;
-      box-shadow: var(--shadow);
-    }
-
-    .day-tab {
-      border: none;
-      background: transparent;
-      padding: 8px 4px;
-      border-radius: 10px;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.2s;
-      color: var(--text-muted);
-    }
-
-    .day-tab.active {
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 2px 8px rgba(6, 95, 70, 0.28);
-    }
-
-    .day-tab .d-num {
-      display: block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-
-    .day-tab .d-date {
-      display: block;
-      font-size: 0.88rem;
-      font-weight: 800;
-      margin-top: 1px;
-    }
-
-    .swipe-hint {
-      text-align: center;
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .swipe-container {
-      touch-action: pan-y;
-      user-select: none;
-    }
-
-    .day-banner {
-      background: linear-gradient(135deg, #065f46, #047857);
-      color: #fff;
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-
-    .day-banner h2 {
-      font-size: 1.15rem;
-      font-weight: 800;
-    }
-
-    .day-banner p {
-      font-size: 0.84rem;
-      opacity: 0.92;
-      margin-top: 4px;
-    }
-
-    /* Timeline */
-    .timeline {
-      position: relative;
-      padding-left: 18px;
-    }
-
-    .timeline::before {
-      content: "";
-      position: absolute;
-      left: 5px;
-      top: 8px;
-      bottom: 8px;
-      width: 2px;
-      background: #cbd5e1;
-    }
-
-    .stop {
-      position: relative;
-      background: var(--surface);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-      border: 1px solid var(--border);
-    }
-
-    .stop::before {
-      content: "";
-      position: absolute;
-      left: -17px;
-      top: 18px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--primary);
-      border: 2px solid #fff;
-      box-shadow: 0 0 0 2px var(--primary);
-    }
-
-    .stop.park::before {
-      background: #16a34a;
-      box-shadow: 0 0 0 2px #16a34a;
-    }
-
-    .stop.food::before {
-      background: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent);
-    }
-
-    .stop-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
-    .stop-time {
-      font-size: 0.76rem;
-      font-weight: 800;
-      color: var(--primary);
-      background: var(--primary-light);
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-
-    .stop.food .stop-time {
-      color: #92400e;
-      background: var(--accent-light);
-    }
-
-    .stop h3 {
-      font-size: 0.98rem;
-      font-weight: 700;
-      margin-top: 4px;
-      color: var(--text);
-    }
-
-    .stop p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .stop-tip {
-      margin-top: 8px;
-      padding: 7px 10px;
-      background: #f8fafc;
-      border-left: 3px solid var(--primary);
-      border-radius: 6px;
-      font-size: 0.79rem;
-      color: #334155;
-    }
-
-    .map-mini {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      margin-top: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--primary);
-      text-decoration: none;
-    }
-
-    /* Checklist */
-    .progress-card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-    }
-
-    .progress-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .progress-bar {
-      height: 10px;
-      background: var(--border);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--primary), #10b981);
-      width: 0%;
-      transition: width 0.25s ease;
-    }
-
-    .add-item-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .add-item-row input {
-      flex: 1;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.88rem;
-      outline: none;
-    }
-
-    .add-item-row input:focus {
-      border-color: var(--primary);
-    }
-
-    .add-item-row button {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 0 14px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
-    .check-group-title {
-      font-size: 0.88rem;
-      font-weight: 800;
-      color: var(--primary-dark);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .check-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 4px;
-      border-bottom: 1px solid #f1f5f9;
-      cursor: pointer;
-    }
-
-    .check-item:last-child {
-      border-bottom: none;
-    }
-
-    .check-item input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--primary);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .check-item span {
-      font-size: 0.9rem;
-      flex: 1;
-      transition: color 0.15s;
-    }
-
-    .check-item.checked span {
-      text-decoration: line-through;
-      color: #9ca3af;
-    }
-
-    .del-custom {
-      background: none;
-      border: none;
-      color: #ef4444;
-      font-size: 1rem;
-      padding: 2px 6px;
-      cursor: pointer;
-    }
-
-    .reset-btn {
-      background: none;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 0.75rem;
-      padding: 4px 9px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    /* Info / Practical Tips */
-    .tip-list li {
-      margin-left: 18px;
-      margin-bottom: 8px;
-      font-size: 0.88rem;
-      color: #374151;
-    }
-
-    /* Bottom Nav */
-    nav.bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #ffffff;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
-      z-index: 60;
-      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
-    }
-
-    .nav-btn {
-      background: none;
-      border: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      cursor: pointer;
-      padding: 4px 12px;
-      border-radius: 10px;
-    }
-
-    .nav-btn.active {
-      color: var(--primary);
-    }
-
-    .nav-btn .ico {
-      font-size: 1.25rem;
-      line-height: 1;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 78px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: #111827;
-      color: #fff;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 100;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col justify-between items-center p-4 sm:p-6 overflow-x-hidden">
 
-<!-- SCHERMATA DI CARICAMENTO PRIMA VISITA CON GRATTA E VINCI -->
-<div id="splash-natale">
-  <h1>Buon Natale Gnetticoz</h1>
-  <p class="splash-sub">Gratta la bandiera per scoprire il regalo 🎁</p>
+  <!-- Canvas Coriandoli per il finale -->
+  <canvas id="confettiCanvas"></canvas>
 
-  <div class="scratch-wrapper">
-    <!-- Contenuto nascosto sotto -->
-    <div class="scratch-reveal">
-      <div class="scratch-reveal-badge">
-        <div class="flag-ico">🇮🇪 ☘️</div>
-        <strong>DESTINAZIONE DUBLINO!</strong>
-        <span>19 – 22 Gennaio 2027</span>
+  <!-- Barra superiore con contatore e indicatore progresso -->
+  <header class="w-full max-w-md flex items-center justify-between pt-1 pb-2 z-10">
+    <button id="prevBtn" aria-label="Scheda precedente"
+      class="w-10 h-10 rounded-full bg-white/85 backdrop-blur-md shadow-md flex items-center justify-center text-gray-800 font-bold text-lg active:scale-90 transition disabled:opacity-30 disabled:pointer-events-none">
+      ←
+    </button>
+
+    <div class="flex flex-col items-center">
+      <span id="counterBadge"
+        class="px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md shadow-sm text-gray-900 font-extrabold text-sm tracking-wide">
+        Scheda 1 / 21
+      </span>
+      <!-- Mini barra di avanzamento generale -->
+      <div class="w-32 h-1.5 bg-black/15 rounded-full mt-2 overflow-hidden">
+        <div id="overallProgress" class="h-full bg-white rounded-full transition-all duration-300" style="width: 4.76%"></div>
       </div>
     </div>
-    <!-- Bandiera irlandese da grattare -->
-    <canvas id="scratchCanvas" width="280" height="175"></canvas>
-  </div>
 
-  <div class="scratch-progress-hint" id="scratchStatus">Passa il dito sulla bandiera...</div>
-</div>
+    <button id="nextHeaderBtn" aria-label="Scheda successiva"
+      class="w-10 h-10 rounded-full bg-white/85 backdrop-blur-md shadow-md flex items-center justify-center text-gray-800 font-bold text-lg active:scale-90 transition opacity-0 pointer-events-none">
+      →
+    </button>
+  </header>
 
-<header>
-  <div class="header-top">
-    <div class="header-title">
-      <h1>☘️ Dublino 2027</h1>
-      <p>19 – 22 Gennaio • Fabio &amp; Serena</p>
+  <!-- Corpo centrale con Card Gratta e Vinci -->
+  <main class="w-full max-w-md flex-1 flex flex-col items-center justify-center my-auto py-2 z-10">
+    
+    <!-- Titolo scheda -->
+    <div class="text-center mb-4 px-2">
+      <span id="cardTag" class="inline-block text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-black/15 text-white mb-2">
+        Biglietto Misterioso
+      </span>
+      <h1 id="cardHeading" class="font-display text-2xl sm:text-3xl font-bold text-white drop-shadow-sm">
+        Gratta e scopri se hai vinto!
+      </h1>
+      <p id="cardSubheading" class="text-white/90 text-xs sm:text-sm font-medium mt-1">
+        Strofina il dito sulla patina argentata
+      </p>
     </div>
-    <div class="badge-countdown" id="countdownBadge">4 Giorni</div>
-  </div>
-</header>
 
-<main>
-  <!-- TAB 1: ITINERARIO (CON SWIPE) -->
-  <section id="view-itinerary" class="view active">
-    <div class="day-tabs" id="dayTabs">
-      <button class="day-tab active" data-day="0">
-        <span class="d-num">Giorno 1</span>
-        <span class="d-date">Mar 19</span>
+    <!-- Contenitore del Gratta e Vinci -->
+    <div id="scratchCardBox"
+      class="relative w-full aspect-[16/10] max-w-[380px] rounded-3xl bg-white shadow-2xl border-4 border-white/90 overflow-hidden">
+      
+      <!-- Contenuto rivelato sotto la patina (Frase ironica O Bandiera Irlanda) -->
+      <div id="revealLayer" class="absolute inset-0 w-full h-full flex items-center justify-center p-5 text-center">
+        <!-- Popolato dinamicamente via JS -->
+      </div>
+
+      <!-- Canvas Grattabile -->
+      <canvas id="scratchCanvas" class="absolute inset-0 w-full h-full block"></canvas>
+    </div>
+
+    <!-- Indicatore % grattata -->
+    <div class="mt-3 flex items-center gap-2 text-white/95 text-xs font-bold bg-black/15 px-3.5 py-1 rounded-full backdrop-blur-sm">
+      <span id="scratchPercentText">Grattato: 0%</span>
+      <span class="opacity-60">•</span>
+      <span id="scratchGoalText">Obiettivo: 30%</span>
+    </div>
+
+    <!-- Area Messaggio Finale (visibile solo nella 21ª scheda al >= 30%) -->
+    <div id="finalCelebrationBox" class="hidden mt-5 text-center px-3">
+      <div class="bg-white/95 backdrop-blur-md rounded-3xl p-5 shadow-2xl border-2 border-emerald-400 animate-pop">
+        <div class="text-3xl mb-1 animate-float">🎄☘️✈️</div>
+        <h2 class="font-display text-2xl sm:text-3xl font-black text-emerald-700 leading-tight tracking-tight">
+          BUON NATALE GNETTIPUZZ!
+        </h2>
+        <p class="mt-2 text-base sm:text-lg font-extrabold text-orange-600 tracking-wide">
+          molto molto molto presto si parte!!!!
+        </p>
+      </div>
+    </div>
+
+    <!-- Pulsante Prossima Scheda (schede 1..20 al >= 30%) -->
+    <div id="nextActionContainer" class="mt-5 min-h-[56px] flex items-center justify-center w-full">
+      <button id="nextCardBtn"
+        class="hidden animate-pop px-7 py-3.5 rounded-2xl bg-gray-900 text-white font-extrabold text-base shadow-xl hover:bg-gray-800 active:scale-95 transition flex items-center gap-2 border-2 border-white/20">
+        <span>Prossima scheda</span>
+        <span class="text-lg">➔</span>
       </button>
-      <button class="day-tab" data-day="1">
-        <span class="d-num">Giorno 2</span>
-        <span class="d-date">Mer 20</span>
-      </button>
-      <button class="day-tab" data-day="2">
-        <span class="d-num">Giorno 3</span>
-        <span class="d-date">Gio 21</span>
-      </button>
-      <button class="day-tab" data-day="3">
-        <span class="d-num">Giorno 4</span>
-        <span class="d-date">Ven 22</span>
-      </button>
     </div>
+  </main>
 
-    <div class="swipe-hint">
-      <span>👈 Scorri a destra o sinistra per cambiare giorno 👉</span>
-    </div>
+  <!-- Footer discreto con hint swipe -->
+  <footer class="w-full max-w-md text-center pb-1 z-10">
+    <p id="footerHint" class="text-white/80 text-xs font-medium">
+      Gratta almeno il 30% per sbloccare la scheda successiva
+    </p>
+  </footer>
 
-    <div class="swipe-container" id="swipeArea">
-      <div id="dayContent"></div>
-    </div>
-  </section>
+  <script>
+    // =========================================================================
+    // DATI DELLE 21 SCHEDE (20 ironiche non vincenti + 21ª sorpresa Irlanda)
+    // =========================================================================
+    const cardsData = [
+      {
+        bg: "linear-gradient(135deg, #ff6b6b 0%, #ee5253 100%)",
+        foil: "silver",
+        emoji: "😅",
+        text: "Ritenta, sarai più fortunato!"
+      },
+      {
+        bg: "linear-gradient(135deg, #48dbfb 0%, #0abde3 100%)",
+        foil: "gold",
+        emoji: "🤗",
+        text: "Hai vinto... un grandissimo abbraccio virtuale!"
+      },
+      {
+        bg: "linear-gradient(135deg, #feca57 0%, #ff9f43 100%)",
+        foil: "silver",
+        emoji: "🙈",
+        text: "Niente da fare, oggi la dea bendata ha gli occhiali da sole!"
+      },
+      {
+        bg: "linear-gradient(135deg, #1dd1a1 0%, #10ac84 100%)",
+        foil: "gold",
+        emoji: "🤏",
+        text: "Quasi! Peccato che con il 'quasi' non ci compri nemmeno un caffè!"
+      },
+      {
+        bg: "linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%)",
+        foil: "silver",
+        emoji: "👀",
+        text: "Riprova! La fortuna è cieca, ma oggi ci vede benissimo!"
+      },
+      {
+        bg: "linear-gradient(135deg, #ff9ff3 0%, #f368e0 100%)",
+        foil: "gold",
+        emoji: "💨",
+        text: "Complimenti! Hai appena vinto una splendida boccata d'aria fresca!"
+      },
+      {
+        bg: "linear-gradient(135deg, #54a0ff 0%, #2e86de 100%)",
+        foil: "silver",
+        emoji: "🧦",
+        text: "Premio sbloccato: un paio di calzini spaiati immaginari!"
+      },
+      {
+        bg: "linear-gradient(135deg, #ff793f 0%, #cd6133 100%)",
+        foil: "gold",
+        emoji: "📉",
+        text: "Saldo vinto: 0,00 €. Ma l'importante è partecipare, giusto?"
+      },
+      {
+        bg: "linear-gradient(135deg, #33d9b2 0%, #218c74 100%)",
+        foil: "silver",
+        emoji: "🍀",
+        text: "Cercavi un quadrifoglio? Qui c'è solo tanta simpatia!"
+      },
+      {
+        bg: "linear-gradient(135deg, #ffb142 0%, #cc8e35 100%)",
+        foil: "gold",
+        emoji: "🎭",
+        text: "Non hai vinto nulla, ma guarda con che stile hai grattato!"
+      },
+      {
+        bg: "linear-gradient(135deg, #cf6a87 0%, #c44569 100%)",
+        foil: "silver",
+        emoji: "🐌",
+        text: "La tua vincita sta arrivando... a dorso di lumaca!"
+      },
+      {
+        bg: "linear-gradient(135deg, #786fa6 0%, #574b90 100%)",
+        foil: "gold",
+        emoji: "🔮",
+        text: "La sfera di cristallo dice: 'Passa alla prossima scheda, fidati'!"
+      },
+      {
+        bg: "linear-gradient(135deg, #3dc1d3 0%, #303952 100%)",
+        foil: "silver",
+        emoji: "🍪",
+        text: "Hai vinto un biscotto della fortuna... senza bigliettino dentro!"
+      },
+      {
+        bg: "linear-gradient(135deg, #f8a5c2 0%, #f78fb3 100%)",
+        foil: "gold",
+        emoji: "🏆",
+        text: "Primo premio per l'impegno nel grattare! Soldi? Zero!"
+      },
+      {
+        bg: "linear-gradient(135deg, #63cdda 0%, #3dc1d3 100%)",
+        foil: "silver",
+        emoji: "🧊",
+        text: "Acqua, acquissima! Qui non si vince nemmeno un cioccolatino!"
+      },
+      {
+        bg: "linear-gradient(135deg, #ea8685 0%, #e66767 100%)",
+        foil: "gold",
+        emoji: "🎪",
+        text: "Sorpresa! Non c'è nessuna sorpresa. Avanti un altro!"
+      },
+      {
+        bg: "linear-gradient(135deg, #778beb 0%, #546de5 100%)",
+        foil: "silver",
+        emoji: "🔋",
+        text: "Hai consumato polpastrello per niente. Ricarica e riprova!"
+      },
+      {
+        bg: "linear-gradient(135deg, #f5cd79 0%, #f19066 100%)",
+        foil: "gold",
+        emoji: "🎅",
+        text: "Babbo Natale ha controllato la lista: qui dice 'ritenta'!"
+      },
+      {
+        bg: "linear-gradient(135deg, #2bcbba 0%, #0fb9b1 100%)",
+        foil: "silver",
+        emoji: "🕵️",
+        text: "Abbiamo cercato il premio ovunque, ma era in ferie!"
+      },
+      {
+        bg: "linear-gradient(135deg, #fd9644 0%, #fa8231 100%)",
+        foil: "gold",
+        emoji: "🥁",
+        text: "Rullo di tamburi... nulla! Però la prossima è la 21ª..."
+      },
+      // 21ª SCHEDA FINALE: BANDIERA IRLANDA
+      {
+        bg: "linear-gradient(135deg, #065f46 0%, #047857 50%, #d97706 100%)",
+        foil: "festive",
+        isFinal: true
+      }
+    ];
 
-  <!-- TAB 2: PRENOTAZIONI -->
-  <section id="view-bookings" class="view">
-    <!-- VOLI -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">✈️ Voli Ryanair</div>
-        <span class="pill">Confermato</span>
-      </div>
+    // =========================================================================
+    // STATO APPLICAZIONE
+    // =========================================================================
+    let currentIndex = 0;
+    const unlockedCards = new Array(cardsData.length).fill(false);
+    let isDrawing = false;
+    let lastPoint = null;
+    let strokeCounter = 0;
+    let audioInitialized = false;
 
-      <div class="booking-grid">
-        <div class="info-box">
-          <div class="info-label">Codice Prenotazione</div>
-          <div class="info-value">
-            <span>GB86YH</span>
-            <button class="copy-btn" onclick="copyText('GB86YH')">Copia</button>
-          </div>
-        </div>
-        <div class="info-box">
-          <div class="info-label">Tariffa &amp; Bagagli</div>
-          <div class="info-value" style="font-size:0.8rem;">Priorità + 2 bagagli</div>
-        </div>
-      </div>
+    // Riferimenti DOM
+    const bodyEl = document.body;
+    const counterBadge = document.getElementById("counterBadge");
+    const overallProgress = document.getElementById("overallProgress");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextHeaderBtn = document.getElementById("nextHeaderBtn");
+    const cardTag = document.getElementById("cardTag");
+    const cardHeading = document.getElementById("cardHeading");
+    const cardSubheading = document.getElementById("cardSubheading");
+    const revealLayer = document.getElementById("revealLayer");
+    const scratchCanvas = document.getElementById("scratchCanvas");
+    const ctx = scratchCanvas.getContext("2d", { willReadFrequently: true });
+    const scratchPercentText = document.getElementById("scratchPercentText");
+    const nextCardBtn = document.getElementById("nextCardBtn");
+    const finalCelebrationBox = document.getElementById("finalCelebrationBox");
+    const footerHint = document.getElementById("footerHint");
 
-      <div class="flight-route">
-        <div class="airport">
-          <div class="code">BGY</div>
-          <div class="time">10:20</div>
-          <div class="city">Bergamo (19 Gen)</div>
-        </div>
-        <div class="flight-line">FR4037 • 2h 35m</div>
-        <div class="airport">
-          <div class="code">DUB</div>
-          <div class="time">11:55</div>
-          <div class="city">Dublino T1</div>
-        </div>
-      </div>
+    // =========================================================================
+    // EFFETTI SONORI LEGGERI CON TONE.JS (Nessun URL esterno)
+    // =========================================================================
+    function playUnlockSound(isFinal) {
+      try {
+        if (typeof Tone === "undefined") return;
+        if (!audioInitialized) {
+          Tone.start();
+          audioInitialized = true;
+        }
+        const synth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: "triangle" },
+          envelope: { attack: 0.02, decay: 0.2, sustain: 0.1, release: 0.6 }
+        }).toDestination();
+        synth.volume.value = -10;
 
-      <div class="flight-route">
-        <div class="airport">
-          <div class="code">DUB</div>
-          <div class="time">18:25</div>
-          <div class="city">Dublino (22 Gen)</div>
-        </div>
-        <div class="flight-line">FR4844 • 2h 30m</div>
-        <div class="airport">
-          <div class="code">BGY</div>
-          <div class="time">21:55</div>
-          <div class="city">Bergamo</div>
-        </div>
-      </div>
-
-      <div class="booking-grid" style="margin-top:10px;">
-        <div class="info-box full">
-          <div class="info-label">Passeggeri (Totale pagato: € 281,98)</div>
-          <div class="info-value" style="font-size:0.85rem; font-weight:600;">
-            Fabio Caselli • Serena Costamagna Lazzarini
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- HOTEL -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">🏨 Staycity Aparthotels Dublin Castle</div>
-        <span class="pill amber">3 Notti</span>
-      </div>
-
-      <div class="booking-grid">
-        <div class="info-box">
-          <div class="info-label">N° Prenotazione</div>
-          <div class="info-value">
-            <span>6648205098</span>
-            <button class="copy-btn" onclick="copyText('6648205098')">Copia</button>
-          </div>
-        </div>
-        <div class="info-box">
-          <div class="info-label">Codice PIN</div>
-          <div class="info-value">
-            <span>6997</span>
-            <button class="copy-btn" onclick="copyText('6997')">Copia</button>
-          </div>
-        </div>
-        <div class="info-box">
-          <div class="info-label">Check-in</div>
-          <div class="info-value">Mar 19 Gen • 15:00</div>
-        </div>
-        <div class="info-box">
-          <div class="info-label">Check-out</div>
-          <div class="info-value">Ven 22 Gen • 11:00</div>
-        </div>
-        <div class="info-box full">
-          <div class="info-label">Indirizzo &amp; Contatti</div>
-          <div class="info-value" style="font-size:0.85rem;">
-            Chancery Lane, Dublin 8 • Tel: +353 1 919 8003
-          </div>
-        </div>
-        <div class="info-box full">
-          <div class="info-label">Alloggio &amp; Note</div>
-          <div class="info-value" style="font-size:0.83rem; font-weight:500; color:var(--text-muted);">
-            Monolocale (pagato € 218,16). Struttura Cashless (solo carte). Deposito bagagli gratuito pre check-in e post check-out.
-          </div>
-        </div>
-      </div>
-
-      <div class="action-links">
-        <a class="btn-link" href="https://maps.google.com/?q=Staycity+Aparthotels+Dublin+Castle+Chancery+Lane" target="_blank">📍 Apri su Maps</a>
-        <a class="btn-link" href="tel:+35319198003">📞 Chiama Reception</a>
-      </div>
-    </div>
-
-    <!-- TRASFERIMENTI AEROPORTO -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">🚌 Transfer Aeroporto ↔ Hotel</div>
-        <span class="pill">Info Rapide</span>
-      </div>
-      <ul class="tip-list">
-        <li><strong>Dublin Express (Linea 782):</strong> Parte fuori dal Terminal 1, scendi a <em>Wellington Quay</em> o <em>Usher's Quay</em> (7-10 min a piedi da Chancery Lane). Circa 8-10€ a tratta (A/R scontato).</li>
-        <li><strong>Bus Urbano TFI (Linea 16):</strong> Molto economico (~2,60€ con Leap Card o monete esatte), ferma vicino a Dame Street / George's Street.</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- TAB 3: CHECKLIST VALIGIA -->
-  <section id="view-packing" class="view">
-    <div class="progress-card">
-      <div class="progress-top">
-        <div>
-          <strong style="font-size:1rem; color:var(--primary-dark);">🎒 Stato Valigia</strong>
-          <div style="font-size:0.78rem; color:var(--text-muted);" id="progressText">0 di 0 pronti</div>
-        </div>
-        <button class="reset-btn" onclick="resetChecklist()">Azzera spunte</button>
-      </div>
-      <div class="progress-bar">
-        <div class="progress-fill" id="progressFill"></div>
-      </div>
-
-      <div class="add-item-row">
-        <input type="text" id="newItemInput" placeholder="Aggiungi oggetto extra..." onkeypress="if(event.key==='Enter') addCustomItem()" />
-        <button onclick="addCustomItem()">+ Aggiungi</button>
-      </div>
-    </div>
-
-    <div id="checklistContainer"></div>
-  </section>
-
-  <!-- TAB 4: INFO UTILI -->
-  <section id="view-info" class="view">
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">🔌 Info Pratiche Irlanda</div>
-        <span class="pill">Gennaio</span>
-      </div>
-      <ul class="tip-list">
-        <li><strong>Prese elettriche:</strong> Tipo G (inglese a 3 lamelle rettangolari, 230V). Indispensabile adattatore UK/Irlanda.</li>
-        <li><strong>Clima a Gennaio:</strong> Temperature tra 3°C e 8°C, vento umido e pioggerella frequente ("soft rain"). Vestiti a cipolla + giacca antivento/impermeabile.</li>
-        <li><strong>Pagamenti:</strong> Euro (€). Carte contactless accettate ovunque (incluso Staycity che è 100% cashless).</li>
-        <li><strong>Fuso Orario:</strong> -1 ora rispetto all'Italia (es. 12:00 in Italia = 11:00 a Dublino).</li>
-        <li><strong>Bagaglio Ryanair:</strong> Hai <em>Priorità e 2 bagagli a mano</em>: 1 trolley cabina (max 10 kg, 55×40×20 cm) + 1 zaino piccolo (40×20×25 cm). Liquidi max 100 ml in busta trasparente da 1L.</li>
-      </ul>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">🍺 Cibo &amp; Pub Tipici da Provare</div>
-      </div>
-      <ul class="tip-list">
-        <li><strong>Irish Stew:</strong> Stufato tradizionale di agnello o manzo con patate, carote e cipolle.</li>
-        <li><strong>Fish &amp; Chips:</strong> Merluzzo fritto pastellato con patatine spesse (iconico da <em>Leo Burdock</em>, a 3 minuti a piedi dal tuo hotel!).</li>
-        <li><strong>Full Irish Breakfast:</strong> Uova, bacon, salsicce, black &amp; white pudding, fagioli e soda bread.</li>
-        <li><strong>Pub Storici (non turistici):</strong> <em>The Brazen Head</em> (il più antico d'Irlanda, 1198), <em>The Long Hall</em>, <em>O'Donoghue's</em> (musica tradizionale dal vivo), <em>The Stag's Head</em>.</li>
-      </ul>
-    </div>
-  </section>
-</main>
-
-<nav class="bottom-nav">
-  <button class="nav-btn active" data-target="view-itinerary">
-    <span class="ico">🗺️</span>
-    <span>Itinerario</span>
-  </button>
-  <button class="nav-btn" data-target="view-bookings">
-    <span class="ico">🎫</span>
-    <span>Prenotazioni</span>
-  </button>
-  <button class="nav-btn" data-target="view-packing">
-    <span class="ico">🧳</span>
-    <span>Valigia</span>
-  </button>
-  <button class="nav-btn" data-target="view-info">
-    <span class="ico">💡</span>
-    <span>Info Utili</span>
-  </button>
-</nav>
-
-<div class="toast" id="toast">Copiato negli appunti!</div>
-
-<script>
-  // --- GESTIONE SCHERMATA BIANCA PRIMA VISITA + GRATTA E VINCI BANDIERA ---
-  (function() {
-    const chiaveVisita = "dublin_gnetticoz_natale_scratch_v1";
-    const splash = document.getElementById("splash-natale");
-
-    if (localStorage.getItem(chiaveVisita)) {
-      splash.remove();
-      return;
+        const now = Tone.now();
+        if (isFinal) {
+          // Fanfara natalizia festosa
+          synth.triggerAttackRelease(["C5", "E5", "G5"], "8n", now);
+          synth.triggerAttackRelease(["D5", "F#5", "A5"], "8n", now + 0.15);
+          synth.triggerAttackRelease(["E5", "G#5", "B5"], "8n", now + 0.30);
+          synth.triggerAttackRelease(["C6", "E6", "G6"], "2n", now + 0.45);
+        } else {
+          // Suono simpatico "wah-wah" / boing leggero
+          synth.triggerAttackRelease("E4", "16n", now);
+          synth.triggerAttackRelease("C4", "8n", now + 0.1);
+        }
+      } catch (err) {
+        // Ignora silenziosamente se l'audio è bloccato dal browser
+      }
     }
 
-    splash.style.display = "flex";
-    document.body.style.overflow = "hidden";
+    // =========================================================================
+    // DISEGNO DELLA PATINA GRATTABILE REALISTICA SU CANVAS
+    // =========================================================================
+    function setupScratchCanvas(card) {
+      const rect = scratchCanvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      scratchCanvas.width = rect.width * dpr;
+      scratchCanvas.height = rect.height * dpr;
 
-    const canvas = document.getElementById("scratchCanvas");
-    const ctx = canvas.getContext("2d");
-    const statusText = document.getElementById("scratchStatus");
+      ctx.save();
+      ctx.scale(dpr, dpr);
 
-    // Disegna la bandiera dell'Irlanda sul canvas (Verde, Bianco, Arancione)
-    const w = canvas.width;
-    const h = canvas.height;
-    const stripeW = w / 3;
+      const w = rect.width;
+      const h = rect.height;
 
-    ctx.fillStyle = "#169b62"; // Verde Irlanda
-    ctx.fillRect(0, 0, stripeW, h);
+      // Reset stato dissolvenza
+      scratchCanvas.classList.remove("dissolved");
+      ctx.globalCompositeOperation = "source-over";
 
-    ctx.fillStyle = "#ffffff"; // Bianco
-    ctx.fillRect(stripeW, 0, stripeW, h);
+      // Gradiente metallico argentato, dorato o festivo
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      if (card.foil === "gold") {
+        grad.addColorStop(0, "#d4af37");
+        grad.addColorStop(0.3, "#f7ef8a");
+        grad.addColorStop(0.6, "#c5a028");
+        grad.addColorStop(1, "#ede070");
+      } else if (card.foil === "festive") {
+        grad.addColorStop(0, "#b8c6db");
+        grad.addColorStop(0.35, "#f5f7fa");
+        grad.addColorStop(0.7, "#9ba8b8");
+        grad.addColorStop(1, "#e2e8f0");
+      } else {
+        grad.addColorStop(0, "#94a3b8");
+        grad.addColorStop(0.3, "#e2e8f0");
+        grad.addColorStop(0.6, "#cbd5e1");
+        grad.addColorStop(1, "#94a3b8");
+      }
 
-    ctx.fillStyle = "#ff883e"; // Arancione Irlanda
-    ctx.fillRect(stripeW * 2, 0, stripeW, h);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
 
-    // Leggera trama/ombra per renderla tattile
-    ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
-    ctx.font = "bold 14px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("GRATTA QUI", w / 2, h / 2 + 5);
+      // Texture puntinata metallica per effetto Gratta e Vinci autentico
+      ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+      for (let i = 0; i < 450; i++) {
+        const rx = Math.random() * w;
+        const ry = Math.random() * h;
+        ctx.fillRect(rx, ry, 2, 2);
+      }
 
-    let isDrawing = false;
-    let isCompleted = false;
-    let lastPos = null;
-    let strokeCount = 0;
+      ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+      for (let i = 0; i < 350; i++) {
+        const rx = Math.random() * w;
+        const ry = Math.random() * h;
+        ctx.fillRect(rx, ry, 1.5, 1.5);
+      }
 
-    function getCoords(e) {
-      const rect = canvas.getBoundingClientRect();
+      // Cornice tratteggiata interna
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 6]);
+      ctx.strokeRect(12, 12, w - 24, h - 24);
+      ctx.setLineDash([]);
+
+      // Testo invito sulla patina
+      ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
+      ctx.font = "800 18px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(card.isFinal ? "✨ GRATTA LA SORPRESA ✨" : "🪙 GRATTA QUI 🪙", w / 2, h / 2 - 8);
+
+      ctx.font = "600 12px Inter, sans-serif";
+      ctx.fillStyle = "rgba(15, 23, 42, 0.5)";
+      ctx.fillText("Strofina per scoprire", w / 2, h / 2 + 16);
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // RENDER DELLA SCHEDA CORRENTE
+    // =========================================================================
+    function renderCard(index) {
+      currentIndex = index;
+      const card = cardsData[index];
+      const total = cardsData.length;
+
+      // Aggiorna sfondo e UI
+      bodyEl.style.background = card.bg;
+      counterBadge.textContent = `Scheda ${index + 1} / ${total}`;
+      overallProgress.style.width = `${((index + 1) / total) * 100}%`;
+
+      // Pulsanti header
+      prevBtn.disabled = index === 0;
+      if (unlockedCards[index] && index < total - 1) {
+        nextHeaderBtn.classList.remove("opacity-0", "pointer-events-none");
+      } else {
+        nextHeaderBtn.classList.add("opacity-0", "pointer-events-none");
+      }
+
+      // Titoli
+      if (card.isFinal) {
+        cardTag.textContent = "🎄 Gran Finale • Scheda 21 🎄";
+        cardHeading.textContent = "L'ultima scheda... quella buona!";
+        cardSubheading.textContent = "Gratta la patina e scopri cosa ti aspetta";
+        footerHint.textContent = "Gratta al 30% per rivelare la sorpresa finale!";
+      } else {
+        cardTag.textContent = `Tentativo #${index + 1}`;
+        cardHeading.textContent = "Gratta e scopri se hai vinto!";
+        cardSubheading.textContent = "Strofina il dito sulla patina argentata";
+        footerHint.textContent = "Gratta almeno il 30% per passare alla prossima scheda";
+      }
+
+      // Contenuto nascosto sotto la patina
+      if (card.isFinal) {
+        // Bandiera dell'Irlanda (Verde #169B62, Bianco #FFFFFF, Arancione #FF883E)
+        revealLayer.className = "absolute inset-0 w-full h-full grid grid-cols-3 p-0";
+        revealLayer.innerHTML = `
+          <div class="h-full w-full" style="background-color: #169B62;"></div>
+          <div class="h-full w-full bg-white flex items-center justify-center">
+            <span class="text-3xl sm:text-4xl opacity-90">☘️</span>
+          </div>
+          <div class="h-full w-full" style="background-color: #FF883E;"></div>
+        `;
+      } else {
+        revealLayer.className = "absolute inset-0 w-full h-full flex flex-col items-center justify-center p-5 text-center bg-gradient-to-br from-gray-50 to-gray-100";
+        revealLayer.innerHTML = `
+          <div class="text-4xl sm:text-5xl mb-2">${card.emoji}</div>
+          <p class="font-display text-lg sm:text-xl font-bold text-gray-800 leading-snug max-w-[290px]">
+            ${card.text}
+          </p>
+        `;
+      }
+
+      // Reset visibilità pulsanti e box finale
+      nextCardBtn.classList.add("hidden");
+      finalCelebrationBox.classList.add("hidden");
+      stopConfetti();
+
+      // Prepara canvas
+      setupScratchCanvas(card);
+
+      // Se la scheda era già stata completata in precedenza (tornando indietro con le frecce)
+      if (unlockedCards[index]) {
+        scratchPercentText.textContent = "Grattato: 100%";
+        if (card.isFinal) {
+          scratchCanvas.classList.add("dissolved");
+          finalCelebrationBox.classList.remove("hidden");
+          startConfetti();
+        } else {
+          nextCardBtn.classList.remove("hidden");
+        }
+      } else {
+        scratchPercentText.textContent = "Grattato: 0%";
+      }
+    }
+
+    // =========================================================================
+    // LOGICA DI GRATTATURA (TOUCH & MOUSE) + CALCOLO PERCENTUALE
+    // =========================================================================
+    function getPointerPos(e) {
+      const rect = scratchCanvas.getBoundingClientRect();
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
       return {
-        x: ((clientX - rect.left) / rect.width) * w,
-        y: ((clientY - rect.top) / rect.height) * h
+        x: clientX - rect.left,
+        y: clientY - rect.top
       };
     }
 
-    function scratch(pos) {
-      if (isCompleted) return;
+    function scratchAt(pos) {
+      const rect = scratchCanvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
       ctx.globalCompositeOperation = "destination-out";
-      ctx.lineWidth = 34;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
+      // Pennello ampio e comodo su smartphone
+      ctx.lineWidth = Math.max(34, rect.width * 0.11);
 
       ctx.beginPath();
-      if (lastPos) {
-        ctx.moveTo(lastPos.x, lastPos.y);
+      if (lastPoint) {
+        ctx.moveTo(lastPoint.x, lastPoint.y);
       } else {
         ctx.moveTo(pos.x, pos.y);
       }
       ctx.lineTo(pos.x, pos.y);
       ctx.stroke();
-      lastPos = pos;
+      ctx.restore();
 
-      strokeCount++;
-      if (strokeCount % 8 === 0) {
-        checkProgress();
+      lastPoint = pos;
+      strokeCounter++;
+
+      // Calcola la percentuale ogni 6 movimenti per mantenere 60fps fluidissimi
+      if (strokeCounter % 6 === 0) {
+        evaluateScratchPercentage();
       }
     }
 
-    function checkProgress() {
-      if (isCompleted) return;
+    function evaluateScratchPercentage() {
+      const w = scratchCanvas.width;
+      const h = scratchCanvas.height;
+      if (!w || !h) return;
+
       const imgData = ctx.getImageData(0, 0, w, h).data;
-      let transparentPixels = 0;
-      const totalPixels = imgData.length / 4;
+      let cleared = 0;
+      let sampled = 0;
 
-      // Campiona 1 pixel ogni 4 per velocità su mobile
-      for (let i = 3; i < imgData.length; i += 16) {
-        if (imgData[i] < 128) transparentPixels++;
+      // Campionamento veloce ogni 16 pixel
+      for (let i = 3; i < imgData.length; i += 64) {
+        sampled++;
+        if (imgData[i] < 128) {
+          cleared++;
+        }
       }
 
-      const percent = (transparentPixels / (totalPixels / 4)) * 100;
+      const percent = Math.min(100, Math.round((cleared / sampled) * 100));
+      scratchPercentText.textContent = `Grattato: ${percent}%`;
 
-      if (percent > 20 && percent <= 62) {
-        statusText.textContent = `Continua a grattare... (${Math.min(99, Math.round((percent / 62) * 100))}%)`;
-      }
+      // Soglia del 30% raggiunta!
+      if (percent >= 30 && !unlockedCards[currentIndex]) {
+        unlockedCards[currentIndex] = true;
+        const isFinal = !!cardsData[currentIndex].isFinal;
 
-      // Al 62% completa automaticamente l'apertura
-      if (percent > 62) {
-        isCompleted = true;
-        localStorage.setItem(chiaveVisita, "true");
-        canvas.classList.add("cleared");
-        statusText.textContent = "🎉 Evviva! Apertura guida in corso...";
+        playUnlockSound(isFinal);
 
-        setTimeout(() => {
-          splash.classList.add("nascosto");
-          document.body.style.overflow = "";
-          setTimeout(() => splash.remove(), 800);
-        }, 1200);
+        if (isFinal) {
+          // Dissolve fluidamente la patina restante per mostrare tutta la bandiera dell'Irlanda
+          scratchCanvas.classList.add("dissolved");
+          scratchPercentText.textContent = "Grattato: 100% 🎉";
+          finalCelebrationBox.classList.remove("hidden");
+          footerHint.textContent = "🇮🇪 Valigie pronte! Buon Natale!";
+          startConfetti();
+        } else {
+          nextCardBtn.classList.remove("hidden");
+          nextHeaderBtn.classList.remove("opacity-0", "pointer-events-none");
+        }
       }
     }
 
-    // Eventi Touch (Smartphone)
-    canvas.addEventListener("touchstart", e => {
+    // Eventi Touch
+    scratchCanvas.addEventListener("touchstart", (e) => {
+      e.preventDefault();
       isDrawing = true;
-      lastPos = getCoords(e);
-      scratch(lastPos);
-    }, { passive: true });
+      lastPoint = getPointerPos(e);
+      scratchAt(lastPoint);
+    }, { passive: false });
 
-    canvas.addEventListener("touchmove", e => {
+    scratchCanvas.addEventListener("touchmove", (e) => {
+      e.preventDefault();
       if (!isDrawing) return;
-      scratch(getCoords(e));
-    }, { passive: true });
+      scratchAt(getPointerPos(e));
+    }, { passive: false });
 
-    canvas.addEventListener("touchend", () => {
-      isDrawing = false;
-      lastPos = null;
-      checkProgress();
+    scratchCanvas.addEventListener("touchend", () => {
+      if (isDrawing) {
+        isDrawing = false;
+        lastPoint = null;
+        evaluateScratchPercentage();
+      }
     });
 
-    // Eventi Mouse (PC)
-    canvas.addEventListener("mousedown", e => {
+    // Eventi Mouse
+    scratchCanvas.addEventListener("mousedown", (e) => {
       isDrawing = true;
-      lastPos = getCoords(e);
-      scratch(lastPos);
+      lastPoint = getPointerPos(e);
+      scratchAt(lastPoint);
     });
 
-    window.addEventListener("mousemove", e => {
+    window.addEventListener("mousemove", (e) => {
       if (!isDrawing) return;
-      scratch(getCoords(e));
+      scratchAt(getPointerPos(e));
     });
 
     window.addEventListener("mouseup", () => {
       if (isDrawing) {
         isDrawing = false;
-        lastPos = null;
-        checkProgress();
+        lastPoint = null;
+        evaluateScratchPercentage();
       }
     });
-  })();
 
-  // --- DATI ITINERARIO ---
-  const itineraryData = [
-    {
-      dayLabel: "Giorno 1 • Martedì 19 Gennaio",
-      subtitle: "Arrivo, Cuore Medievale & Atmosfera Pub",
-      stops: [
-        {
-          time: "11:55",
-          type: "default",
-          title: "Atterraggio a Dublino (DUB) & Transfer",
-          desc: "Controllo documenti e trasferimento verso il centro con Dublin Express (linea 782) o Bus 16.",
-          tip: "Lascia i bagagli al deposito gratuito di Staycity (Chancery Lane) se arrivi prima delle 15:00.",
-          map: "https://maps.google.com/?q=Staycity+Aparthotels+Dublin+Castle"
-        },
-        {
-          time: "14:00",
-          type: "food",
-          title: "Pranzo veloce da Leo Burdock",
-          desc: "Storica friggitoria dublinese dal 1913 a pochi passi dal Castello, celebre per il Fish & Chips.",
-          tip: "Ottimo per mangiare qualcosa di caldo appena arrivati senza perdere tempo.",
-          map: "https://maps.google.com/?q=Leo+Burdock+Werburgh+Street+Dublin"
-        },
-        {
-          time: "15:15",
-          type: "default",
-          title: "Check-in & Castello di Dublino (Dublin Castle)",
-          desc: "Presa possesso del monolocale a Chancery Lane e visita ai cortili, ai giardini Dubh Linn e agli Appartamenti di Stato.",
-          tip: "Il Castello è letteralmente dietro l'angolo rispetto al tuo hotel.",
-          map: "https://maps.google.com/?q=Dublin+Castle"
-        },
-        {
-          time: "17:00",
-          type: "default",
-          title: "Cattedrale di San Patrizio & Christ Church",
-          desc: "Passeggiata tra le due imponenti cattedrali gotiche di Dublino e i giardini adiacenti.",
-          tip: "Ammirale illuminate al crepuscolo: l'atmosfera medievale è suggestiva.",
-          map: "https://maps.google.com/?q=St+Patrick's+Cathedral+Dublin"
-        },
-        {
-          time: "19:30",
-          type: "food",
-          title: "Temple Bar (passeggiata) & Cena al Pub",
-          desc: "Foto di rito davanti all'iconico Temple Bar, poi cena e musica live in un pub tradizionale.",
-          tip: "Evita di cenare nei locali più turistici di Temple Bar: spostati verso Dame Street o The Stag's Head.",
-          map: "https://maps.google.com/?q=The+Stag's+Head+Dublin"
-        }
-      ]
-    },
-    {
-      dayLabel: "Giorno 2 • Mercoledì 20 Gennaio",
-      subtitle: "Il Grande Parco della Città, Storia & Guinness",
-      stops: [
-        {
-          time: "09:30",
-          type: "park",
-          title: "Phoenix Park & I Cervi Selvatici",
-          desc: "Uno dei parchi recintati più grandi d'Europa (oltre 700 ettari). Passeggiata lungo Chesterfield Avenue fino al Papal Cross e al Monumento a Wellington.",
-          tip: "Cerca i branchi di daini selvatici che vivono liberi nei prati vicino al Papal Cross e all'Ashtown Castle!",
-          map: "https://maps.google.com/?q=Phoenix+Park+Papal+Cross+Dublin"
-        },
-        {
-          time: "13:00",
-          type: "food",
-          title: "Pranzo al The Brazen Head (1198)",
-          desc: "Il pub più antico d'Irlanda, situato lungo il fiume Liffey tra Phoenix Park e il centro.",
-          tip: "Prova l'Irish Stew (stufato irlandese) accompagnato da pane nero imburrato.",
-          map: "https://maps.google.com/?q=The+Brazen+Head+Dublin"
-        },
-        {
-          time: "15:00",
-          type: "default",
-          title: "Guinness Storehouse (Liberties)",
-          desc: "Tour interattivo di 7 piani sulla storia della birra simbolo d'Irlanda, fino al Gravity Bar panoramico a 360° sulla città.",
-          tip: "Prenota il biglietto online in anticipo per assicurarti l'orario e saltare la fila.",
-          map: "https://maps.google.com/?q=Guinness+Storehouse+Dublin"
-        },
-        {
-          time: "18:30",
-          type: "default",
-          title: "Passeggiata lungo il Liffey & Ha'penny Bridge",
-          desc: "Rientro verso il centro attraversando il celebre ponte pedonale in ghisa del 1816 illuminato.",
-          tip: "Ottimo punto panoramico per foto serali sul fiume.",
-          map: "https://maps.google.com/?q=Ha'penny+Bridge+Dublin"
-        },
-        {
-          time: "20:00",
-          type: "food",
-          title: "Cena in zona Drury Street / South William Street",
-          desc: "Quartiere creativo pieno di bistrot, pub storici (The Long Hall) e ristoranti moderni.",
-          tip: "Zona molto frequentata dai dublinesi.",
-          map: "https://maps.google.com/?q=The+Long+Hall+Dublin"
-        }
-      ]
-    },
-    {
-      dayLabel: "Giorno 3 • Giovedì 21 Gennaio",
-      subtitle: "Cultura, Libri Antichi, Parchi Vittoriani & Shopping",
-      stops: [
-        {
-          time: "09:30",
-          type: "default",
-          title: "Trinity College & Book of Kells (Long Room)",
-          desc: "Visita alla più antica università d'Irlanda, al manoscritto miniato del IX secolo e alla spettacolare biblioteca Long Room.",
-          tip: "Prenota lo slot delle 09:30 per goderti la biblioteca con meno folla.",
-          map: "https://maps.google.com/?q=Trinity+College+Dublin"
-        },
-        {
-          time: "11:30",
-          type: "default",
-          title: "Statua di Molly Malone & Grafton Street",
-          desc: "Saluto alla celebre statua in Suffolk Street e passeggiata lungo Grafton Street tra artisti di strada e negozi storici.",
-          tip: "Fermati a vedere l'elegante galleria commerciale vittoriana Powerscourt Townhouse Centre.",
-          map: "https://maps.google.com/?q=Grafton+Street+Dublin"
-        },
-        {
-          time: "13:00",
-          type: "park",
-          title: "St. Stephen's Green & Merrion Square",
-          desc: "Relax nel raffinato parco vittoriano al termine di Grafton Street (laghetti, ponti in pietra e cigni), proseguendo poi verso le porte colorate georgiane e la statua di Oscar Wilde.",
-          tip: "Perfetto per una pausa nel verde in pieno centro.",
-          map: "https://maps.google.com/?q=St+Stephen's+Green+Dublin"
-        },
-        {
-          time: "15:30",
-          type: "default",
-          title: "National Museum of Ireland (Archaeology)",
-          desc: "Ingresso gratuito. Custodisce i famosi tesori celtici in oro e i misteriosi corpi delle torbiere.",
-          tip: "Si trova in Kildare Street, a 3 minuti da St. Stephen's Green.",
-          map: "https://maps.google.com/?q=National+Museum+of+Ireland+Archaeology"
-        },
-        {
-          time: "19:30",
-          type: "food",
-          title: "Serata di Musica Tradizionale da O'Donoghue's",
-          desc: "Uno dei templi della musica folk irlandese dal vivo vicino a Merrion Row.",
-          tip: "Arriva presto per trovare posto vicino ai musicisti.",
-          map: "https://maps.google.com/?q=O'Donoghue's+Pub+Merrion+Row+Dublin"
-        }
-      ]
-    },
-    {
-      dayLabel: "Giorno 4 • Venerdì 22 Gennaio",
-      subtitle: "O'Connell Street, Spire & Rientro in Italia",
-      stops: [
-        {
-          time: "10:00",
-          type: "default",
-          title: "Check-out & Deposito Bagagli",
-          desc: "Lascia l'appartamento entro le 11:00 e deposita i trolley alla reception di Staycity.",
-          tip: "Controlla di non dimenticare adattatori, caricabatterie e documenti.",
-          map: "https://maps.google.com/?q=Staycity+Aparthotels+Dublin+Castle"
-        },
-        {
-          time: "11:00",
-          type: "default",
-          title: "O'Connell Street, The Spire & GPO",
-          desc: "Attraversa O'Connell Bridge per vedere il monumento The Spire, lo storico General Post Office (simbolo della Rivolta del 1916) e Henry Street.",
-          tip: "Ultimi acquisti di souvenir (maglioni in lana Aran, cioccolata Butlers, tè Barry's).",
-          map: "https://maps.google.com/?q=The+Spire+O'Connell+Street+Dublin"
-        },
-        {
-          time: "13:00",
-          type: "food",
-          title: "Ultimo pranzo dublinese",
-          desc: "Pranzo rilassato in centro prima di recuperare le valigie.",
-          tip: "Prevedi di tornare in hotel verso le 14:45.",
-          map: "https://maps.google.com/?q=Dame+Street+Dublin"
-        },
-        {
-          time: "15:15",
-          type: "default",
-          title: "Ritiro bagagli & Transfer per Aeroporto (DUB)",
-          desc: "Prendi il bus per l'aeroporto di Dublino in modo da arrivare almeno 2 ore prima del volo.",
-          tip: "Il volo FR4844 decolla alle 18:25 (arrivo a Bergamo alle 21:55).",
-          map: "https://maps.google.com/?q=Dublin+Airport+Terminal+1"
-        }
-      ]
-    }
-  ];
-
-  // --- DATI CHECKLIST VALIGIA ---
-  const defaultChecklist = [
-    {
-      category: "📄 Documenti & Soldi",
-      items: [
-        "Carta d'identità valida per l'espatrio (o Passaporto)",
-        "Carta d'imbarco digitale sull'app Ryanair",
-        "Tessera Sanitaria Europea (TEAM)",
-        "Carte di pagamento (Staycity è 100% cashless)",
-        "Prenotazioni salvate offline (Codice volo GB86YH / Hotel 6648205098)"
-      ]
-    },
-    {
-      category: "🧥 Abbigliamento Invernale (4 Giorni)",
-      items: [
-        "Giacca impermeabile e antivento con cappuccio",
-        "3-4 maglioni caldi / felpe (vestirsi a strati)",
-        "4 t-shirt / maglie intime termiche",
-        "2-3 pantaloni comodi (jeans / cargo)",
-        "Scarpe comode impermeabili già rodate per camminare",
-        "Sciarpa, cappello di lana e guanti",
-        "Intimo e calzini caldi (4-5 ricambi) + pigiama"
-      ]
-    },
-    {
-      category: "🔌 Elettronica",
-      items: [
-        "Adattatore presa elettrica UK / Irlanda (Tipo G - 3 poli)",
-        "Smartphone + caricabatterie + cavo",
-        "Powerbank carico (nel bagaglio a mano!)",
-        "Cuffie / auricolari per il volo"
-      ]
-    },
-    {
-      category: "🧴 Beauty & Farmacia (Liquidi max 100 ml)",
-      items: [
-        "Bustina trasparente richiudibile 1L per liquidi",
-        "Spazzolino, dentifricio, deodorante, spazzola",
-        "Burrocacao e crema mani/viso (contro il vento freddo)",
-        "Fazzoletti di carta",
-        "Kit farmaci base (tachipirina, ibuprofene, cerotti per vesciche)"
-      ]
-    },
-    {
-      category: "🎒 Zaino Giornaliero",
-      items: [
-        "Zaino comodo per le escursioni (max 40x20x25 cm per volo)",
-        "Mini ombrello pieghevole resistente al vento",
-        "Borraccia vuota (da riempire dopo i controlli sicurezza)"
-      ]
-    }
-  ];
-
-  // --- STATO APP ---
-  let currentDay = 0;
-  let checkedState = JSON.parse(localStorage.getItem("dublin_checked_v1") || "{}");
-  let customItems = JSON.parse(localStorage.getItem("dublin_custom_v1") || "[]");
-
-  // --- NAVIGAZIONE BOTTOM TABS ---
-  document.querySelectorAll(".nav-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById(btn.dataset.target).classList.add("active");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  });
-
-  // --- RENDER ITINERARIO & SWIPE ---
-  function renderDay(dayIndex) {
-    currentDay = dayIndex;
-    document.querySelectorAll(".day-tab").forEach((t, idx) => {
-      t.classList.toggle("active", idx === dayIndex);
-    });
-
-    const data = itineraryData[dayIndex];
-    const container = document.getElementById("dayContent");
-
-    let html = `
-      <div class="day-banner">
-        <h2>${data.dayLabel}</h2>
-        <p>${data.subtitle}</p>
-      </div>
-      <div class="timeline">
-    `;
-
-    data.stops.forEach(stop => {
-      const cls = stop.type === "park" ? "stop park" : stop.type === "food" ? "stop food" : "stop";
-      html += `
-        <div class="${cls}">
-          <div class="stop-top">
-            <span class="stop-time">🕒 ${stop.time}</span>
-            ${stop.type === "park" ? '<span class="pill">🌳 Parco</span>' : ""}
-            ${stop.type === "food" ? '<span class="pill amber">🍽️ Food & Pub</span>' : ""}
-          </div>
-          <h3>${stop.title}</h3>
-          <p>${stop.desc}</p>
-          ${stop.tip ? `<div class="stop-tip">💡 ${stop.tip}</div>` : ""}
-          ${stop.map ? `<a class="map-mini" href="${stop.map}" target="_blank">📍 Vedi su Google Maps →</a>` : ""}
-        </div>
-      `;
-    });
-
-    html += `</div>`;
-    container.innerHTML = html;
-  }
-
-  document.querySelectorAll(".day-tab").forEach(tab => {
-    tab.addEventListener("click", () => renderDay(Number(tab.dataset.day)));
-  });
-
-  // Touch Swipe Logic
-  let touchStartX = 0;
-  let touchStartY = 0;
-  const swipeArea = document.getElementById("swipeArea");
-
-  swipeArea.addEventListener("touchstart", e => {
-    touchStartX = e.changedTouches[0].screenX;
-    touchStartY = e.changedTouches[0].screenY;
-  }, { passive: true });
-
-  swipeArea.addEventListener("touchend", e => {
-    const dx = e.changedTouches[0].screenX - touchStartX;
-    const dy = e.changedTouches[0].screenY - touchStartY;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-      if (dx < 0 && currentDay < itineraryData.length - 1) {
-        renderDay(currentDay + 1);
-      } else if (dx > 0 && currentDay > 0) {
-        renderDay(currentDay - 1);
+    // =========================================================================
+    // NAVIGAZIONE TRA LE SCHEDE (Pulsanti + Frecce Tastiera + Swipe esterno)
+    // =========================================================================
+    function goNext() {
+      if (currentIndex < cardsData.length - 1 && unlockedCards[currentIndex]) {
+        renderCard(currentIndex + 1);
       }
     }
-  }, { passive: true });
 
-  // --- CHECKLIST LOGIC ---
-  function saveChecklist() {
-    localStorage.setItem("dublin_checked_v1", JSON.stringify(checkedState));
-    localStorage.setItem("dublin_custom_v1", JSON.stringify(customItems));
-  }
-
-  function renderChecklist() {
-    const container = document.getElementById("checklistContainer");
-    let html = "";
-    let total = 0;
-    let done = 0;
-
-    if (customItems.length > 0) {
-      html += `<div class="card"><div class="check-group-title">✨ Aggiunti da te</div>`;
-      customItems.forEach((item, idx) => {
-        const key = "custom_" + idx;
-        const isChecked = !!checkedState[key];
-        total++;
-        if (isChecked) done++;
-        html += `
-          <label class="check-item ${isChecked ? "checked" : ""}">
-            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleItem('${key}')" />
-            <span>${escapeHtml(item)}</span>
-            <button class="del-custom" onclick="event.preventDefault(); deleteCustomItem(${idx})" title="Elimina">✕</button>
-          </label>
-        `;
-      });
-      html += `</div>`;
+    function goPrev() {
+      if (currentIndex > 0) {
+        renderCard(currentIndex - 1);
+      }
     }
 
-    defaultChecklist.forEach((group, gIdx) => {
-      html += `<div class="card"><div class="check-group-title">${group.category}</div>`;
-      group.items.forEach((item, iIdx) => {
-        const key = `def_${gIdx}_${iIdx}`;
-        const isChecked = !!checkedState[key];
-        total++;
-        if (isChecked) done++;
-        html += `
-          <label class="check-item ${isChecked ? "checked" : ""}">
-            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleItem('${key}')" />
-            <span>${item}</span>
-          </label>
-        `;
-      });
-      html += `</div>`;
+    nextCardBtn.addEventListener("click", goNext);
+    nextHeaderBtn.addEventListener("click", goNext);
+    prevBtn.addEventListener("click", goPrev);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") goNext();
+      if (e.key === "ArrowLeft") goPrev();
     });
 
-    container.innerHTML = html;
-    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-    document.getElementById("progressFill").style.width = pct + "%";
-    document.getElementById("progressText").textContent = `${done} di ${total} pronti (${pct}%)`;
-  }
+    // Swipe fuori dal canvas per cambiare scheda se sbloccata
+    let swipeStartX = 0;
+    document.body.addEventListener("touchstart", (e) => {
+      if (e.target === scratchCanvas) return;
+      swipeStartX = e.touches[0].clientX;
+    }, { passive: true });
 
-  function toggleItem(key) {
-    checkedState[key] = !checkedState[key];
-    saveChecklist();
-    renderChecklist();
-  }
+    document.body.addEventListener("touchend", (e) => {
+      if (e.target === scratchCanvas || !swipeStartX) return;
+      const diffX = e.changedTouches[0].clientX - swipeStartX;
+      if (Math.abs(diffX) > 65) {
+        if (diffX < 0) goNext();
+        else goPrev();
+      }
+      swipeStartX = 0;
+    }, { passive: true });
 
-  function addCustomItem() {
-    const input = document.getElementById("newItemInput");
-    const val = input.value.trim();
-    if (!val) return;
-    customItems.unshift(val);
-    input.value = "";
-    saveChecklist();
-    renderChecklist();
-    showToast("Aggiunto alla checklist!");
-  }
-
-  function deleteCustomItem(idx) {
-    customItems.splice(idx, 1);
-    const newChecked = {};
-    Object.keys(checkedState).forEach(k => {
-      if (!k.startsWith("custom_")) newChecked[k] = checkedState[k];
+    // Ridimensionamento finestra
+    window.addEventListener("resize", () => {
+      if (!unlockedCards[currentIndex]) {
+        setupScratchCanvas(cardsData[currentIndex]);
+      }
     });
-    checkedState = newChecked;
-    saveChecklist();
-    renderChecklist();
-  }
 
-  function resetChecklist() {
-    checkedState = {};
-    saveChecklist();
-    renderChecklist();
-    showToast("Spunte azzerate");
-  }
+    // =========================================================================
+    // ANIMAZIONE CORIANDOLI FESTOSI PER LA 21ª SCHEDA
+    // =========================================================================
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiAnimId = null;
 
-  // --- UTILS ---
-  function copyText(text) {
-    navigator.clipboard.writeText(text).then(() => {
-      showToast(`Copiato: ${text}`);
-    });
-  }
+    function startConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      // Colori Irlanda + Oro natalizio
+      const colors = ["#169B62", "#FFFFFF", "#FF883E", "#FACC15", "#EF4444"];
+      confettiPieces = Array.from({ length: 130 }, () => ({
+        x: Math.random() * confettiCanvas.width,
+        y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+        w: Math.random() * 10 + 6,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedY: Math.random() * 3 + 2,
+        speedX: Math.random() * 2 - 1,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.15
+      }));
 
-  function showToast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.classList.add("show");
-    setTimeout(() => t.classList.remove("show"), 2000);
-  }
+      function loop() {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        for (const p of confettiPieces) {
+          p.y += p.speedY;
+          p.x += p.speedX + Math.sin(p.angle) * 0.6;
+          p.angle += p.spin;
 
-  function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, m => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[m]));
-  }
+          if (p.y > confettiCanvas.height + 20) {
+            p.y = -15;
+            p.x = Math.random() * confettiCanvas.width;
+          }
 
-  function updateCountdown() {
-    const departure = new Date("2027-01-19T10:20:00+01:00");
-    const now = new Date();
-    const diffDays = Math.ceil((departure - now) / (1000 * 60 * 60 * 24));
-    const badge = document.getElementById("countdownBadge");
-    if (diffDays > 0) {
-      badge.textContent = `-${diffDays} giorni`;
-    } else if (diffDays >= -3) {
-      badge.textContent = "In viaggio! 🇮🇪";
-    } else {
-      badge.textContent = "19–22 Gen";
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate(p.angle);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          cCtx.restore();
+        }
+        confettiAnimId = requestAnimationFrame(loop);
+      }
+      if (!confettiAnimId) loop();
     }
-  }
 
-  // Init
-  renderDay(0);
-  renderChecklist();
-  updateCountdown();
-</script>
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+
+    // Avvio dalla Scheda 1
+    renderCard(0);
+  </script>
 </body>
 </html>
