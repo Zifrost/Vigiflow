@@ -311,6 +311,11 @@
       color: #92400e;
     }
 
+    .pill.dark {
+      background: #18181b;
+      color: #fbbf24;
+    }
+
     .booking-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -429,6 +434,13 @@
       background: var(--surface-alt);
       color: var(--primary-dark);
       border: 1px solid #cce3d8;
+    }
+
+    .btn-link.qr-primary {
+      background: #18181b;
+      color: #fbbf24;
+      border-color: #18181b;
+      font-weight: 700;
     }
 
     .day-tabs {
@@ -601,14 +613,34 @@
       color: #334155;
     }
 
+    .stop-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
     .map-mini {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      margin-top: 8px;
       font-size: 0.78rem;
       font-weight: 700;
       color: var(--primary);
+      text-decoration: none;
+    }
+
+    .qr-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #92400e;
+      background: var(--accent-light);
+      padding: 4px 9px;
+      border-radius: 8px;
       text-decoration: none;
     }
 
@@ -1082,6 +1114,46 @@
           <div class="action-links">
             <a class="btn-link" href="https://maps.google.com/?q=Staycity+Aparthotels+Dublin+Castle+Chancery+Lane" target="_blank">📍 Apri su Maps</a>
             <a class="btn-link" href="tel:+35319198003">📞 Chiama Reception</a>
+          </div>
+        </div>
+
+        <!-- GUINNESS STOREHOUSE -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🍺 Guinness Storehouse</div>
+            <span class="pill dark">Mer 20 Gen • 15:00</span>
+          </div>
+
+          <div class="booking-grid">
+            <div class="info-box">
+              <div class="info-label">Booking Reference</div>
+              <div class="info-value">
+                <span>904756769</span>
+                <button class="copy-btn" onclick="copyText('904756769')">Copia</button>
+              </div>
+            </div>
+            <div class="info-box">
+              <div class="info-label">Data &amp; Ingresso</div>
+              <div class="info-value" style="font-size:0.82rem;">20/01/2027 • 15:00</div>
+            </div>
+            <div class="info-box full">
+              <div class="info-label">Esperienza &amp; Extra Inclusi</div>
+              <div class="info-value" style="font-size:0.85rem;">
+                Guinness Academy Experience (2 Adulti) + 2 Bicchieri Serigrafati (Engraved Pint Glass x 2)
+              </div>
+            </div>
+            <div class="info-box full">
+              <div class="info-label">Istruzioni QR Code (Visita &amp; Bicchiere Serigrafato)</div>
+              <div class="info-value" style="font-size:0.82rem; font-weight:500; color:var(--text-muted); line-height:1.45;">
+                Nell'email di conferma trovi 2 QR code viola per l'ingresso (tolleranza 15 min) e 2 QR code neri "ENGRAVED GLASS": scansiona il primo QR code nero ai locker di ritiro al piano terra nel Guinness Store per ritirare i bicchieri.
+              </div>
+            </div>
+          </div>
+
+          <div class="action-links">
+            <a class="btn-link qr-primary" href="https://gmail.app.goo.gl/?link=https%3A%2F%2Fmail.google.com%2Fmail%2F%3Faccount%3Dfcaselli95%40gmail.com%26authuser%3Dfcaselli95%40gmail.com%26tf%3Dcv%23th%3D%2523thread-f%3A1884751517356422300&apn=com.google.android.gm&ibi=com.google.Gmail&afl=https%3A%2F%2Fmail.google.com%2Fmail%2F%3Fauthuser%3Dfcaselli95%40gmail.com%23all%2Fthread-f%3A1884751517356422300&amv=66192884&ifl=https%3A%2F%2Fmail.google.com%2Fmail%2F%3Fauthuser%3Dfcaselli95%40gmail.com%23all%2Fthread-f%3A1884751517356422300&ofl=https%3A%2F%2Fmail.google.com%2Fmail%2F%3Fauthuser%3Dfcaselli95%40gmail.com%23all%2Fthread-f%3A1884751517356422300" target="_blank">🎟️ Apri Email con QR Code (Visita + Bicchieri)</a>
+            <a class="btn-link" href="https://www.guinness-storehouse.com/en/login?fileId=904756769" target="_blank">🌐 Portale Biglietti</a>
+            <a class="btn-link" href="https://www.google.com/maps/place/Guinness+Storehouse/@53.3418088,-6.2867155,17z" target="_blank">📍 Apri su Maps</a>
           </div>
         </div>
 
@@ -1769,10 +1841,11 @@
           {
             time: "15:00",
             type: "default",
-            title: "Guinness Storehouse (Liberties)",
-            desc: "Tour interattivo di 7 piani sulla storia della birra simbolo d'Irlanda, fino al Gravity Bar panoramico a 360° sulla città.",
-            tip: "Prenota il biglietto online in anticipo per assicurarti l'orario e saltare la fila.",
-            map: "https://maps.google.com/?q=Guinness+Storehouse+Dublin"
+            title: "Guinness Storehouse • Guinness Academy (Ref. 904756769)",
+            desc: "Tour interattivo di 7 piani + Guinness Academy Experience (2 Adulti) e Gravity Bar panoramico a 360° sulla città.",
+            tip: "Presentati entro 15 min dallo slot delle 15:00 con i QR code viola. Ricorda di ritirare i 2 bicchieri serigrafati ai locker al piano terra scansionando il primo QR code nero 'ENGRAVED GLASS'.",
+            map: "https://www.google.com/maps/place/Guinness+Storehouse/@53.3418088,-6.2867155,17z",
+            qrLink: "https://gmail.app.goo.gl/?link=https%3A%2F%2Fmail.google.com%2Fmail%2F%3Faccount%3Dfcaselli95%40gmail.com%26authuser%3Dfcaselli95%40gmail.com%26tf%3Dcv%23th%3D%2523thread-f%3A1884751517356422300&apn=com.google.android.gm&ibi=com.google.Gmail&afl=https%3A%2F%2Fmail.google.com%2Fmail%2F%3Fauthuser%3Dfcaselli95%40gmail.com%23all%2Fthread-f%3A1884751517356422300&amv=66192884&ifl=https%3A%2F%2Fmail.google.com%2Fmail%2F%3Fauthuser%3Dfcaselli95%40gmail.com%23all%2Fthread-f%3A1884751517356422300&ofl=https%3A%2F%2Fmail.google.com%2Fmail%2F%3Fauthuser%3Dfcaselli95%40gmail.com%23all%2Fthread-f%3A1884751517356422300"
           },
           {
             time: "18:30",
@@ -1886,7 +1959,7 @@
           "Carta d'imbarco digitale sull'app Ryanair",
           "Tessera Sanitaria Europea (TEAM)",
           "Carte di pagamento (Staycity è 100% cashless)",
-          "Prenotazioni salvate offline (Codice volo GB86YH / Hotel 6648205098)"
+          "Prenotazioni salvate offline (Volo GB86YH / Hotel 6648205098 / Guinness 904756769)"
         ]
       },
       {
@@ -1973,7 +2046,12 @@
             <h3>${stop.title}</h3>
             <p>${stop.desc}</p>
             ${stop.tip ? `<div class="stop-tip">💡 ${stop.tip}</div>` : ""}
-            ${stop.map ? `<a class="map-mini" href="${stop.map}" target="_blank">📍 Vedi su Google Maps →</a>` : ""}
+            ${(stop.map || stop.qrLink) ? `
+              <div class="stop-links-row">
+                ${stop.qrLink ? `<a class="qr-mini" href="${stop.qrLink}" target="_blank">🎟️ QR Code Visita &amp; Bicchiere →</a>` : ""}
+                ${stop.map ? `<a class="map-mini" href="${stop.map}" target="_blank">📍 Vedi su Google Maps →</a>` : ""}
+              </div>
+            ` : ""}
           </div>
         `;
       });
