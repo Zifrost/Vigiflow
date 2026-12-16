@@ -40,6 +40,40 @@
       overflow-x: hidden;
     }
 
+    /* Schermata di caricamento prima visita */
+    #splash-natale {
+      position: fixed;
+      inset: 0;
+      background-color: #ffffff;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    #splash-natale.nascosto {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #splash-natale h1 {
+      color: #111827;
+      font-size: 1.85rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 0 24px;
+      letter-spacing: -0.4px;
+      animation: fadeInSplash 0.85s ease-out;
+    }
+
+    @keyframes fadeInSplash {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     /* Header */
     header {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
@@ -646,6 +680,11 @@
 </head>
 <body>
 
+<!-- SCHERMATA DI CARICAMENTO PRIMA VISITA -->
+<div id="splash-natale">
+  <h1>Buon Natale Gnetticoz</h1>
+</div>
+
 <header>
   <div class="header-top">
     <div class="header-title">
@@ -886,6 +925,26 @@
 <div class="toast" id="toast">Copiato negli appunti!</div>
 
 <script>
+  // --- GESTIONE SCHERMATA BIANCA PRIMA VISITA ---
+  (function() {
+    const chiaveVisita = "dublin_gnetticoz_natale_visto";
+    const splash = document.getElementById("splash-natale");
+
+    if (!localStorage.getItem(chiaveVisita)) {
+      splash.style.display = "flex";
+      document.body.style.overflow = "hidden";
+      localStorage.setItem(chiaveVisita, "true");
+
+      setTimeout(() => {
+        splash.classList.add("nascosto");
+        document.body.style.overflow = "";
+        setTimeout(() => splash.remove(), 800);
+      }, 2800);
+    } else {
+      splash.remove();
+    }
+  })();
+
   // --- DATI ITINERARIO ---
   const itineraryData = [
     {
@@ -1273,7 +1332,6 @@
 
   function deleteCustomItem(idx) {
     customItems.splice(idx, 1);
-    // Rebuild custom keys cleanly
     const newChecked = {};
     Object.keys(checkedState).forEach(k => {
       if (!k.startsWith("custom_")) newChecked[k] = checkedState[k];
