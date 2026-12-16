@@ -29,7 +29,10 @@
     /* Area grattabile: impedisce lo scroll mentre si gratta col dito */
     #scratchCanvas {
       touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
       cursor: grab;
+      z-index: 20;
       transition: opacity 0.65s ease-out, transform 0.65s ease-out;
     }
 
@@ -113,7 +116,7 @@
       class="relative w-full aspect-[16/10] max-w-[380px] rounded-3xl bg-white shadow-2xl border-4 border-white/95 overflow-hidden">
       
       <!-- Contenuto rivelato sotto la patina (Frase ironica O Bandiera Irlanda) -->
-      <div id="revealLayer" class="absolute inset-0 w-full h-full flex items-center justify-center p-5 text-center">
+      <div id="revealLayer" class="absolute inset-0 w-full h-full flex items-center justify-center p-5 text-center pointer-events-none select-none z-10">
         <!-- Popolato dinamicamente via JS -->
       </div>
 
@@ -298,146 +301,31 @@
     const ctx = scratchCanvas.getContext("2d", { willReadFrequently: true });
     const nextCardBtn = document.getElementById("nextCardBtn");
     const finalCelebrationBox = document.getElementById("finalCelebrationBox");
-    const footerHint = document.getElementById("footerHint");
-
-    // =========================================================================
-    // EFFETTI SONORI LEGGERI CON TONE.JS (Nessun URL esterno)
-    // =========================================================================
-    function playUnlockSound(isFinal) {
-      try {
-        if (typeof Tone === "undefined") return;
-        if (!audioInitialized) {
-          Tone.start();
-          audioInitialized = true;
-        }
-        const synth = new Tone.PolySynth(Tone.Synth, {
-          oscillator: { type: "triangle" },
-          envelope: { attack: 0.02, decay: 0.2, sustain: 0.1, release: 0.6 }
-        }).toDestination();
-        synth.volume.value = -10;
-
-        const now = Tone.now();
-        if (isFinal) {
-          // Fanfara natalizia festosa
-          synth.triggerAttackRelease(["C5", "E5", "G5"], "8n", now);
-          synth.triggerAttackRelease(["D5", "F#5", "A5"], "8n", now + 0.15);
-          synth.triggerAttackRelease(["E5", "G#5", "B5"], "8n", now + 0.30);
-          synth.triggerAttackRelease(["C6", "E6", "G6"], "2n", now + 0.45);
-        } else {
-          // Suono simpatico "wah-wah" / boing leggero
-          synth.triggerAttackRelease("E4", "16n", now);
-          synth.triggerAttackRelease("C4", "8n", now + 0.1);
-        }
-      } catch (err) {
-        // Ignora silenziosamente se l'audio è bloccato dal browser
-      }
-    }
-
+// ... existing code ... -->
     // =========================================================================
     // DISEGNO DELLA PATINA GRATTABILE REALISTICA SU CANVAS
     // =========================================================================
     function setupScratchCanvas(card) {
-      const rect = scratchCanvas.parentElement.getBoundingClientRect();
+      const container = scratchCanvas.parentElement;
+      const rect = container.getBoundingClientRect();
+      const w = rect.width || container.clientWidth || 340;
+      const h = rect.height || container.clientHeight || 212;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      scratchCanvas.width = rect.width * dpr;
-      scratchCanvas.height = rect.height * dpr;
+
+      scratchCanvas.width = Math.round(w * dpr);
+      scratchCanvas.height = Math.round(h * dpr);
 
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      const w = rect.width;
-      const h = rect.height;
-
       // Reset stato dissolvenza
       scratchCanvas.classList.remove("dissolved");
       ctx.globalCompositeOperation = "source-over";
-
-      // Gradiente metallico argentato, dorato o festivo
-      const grad = ctx.createLinearGradient(0, 0, w, h);
-      if (card.foil === "gold") {
-        grad.addColorStop(0, "#d4af37");
-        grad.addColorStop(0.3, "#f7ef8a");
-        grad.addColorStop(0.6, "#c5a028");
-        grad.addColorStop(1, "#ede070");
-      } else if (card.foil === "festive") {
-        grad.addColorStop(0, "#b8c6db");
-        grad.addColorStop(0.35, "#f5f7fa");
-        grad.addColorStop(0.7, "#9ba8b8");
-        grad.addColorStop(1, "#e2e8f0");
-      } else {
-        grad.addColorStop(0, "#94a3b8");
-        grad.addColorStop(0.3, "#e2e8f0");
-        grad.addColorStop(0.6, "#cbd5e1");
-        grad.addColorStop(1, "#94a3b8");
-      }
-
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-
-      // Texture puntinata metallica per effetto Gratta e Vinci autentico
-      ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
-      for (let i = 0; i < 450; i++) {
-        const rx = Math.random() * w;
-        const ry = Math.random() * h;
-        ctx.fillRect(rx, ry, 2, 2);
-      }
-
-      ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
-      for (let i = 0; i < 350; i++) {
-        const rx = Math.random() * w;
-        const ry = Math.random() * h;
-        ctx.fillRect(rx, ry, 1.5, 1.5);
-      }
-
-      // Cornice tratteggiata interna
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([8, 6]);
-      ctx.strokeRect(12, 12, w - 24, h - 24);
-      ctx.setLineDash([]);
-
-      // Testo invito sulla patina
-      ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
-      ctx.font = "800 18px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(card.isFinal ? "✨ GRATTA LA SORPRESA ✨" : "🪙 GRATTA QUI 🪙", w / 2, h / 2 - 8);
-
-      ctx.font = "600 12px Inter, sans-serif";
-      ctx.fillStyle = "rgba(15, 23, 42, 0.5)";
-      ctx.fillText("Strofina per scoprire", w / 2, h / 2 + 16);
-
-      ctx.restore();
-    }
-
-    // =========================================================================
-    // RENDER DELLA SCHEDA CORRENTE
-    // =========================================================================
-    function renderCard(index) {
-      currentIndex = index;
-      const card = cardsData[index];
-
-      // Aggiorna sfondo
-      bodyEl.style.background = card.bg;
-
-      // Rimuove eventuale animazione bump precedente
-      scratchCardBox.classList.remove("animate-bump");
-
-      // Titoli
-      if (card.isFinal) {
-        cardTag.textContent = "🎄 SPECIALE NATALE 🎄";
-        cardHeading.textContent = "Gratta e scopri la sorpresa!";
-        cardSubheading.textContent = "Strofina il dito sulla patina argentata";
-      } else {
-        cardTag.textContent = `TENTATIVO #${index + 1}`;
-        cardHeading.textContent = "Gratta e scopri se hai vinto!";
-        cardSubheading.textContent = "Strofina il dito sulla patina argentata";
-      }
-
+// ... existing code ... -->
       // Contenuto nascosto sotto la patina
       if (card.isFinal) {
         // Bandiera dell'Irlanda (Verde #169B62, Bianco #FFFFFF, Arancione #FF883E)
-        revealLayer.className = "absolute inset-0 w-full h-full grid grid-cols-3 p-0";
+        revealLayer.className = "absolute inset-0 w-full h-full grid grid-cols-3 p-0 pointer-events-none select-none z-10";
         revealLayer.innerHTML = `
           <div class="h-full w-full" style="background-color: #169B62;"></div>
           <div class="h-full w-full bg-white flex items-center justify-center">
@@ -446,7 +334,7 @@
           <div class="h-full w-full" style="background-color: #FF883E;"></div>
         `;
       } else {
-        revealLayer.className = "absolute inset-0 w-full h-full flex flex-col items-center justify-center p-5 text-center bg-gradient-to-br from-gray-50 to-gray-100";
+        revealLayer.className = "absolute inset-0 w-full h-full flex flex-col items-center justify-center p-5 text-center bg-gradient-to-br from-gray-50 to-gray-100 pointer-events-none select-none z-10";
         revealLayer.innerHTML = `
           <div class="text-4xl sm:text-5xl mb-2">${card.emoji}</div>
           <p class="font-display text-lg sm:text-xl font-bold text-gray-800 leading-snug max-w-[290px]">
@@ -460,17 +348,17 @@
       finalCelebrationBox.classList.add("hidden");
       stopConfetti();
 
-      // Prepara canvas
-      setupScratchCanvas(card);
+      // Prepara canvas dopo il layout del DOM
+      requestAnimationFrame(() => setupScratchCanvas(card));
     }
 
     // =========================================================================
-    // LOGICA DI GRATTATURA (TOUCH & MOUSE) + PULIZIA AUTOMATICA + BUMP
+    // LOGICA DI GRATTATURA (POINTER, TOUCH & MOUSE) + PULIZIA AUTOMATICA + BUMP
     // =========================================================================
     function getPointerPos(e) {
       const rect = scratchCanvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const clientX = (e.touches && e.touches.length > 0) ? e.touches[0].clientX : e.clientX;
+      const clientY = (e.touches && e.touches.length > 0) ? e.touches[0].clientY : e.clientY;
       return {
         x: clientX - rect.left,
         y: clientY - rect.top
@@ -478,7 +366,9 @@
     }
 
     function scratchAt(pos) {
+      if (unlockedCards[currentIndex]) return;
       const rect = scratchCanvas.getBoundingClientRect();
+      const w = rect.width || scratchCardBox.clientWidth || 340;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       ctx.save();
@@ -487,7 +377,7 @@
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       // Pennello ampio e comodo su smartphone
-      ctx.lineWidth = Math.max(34, rect.width * 0.11);
+      ctx.lineWidth = Math.max(36, w * 0.12);
 
       ctx.beginPath();
       if (lastPoint) {
@@ -495,101 +385,61 @@
       } else {
         ctx.moveTo(pos.x, pos.y);
       }
-      // Calcola la percentuale ogni 5 movimenti per mantenere 60fps fluidissimi
-      if (strokeCounter % 5 === 0) {
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+      ctx.restore();
+
+      lastPoint = pos;
+      strokeCounter++;
+
+      // Calcola la percentuale ogni 4 movimenti per mantenere 60fps fluidissimi
+      if (strokeCounter % 4 === 0) {
         evaluateScratchPercentage();
       }
     }
-
-    function evaluateScratchPercentage() {
-      const w = scratchCanvas.width;
-      const h = scratchCanvas.height;
-      if (!w || !h || unlockedCards[currentIndex]) return;
-
-      const imgData = ctx.getImageData(0, 0, w, h).data;
-      let cleared = 0;
-      let sampled = 0;
-
-      // Campionamento veloce ogni 16 pixel
-      for (let i = 3; i < imgData.length; i += 64) {
-        sampled++;
-        if (imgData[i] < 128) {
-          cleared++;
-        }
-      }
-
-      const percent = Math.min(100, Math.round((cleared / sampled) * 100));
-      const isFinal = !!cardsData[currentIndex].isFinal;
-      // Soglia: 30% per la bandiera finale, 62% per considerare pulita l'area centrale nelle schede 1..20
-      const threshold = isFinal ? 30 : 62;
-
-      if (percent >= threshold) {
-        unlockedCards[currentIndex] = true;
-        isDrawing = false;
-        lastPoint = null;
-
-        // 1. Pulisce automaticamente tutta la patina residua al 100%
-        scratchCanvas.classList.add("dissolved");
-
-        // 2. Esegue l'animazione elastica "bump" sulla scheda
-        scratchCardBox.classList.remove("animate-bump");
-        void scratchCardBox.offsetWidth; // force reflow per riavviare l'animazione
-        scratchCardBox.classList.add("animate-bump");
-
-        // Effetto sonoro leggero
-        playUnlockSound(isFinal);
-
-        // 3. Mostra il risultato finale o il bottone per avanzare
-        if (isFinal) {
-          finalCelebrationBox.classList.remove("hidden");
-          startConfetti();
-        } else {
-          nextCardBtn.classList.remove("hidden");
-        }
-      }
-    }
-
-    // Eventi Touch
-    scratchCanvas.addEventListener("touchstart", (e) => {
-      e.preventDefault();
+// ... existing code ... -->
+    // Eventi unificati Pointer + Touch/Mouse fallback per massima compatibilità
+    function handleStart(e) {
+      if (e.cancelable) e.preventDefault();
       isDrawing = true;
+      strokeCounter = 0;
       lastPoint = getPointerPos(e);
       scratchAt(lastPoint);
-    }, { passive: false });
+    }
 
-    scratchCanvas.addEventListener("touchmove", (e) => {
-      e.preventDefault();
+    function handleMove(e) {
       if (!isDrawing) return;
+      if (e.cancelable) e.preventDefault();
       scratchAt(getPointerPos(e));
-    }, { passive: false });
+    }
 
-    scratchCanvas.addEventListener("touchend", () => {
+    function handleEnd() {
       if (isDrawing) {
         isDrawing = false;
         lastPoint = null;
         evaluateScratchPercentage();
       }
-    });
+    }
 
-    // Eventi Mouse
-    scratchCanvas.addEventListener("mousedown", (e) => {
-      isDrawing = true;
-      lastPoint = getPointerPos(e);
-      scratchAt(lastPoint);
-    });
+    if (window.PointerEvent) {
+      scratchCanvas.addEventListener("pointerdown", (e) => {
+        if (scratchCanvas.setPointerCapture) {
+          try { scratchCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        handleStart(e);
+      }, { passive: false });
 
-    window.addEventListener("mousemove", (e) => {
-      if (!isDrawing) return;
-      scratchAt(getPointerPos(e));
-    });
-
-    window.addEventListener("mouseup", () => {
-      if (isDrawing) {
-        isDrawing = false;
-        lastPoint = null;
-        evaluateScratchPercentage();
-      }
-    });
+      scratchCanvas.addEventListener("pointermove", handleMove, { passive: false });
+      scratchCanvas.addEventListener("pointerup", handleEnd);
+      scratchCanvas.addEventListener("pointercancel", handleEnd);
+    } else {
+      scratchCanvas.addEventListener("touchstart", handleStart, { passive: false });
+      scratchCanvas.addEventListener("touchmove", handleMove, { passive: false });
+      scratchCanvas.addEventListener("touchend", handleEnd);
+      scratchCanvas.addEventListener("mousedown", handleStart);
+      window.addEventListener("mousemove", handleMove);
+      window.addEventListener("mouseup", handleEnd);
+    }
 
     // =========================================================================
     // NAVIGAZIONE AVANTI TRAMITE PULSANTE
@@ -602,7 +452,16 @@
 
     nextCardBtn.addEventListener("click", goNext);
 
-    // Ridimensionamento finestra
+    // Ridimensionamento finestra e ResizeObserver per inizializzazione sicura
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => {
+        if (!unlockedCards[currentIndex] && !isDrawing) {
+          setupScratchCanvas(cardsData[currentIndex]);
+        }
+      });
+      ro.observe(scratchCardBox);
+    }
+
     window.addEventListener("resize", () => {
       if (!unlockedCards[currentIndex]) {
         setupScratchCanvas(cardsData[currentIndex]);
