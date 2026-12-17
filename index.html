@@ -866,7 +866,7 @@
   <canvas id="confettiCanvas"></canvas>
 
   <!-- =========================================================================
-       SEZIONE 1: SLOT MACHINE (20 TENTATIVI)
+       SEZIONE 1: SLOT MACHINE (PULITA)
        ========================================================================= -->
   <div id="slotApp" class="w-full flex flex-col items-center justify-center">
 
@@ -907,22 +907,6 @@
             </h1>
           </div>
 
-          <!-- Barra contatore tentativi -->
-          <div class="flex items-center justify-between bg-slate-900/80 border border-slate-700 rounded-2xl px-4 py-2.5 mb-4">
-            <div>
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Giocata</div>
-              <div class="font-display text-lg font-bold text-amber-400">
-                <span id="spinCountEl">0</span> / 20
-              </div>
-            </div>
-            <div class="text-right">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Premi vinti</div>
-              <div class="font-display text-lg font-bold text-emerald-400">
-                <span id="wonCountEl">0</span> / 4
-              </div>
-            </div>
-          </div>
-
           <!-- I 3 rulli -->
           <div class="grid grid-cols-3 gap-2.5 mb-4">
             <div class="reel-window" id="reel0"><span class="reel-symbol">🍀</span></div>
@@ -940,14 +924,6 @@
             class="spin-btn w-full py-4 px-6 rounded-2xl text-white font-display text-2xl font-bold tracking-wider uppercase">
             🎰 GIRA
           </button>
-
-          <!-- Premi vinti -->
-          <div id="wonPrizesBox" class="hidden mt-4 pt-3.5 border-t border-slate-700/80">
-            <div class="text-[10px] font-black uppercase tracking-widest text-amber-300 mb-2">
-              🏆 I tuoi premi
-            </div>
-            <div id="wonPrizesList" class="flex flex-wrap gap-2"></div>
-          </div>
 
         </div>
       </div>
@@ -1312,11 +1288,7 @@
       document.getElementById("reel2")
     ];
     const spinBtn = document.getElementById("spinBtn");
-    const spinCountEl = document.getElementById("spinCountEl");
-    const wonCountEl = document.getElementById("wonCountEl");
     const slotStatus = document.getElementById("slotStatus");
-    const wonPrizesBox = document.getElementById("wonPrizesBox");
-    const wonPrizesList = document.getElementById("wonPrizesList");
 
     const prizeModalOverlay = document.getElementById("prizeModalOverlay");
     const prizeModalCard = document.getElementById("prizeModalCard");
@@ -1327,7 +1299,6 @@
     const prizeModalOkBtn = document.getElementById("prizeModalOkBtn");
 
     let spinCount = 0;
-    let wonPrizes = [];
     let isSpinning = false;
     let pendingFinal = false;
 
@@ -1392,25 +1363,6 @@
       return [a, b, c];
     }
 
-    function renderWonPrizes() {
-      if (wonPrizes.length === 0) {
-        wonPrizesBox.classList.add("hidden");
-        return;
-      }
-      wonPrizesBox.classList.remove("hidden");
-      wonPrizesList.innerHTML = wonPrizes
-        .map(
-          (p) => `
-          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 animate-pop">
-            <span>${p.emoji}</span>
-            <span>${p.label}</span>
-          </span>
-        `
-        )
-        .join("");
-      wonCountEl.textContent = wonPrizes.length;
-    }
-
     function openPrizeModal(prize) {
       prizeModalEmoji.textContent = prize.emoji;
       prizeModalBadge.textContent = prize.badge;
@@ -1441,7 +1393,7 @@
         activateTravelMode();
       } else {
         spinBtn.disabled = false;
-        slotStatus.textContent = `Ti restano ${MAX_SPINS - spinCount} tentativi!`;
+        slotStatus.textContent = "Premi GIRA per continuare!";
       }
     });
 
@@ -1451,7 +1403,6 @@
       spinBtn.disabled = true;
 
       spinCount++;
-      spinCountEl.textContent = spinCount;
       slotStatus.textContent = "I rulli girano... incrocia le dita!";
 
       const prize = scheduledPrizes[spinCount] || null;
@@ -1485,8 +1436,6 @@
 
             if (prize) {
               reelEls.forEach((r) => r.classList.add("win-glow"));
-              wonPrizes.push({ emoji: prize.emoji, label: prize.label });
-              renderWonPrizes();
 
               if (prize.isFinal) {
                 playTone("win");
@@ -1500,7 +1449,7 @@
               setTimeout(() => openPrizeModal(prize), 550);
             } else {
               const msg = loseMessages[Math.floor(Math.random() * loseMessages.length)];
-              slotStatus.textContent = `${msg} (${MAX_SPINS - spinCount} rimasti)`;
+              slotStatus.textContent = msg;
               spinBtn.disabled = false;
             }
           }
