@@ -157,21 +157,6 @@
       pointer-events: none;
     }
 
-    .ireland-flag {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      width: 100%;
-      height: 100%;
-    }
-    .ireland-green { background-color: #169B62; }
-    .ireland-white {
-      background-color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .ireland-orange { background-color: #FF883E; }
-
     #confettiCanvas {
       position: fixed;
       inset: 0;
@@ -877,23 +862,14 @@
     <!-- MODALE DI VITTORIA -->
     <div id="victoryOverlay" style="display: none;" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-sm bg-white rounded-3xl p-6 text-center shadow-2xl border-4 border-emerald-500 animate-bump">
-        <!-- Bandiera dell'Irlanda -->
-        <div class="w-40 h-24 mx-auto rounded-2xl overflow-hidden shadow-lg border-2 border-slate-200 mb-5">
-          <div class="ireland-flag">
-            <div class="ireland-green"></div>
-            <div class="ireland-white"><span class="text-3xl">☘️</span></div>
-            <div class="ireland-orange"></div>
-          </div>
-        </div>
-
         <!-- FRASE DI VITTORIA -->
         <p class="font-display text-xl sm:text-2xl font-bold text-emerald-800 leading-snug">
-          TANTI AUGURI GNETTIPUZZ! INIZIA A PREPARARE LE VALIGIE PERCHE TRA POCHISSIMO SI VA A DUBLINO!!!
+          Brava Gnettixx hai indovinato!! Ora devi aprire l'altro regalo!
         </p>
 
-        <!-- PULSANTE CHE SBLOCCA DEFINITIVAMENTE L'APP VIAGGIO -->
+        <!-- PULSANTE CHE COMPARE DOPO 10 SECONDI E SBLOCCA DEFINITIVAMENTE L'APP VIAGGIO -->
         <button id="openDublinAppBtn" type="button"
-          class="mt-6 w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-lg active:scale-95 transition">
+          class="hidden mt-6 w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-lg active:scale-95 transition animate-pop">
           Apri itinerario e prenotazioni ☘️
         </button>
       </div>
@@ -1365,6 +1341,7 @@
     let moveCounter = 0;
     let unlockedClues = [];
     let pendingClue = null;
+    let victoryBtnTimer = null;
 
     let audioCtx = null;
     function playTone(type) {
@@ -1468,15 +1445,12 @@
       ticketCard.classList.remove("animate-bump");
 
       if (item.isFinal) {
-        underneathContent.className = "w-full h-full p-0";
+        underneathContent.className = "w-full h-full flex flex-col items-center justify-center p-4 text-center bg-emerald-50";
         underneathContent.innerHTML = `
-          <div class="ireland-flag">
-            <div class="ireland-green"></div>
-            <div class="ireland-white">
-              <span class="text-4xl drop-shadow-sm">☘️</span>
-            </div>
-            <div class="ireland-orange"></div>
-          </div>
+          <div class="text-5xl mb-2 drop-shadow-sm">☘️</div>
+          <p class="font-display text-2xl font-bold text-emerald-800 leading-snug">
+            HAI VINTO!
+          </p>
         `;
       } else {
         underneathContent.className = "w-full h-full flex flex-col items-center justify-center p-4 text-center bg-slate-50";
@@ -1604,8 +1578,14 @@
 
     function showVictory() {
       localStorage.setItem(UNLOCK_STORAGE_KEY, "true");
+      openDublinAppBtn.classList.add("hidden");
       victoryOverlay.style.display = "";
       victoryOverlay.classList.remove("hidden");
+
+      if (victoryBtnTimer) clearTimeout(victoryBtnTimer);
+      victoryBtnTimer = setTimeout(() => {
+        openDublinAppBtn.classList.remove("hidden");
+      }, 10000);
     }
 
     function completeCurrentTicket() {
@@ -1716,6 +1696,7 @@
     });
 
     openDublinAppBtn.addEventListener("click", () => {
+      if (victoryBtnTimer) clearTimeout(victoryBtnTimer);
       victoryOverlay.classList.add("hidden");
       victoryOverlay.style.display = "none";
       localStorage.setItem(UNLOCK_STORAGE_KEY, "true");
