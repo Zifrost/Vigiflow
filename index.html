@@ -3,31 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gratta &amp; Vinci • Sorpresa</title>
+  <title>Slot Fortuna • Sorpresa</title>
 
   <!-- Configurazione PWA / Splash Screen / Icone integrate (zero file esterni) -->
-  <meta name="theme-color" id="metaThemeColor" content="#f59e0b" />
+  <meta name="theme-color" id="metaThemeColor" content="#1e1b4b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Gratta & Vinci" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f59e0b'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle'%3E%F0%9F%8D%80%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23f59e0b'/%3E%3Ctext x='90' y='122' font-size='100' text-anchor='middle'%3E%F0%9F%8D%80%3C/text%3E%3C/svg%3E" />
+  <meta name="apple-mobile-web-app-title" content="Slot Fortuna" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f59e0b'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E%F0%9F%8E%B0%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23f59e0b'/%3E%3Ctext x='90' y='122' font-size='100' text-anchor='middle'%3E%F0%9F%8E%B0%3C/text%3E%3C/svg%3E" />
   <link rel="manifest" id="inlineManifest" />
   <script>
     (function () {
       const iconSvg =
-        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23ea580c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Crect x='56' y='112' width='400' height='288' rx='36' fill='%23ffffff'/%3E%3Crect x='84' y='140' width='344' height='232' rx='22' fill='%23cbd5e1' stroke='%2394a3b8' stroke-width='8' stroke-dasharray='18 12'/%3E%3Ctext x='256' y='245' font-family='sans-serif' font-size='44' font-weight='900' fill='%231e293b' text-anchor='middle'%3EGRATTA%3C/text%3E%3Ctext x='256' y='300' font-family='sans-serif' font-size='44' font-weight='900' fill='%231e293b' text-anchor='middle'%3E%26amp; VINCI%3C/text%3E%3C/svg%3E";
+        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23f59e0b'/%3E%3Cstop offset='100%25' stop-color='%23ea580c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Ctext x='256' y='320' font-size='260' text-anchor='middle'%3E%F0%9F%8E%B0%3C/text%3E%3C/svg%3E";
 
       const manifest = {
-        name: "Gratta & Vinci • Dublino 2027",
+        name: "Slot Fortuna • Dublino 2027",
         short_name: "Dublino 2027",
-        description: "Gratta i biglietti, scopri gli indizi e apri la guida completa per Dublino!",
+        description: "Gira la slot machine, vinci i premi e sblocca l'itinerario per Dublino!",
         start_url: window.location.href.split("#")[0],
         display: "standalone",
         orientation: "portrait",
         background_color: "#064e3b",
-        theme_color: "#f59e0b",
+        theme_color: "#1e1b4b",
         icons: [
           {
             src: iconSvg,
@@ -81,12 +81,11 @@
     }
 
     /* =========================================================
-       STILI MODALITÀ 1: GRATTA & VINCI
+       STILI MODALITÀ 1: SLOT MACHINE
        ========================================================= */
-    body.scratch-mode {
+    body.slot-mode {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background: linear-gradient(135deg, #ff5e62 0%, #ff9966 100%);
-      transition: background 0.55s ease;
+      background: radial-gradient(circle at top, #312e81 0%, #1e1b4b 55%, #0f172a 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -96,13 +95,77 @@
       -webkit-user-select: none;
     }
 
-    body.scratch-mode input {
-      user-select: text;
-      -webkit-user-select: text;
-    }
-
     .font-display {
       font-family: 'Fredoka', sans-serif;
+    }
+
+    .slot-cabinet {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      border-radius: 30px;
+      padding: 6px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55), 0 0 30px rgba(245, 158, 11, 0.25);
+    }
+
+    .slot-inner {
+      background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%);
+      border-radius: 25px;
+      padding: 18px;
+    }
+
+    .reel-window {
+      background: linear-gradient(180deg, #cbd5e1 0%, #f8fafc 22%, #ffffff 50%, #f8fafc 78%, #cbd5e1 100%);
+      border-radius: 16px;
+      height: 106px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      box-shadow: inset 0 8px 14px rgba(0, 0, 0, 0.22), inset 0 -8px 14px rgba(0, 0, 0, 0.22);
+      border: 3px solid #f59e0b;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .reel-symbol {
+      display: inline-block;
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .reel-window.spinning .reel-symbol {
+      filter: blur(1.5px);
+      animation: reelBounce 0.11s linear infinite;
+    }
+
+    @keyframes reelBounce {
+      0% { transform: translateY(-28px); opacity: 0.7; }
+      50% { transform: translateY(0px); opacity: 1; }
+      100% { transform: translateY(28px); opacity: 0.7; }
+    }
+
+    .reel-window.win-glow {
+      animation: winPulse 0.6s ease-in-out infinite alternate;
+      border-color: #34d399;
+    }
+
+    @keyframes winPulse {
+      from { box-shadow: inset 0 0 10px rgba(16, 185, 129, 0.3), 0 0 8px rgba(16, 185, 129, 0.5); }
+      to { box-shadow: inset 0 0 22px rgba(16, 185, 129, 0.6), 0 0 22px rgba(52, 211, 153, 0.9); }
+    }
+
+    .spin-btn {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 6px 0 #064e3b, 0 12px 24px rgba(16, 185, 129, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.2s ease;
+    }
+
+    .spin-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #064e3b, 0 6px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    .spin-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     @keyframes cardBump {
@@ -114,47 +177,16 @@
     }
 
     .animate-bump {
-      animation: cardBump 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: cardBump 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     @keyframes popIn {
-      0% { opacity: 0; transform: translateY(10px) scale(0.94); }
+      0% { opacity: 0; transform: translateY(8px) scale(0.95); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .animate-pop {
-      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .scratch-ticket {
-      position: relative;
-      background: #ffffff;
-      border-radius: 24px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25), 0 0 0 5px rgba(255, 255, 255, 0.3);
-    }
-
-    .scratch-zone {
-      position: relative;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 3px dashed #cbd5e1;
-      background: #cbd5e1;
-      touch-action: none;
-    }
-
-    #scratchCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      cursor: crosshair;
-      touch-action: none;
-      transition: opacity 0.45s ease;
-    }
-
-    #scratchCanvas.cleared {
-      opacity: 0;
-      pointer-events: none;
+      animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     #confettiCanvas {
@@ -187,7 +219,7 @@
       animation: fadeIn 0.35s ease;
     }
 
-    body.travel-mode #scratchApp {
+    body.travel-mode #slotApp {
       display: none !important;
     }
 
@@ -828,128 +860,102 @@
     }
   </style>
 </head>
-<body class="scratch-mode">
+<body class="slot-mode">
 
   <!-- Canvas Coriandoli -->
   <canvas id="confettiCanvas"></canvas>
 
   <!-- =========================================================================
-       SEZIONE 1: GRATTA & VINCI (INIZIALE)
+       SEZIONE 1: SLOT MACHINE (20 TENTATIVI)
        ========================================================================= -->
-  <div id="scratchApp" class="w-full flex flex-col items-center justify-center">
+  <div id="slotApp" class="w-full flex flex-col items-center justify-center">
 
-    <!-- POPUP CENTRALE NUOVO INDIZIO SBLOCCATO -->
-    <div id="clueModalOverlay" style="display: none;" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="w-full max-w-sm bg-white rounded-3xl p-6 text-center shadow-2xl border-4 border-amber-400 animate-bump">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mb-3 shadow-inner">
-          🔎
+    <!-- POPUP PREMIO (Bicchiere / Busta / Viaggio) -->
+    <div id="prizeModalOverlay" style="display: none;" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div id="prizeModalCard" class="w-full max-w-sm bg-white rounded-3xl p-6 text-center shadow-2xl border-4 border-amber-400 animate-bump">
+        <div id="prizeModalEmoji" class="w-20 h-20 mx-auto rounded-2xl bg-amber-100 flex items-center justify-center text-5xl mb-3 shadow-inner">
+          🥂
         </div>
-        <span id="modalClueLevel" class="inline-block text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-amber-100 text-amber-800 mb-2">
-          Difficilissimo
+        <span id="prizeModalBadge" class="inline-block text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-amber-100 text-amber-800 mb-2">
+          PREMIO SBLOCCATO!
         </span>
-        <h2 class="font-display text-2xl font-bold text-slate-900 mb-2">
-          Nuovo Indizio Sbloccato!
+        <h2 id="prizeModalTitle" class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-2 leading-tight">
+          Hai vinto un bicchiere!
         </h2>
-        <p id="modalClueText" class="text-slate-700 text-sm font-semibold leading-relaxed bg-amber-50/80 border border-amber-200 rounded-2xl p-3.5 mb-5">
+        <p id="prizeModalSub" class="text-slate-600 text-sm font-semibold mb-5">
+          Continua a girare per scoprire gli altri premi!
         </p>
-        <button id="confirmClueBtn" type="button"
-          class="w-full py-3 px-5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm shadow-md active:scale-95 transition">
-          Ho capito! ✓
+        <button id="prizeModalOkBtn" type="button"
+          class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-lg active:scale-95 transition">
+          OK ✓
         </button>
       </div>
     </div>
 
-    <!-- MODALE DI VITTORIA -->
-    <div id="victoryOverlay" style="display: none;" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="w-full max-w-sm bg-white rounded-3xl p-6 text-center shadow-2xl border-4 border-emerald-500 animate-bump">
-        <!-- FRASE DI VITTORIA -->
-        <p class="font-display text-xl sm:text-2xl font-bold text-emerald-800 leading-snug">
-          Brava Gnettixx hai indovinato!! Ora devi aprire l'altro regalo!
-        </p>
+    <!-- CABINA SLOT MACHINE -->
+    <main class="w-full max-w-[390px] flex flex-col items-center z-10">
+      <div class="slot-cabinet w-full">
+        <div class="slot-inner">
 
-        <!-- PULSANTE CHE COMPARE DOPO 10 SECONDI E SBLOCCA DEFINITIVAMENTE L'APP VIAGGIO -->
-        <button id="openDublinAppBtn" type="button"
-          class="hidden mt-6 w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-lg active:scale-95 transition animate-pop">
-          Apri itinerario e prenotazioni ☘️
-        </button>
-      </div>
-    </div>
-
-    <!-- BIGLIETTO GRATTA E VINCI PRINCIPALE -->
-    <main class="w-full max-w-[380px] flex flex-col items-center z-10">
-      <div id="ticketCard" class="scratch-ticket w-full p-4 sm:p-5">
-        <!-- Intestazione stile biglietto Gratta e Vinci -->
-        <div class="flex items-center justify-between border-b-2 border-dashed border-slate-200 pb-3 mb-3.5">
-          <div>
-            <span class="inline-block text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
-              BIGLIETTO FORTUNATO
+          <!-- Header -->
+          <div class="text-center mb-4">
+            <span class="inline-block text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 mb-1.5">
+              🎰 SLOT FORTUNATA
             </span>
-            <h1 class="font-display text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">
-              Gratta &amp; Scopri
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-wide">
+              Gira &amp; Vinci
             </h1>
           </div>
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-md">
-            🍀
+
+          <!-- Barra contatore tentativi -->
+          <div class="flex items-center justify-between bg-slate-900/80 border border-slate-700 rounded-2xl px-4 py-2.5 mb-4">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Giocata</div>
+              <div class="font-display text-lg font-bold text-amber-400">
+                <span id="spinCountEl">0</span> / 20
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Premi vinti</div>
+              <div class="font-display text-lg font-bold text-emerald-400">
+                <span id="wonCountEl">0</span> / 4
+              </div>
+            </div>
           </div>
-        </div>
 
-        <!-- Area da grattare -->
-        <div id="scratchZone" class="scratch-zone w-full h-48 sm:h-52">
-          <div id="underneathContent" class="w-full h-full flex flex-col items-center justify-center p-4 text-center"></div>
-          <canvas id="scratchCanvas"></canvas>
-        </div>
-
-        <!-- Bottone Avanti -->
-        <button id="nextCardBtn" type="button"
-          class="hidden mt-3.5 w-full py-3 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-lg active:scale-95 transition animate-pop">
-          Prossima scheda ➔
-        </button>
-
-        <!-- Riquadro indizi raccolti -->
-        <div id="clueBox" class="hidden mt-3.5 rounded-2xl bg-amber-50 border border-amber-200 p-3 animate-pop">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[10px] font-black uppercase tracking-wider text-amber-800">
-              🔎 Indizi Sbloccati
-            </span>
-            <span id="clueCountBadge" class="text-[10px] font-bold text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded-full">
-              1 / 7
-            </span>
+          <!-- I 3 rulli -->
+          <div class="grid grid-cols-3 gap-2.5 mb-4">
+            <div class="reel-window" id="reel0"><span class="reel-symbol">🍀</span></div>
+            <div class="reel-window" id="reel1"><span class="reel-symbol">⭐</span></div>
+            <div class="reel-window" id="reel2"><span class="reel-symbol">🎲</span></div>
           </div>
-          <div id="clueList" class="space-y-2 max-h-36 overflow-y-auto pr-0.5"></div>
-        </div>
 
-        <!-- Text box per indovinare la parola misteriosa -->
-        <div class="mt-3.5 pt-3 border-t-2 border-dashed border-slate-200">
-          <label for="secretWordInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
-            🧩 Conosci già la parola misteriosa?
-          </label>
-          <div class="flex gap-2">
-            <input
-              id="secretWordInput"
-              type="text"
-              autocomplete="off"
-              autocorrect="off"
-              spellcheck="false"
-              placeholder="Scrivila qui..."
-              class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-100 border border-slate-300 text-slate-900 placeholder-slate-400 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
-            />
-            <button
-              id="verifyWordBtn"
-              type="button"
-              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs uppercase tracking-wide shadow active:scale-95 transition shrink-0">
-              Prova
-            </button>
+          <!-- Messaggio stato -->
+          <div id="slotStatus" class="text-center text-xs font-bold text-slate-300 min-h-[20px] mb-4">
+            Premi GIRA per tentare la fortuna!
           </div>
-          <p id="wrongWordMsg" class="hidden mt-1.5 text-center text-[11px] font-bold text-rose-600">
-            Parola sbagliata! Continua a grattare per altri indizi.
-          </p>
+
+          <!-- Bottone GIRA -->
+          <button id="spinBtn" type="button"
+            class="spin-btn w-full py-4 px-6 rounded-2xl text-white font-display text-2xl font-bold tracking-wider uppercase">
+            🎰 GIRA
+          </button>
+
+          <!-- Premi vinti -->
+          <div id="wonPrizesBox" class="hidden mt-4 pt-3.5 border-t border-slate-700/80">
+            <div class="text-[10px] font-black uppercase tracking-widest text-amber-300 mb-2">
+              🏆 I tuoi premi
+            </div>
+            <div id="wonPrizesList" class="flex flex-wrap gap-2"></div>
+          </div>
+
         </div>
       </div>
     </main>
   </div>
 
   <!-- =========================================================================
-       SEZIONE 2: TRAVEL COMPANION DUBLINO 2027 (DOPO LA VITTORIA)
+       SEZIONE 2: TRAVEL COMPANION DUBLINO 2027 (DOPO LA VITTORIA AL 20° TRY)
        ========================================================================= -->
   <div id="travelApp">
     <header>
@@ -1234,15 +1240,14 @@
 
   <script>
     // =========================================================================
-    // CONTROLLO STATO SBLOCCO PERMANENTE (Se già vinto, nasconde per sempre il Gratta & Vinci)
+    // CONTROLLO STATO SBLOCCO PERMANENTE (Se già vinto, apre subito l'itinerario)
     // =========================================================================
-    const UNLOCK_STORAGE_KEY = "dublin_scratch_unlocked_v1";
+    const UNLOCK_STORAGE_KEY = "dublin_slot_unlocked_v1";
 
     function activateTravelMode() {
       stopConfetti();
-      document.body.classList.remove("scratch-mode");
+      document.body.classList.remove("slot-mode");
       document.body.classList.add("travel-mode");
-      document.body.style.background = "";
       document.title = "Dublino 2027 • Travel Companion";
       const metaTheme = document.getElementById("metaThemeColor");
       if (metaTheme) metaTheme.setAttribute("content", "#064e3b");
@@ -1253,95 +1258,78 @@
     }
 
     // =========================================================================
-    // LOGICA GRATTA & VINCI
+    // LOGICA SLOT MACHINE (20 TENTATIVI, 4 PREMI PROGRAMMATI)
     // =========================================================================
-    const progressiveClues = {
-      2: {
-        level: "Difficilissimo",
-        text: "Il 16 ottobre 1843, lungo un canale di pietra, un matematico incise le equazioni i² = j² = k² = ijk = -1."
-      },
-      5: {
-        level: "Molto difficile",
-        text: "Il suo nome antico deriva dalla dea celtica Ériu, legata alla terra e all'abbondanza."
+    const MAX_SPINS = 20;
+
+    const scheduledPrizes = {
+      3: {
+        emoji: "🥂",
+        label: "Bicchiere",
+        badge: "PREMIO #1 • GIOCATA 3",
+        title: "Hai vinto un bicchiere!",
+        sub: "Ottimo inizio! Continua a girare per gli altri premi.",
+        isFinal: false
       },
       7: {
-        level: "Difficile",
-        text: "È una delle pochissime nazioni al mondo ad avere uno strumento musicale come emblema ufficiale."
+        emoji: "✉️",
+        label: "Busta misteriosa",
+        badge: "PREMIO #2 • GIOCATA 7",
+        title: "Hai vinto una busta misteriosa!",
+        sub: "Che ci sarà dentro? Continua a girare!",
+        isFinal: false
       },
-      10: {
-        level: "Medio-difficile",
-        text: "Sulle sue monete euro compare l'arpa celtica e il suo prefisso telefonico è +353."
+      11: {
+        emoji: "💌",
+        label: "2ª Busta misteriosa",
+        badge: "PREMIO #3 • GIOCATA 11",
+        title: "Hai vinto una busta misteriosa!",
+        sub: "Un'altra busta! Il gran finale si avvicina...",
+        isFinal: false
       },
-      13: {
-        level: "Medio",
-        text: "Ospita le spettacolari scogliere di Moher a picco sull'oceano Atlantico."
-      },
-      16: {
-        level: "Facile",
-        text: "È la terra della famosa birra scura Guinness e della festa di San Patrizio."
-      },
-      18: {
-        level: "Facilissimo",
-        text: "È soprannominata l'Isola di Smeraldo, ha come simbolo il trifoglio e una bandiera verde, bianca e arancione."
+      20: {
+        emoji: "✈️",
+        label: "Viaggio!",
+        badge: "JACKPOT FINALE • GIOCATA 20",
+        title: "Complimenti hai vinto un viaggio!",
+        sub: "Premi OK per scoprire l'itinerario e tutte le prenotazioni!",
+        isFinal: true
       }
     };
 
-    const tickets = [
-      { bg: "linear-gradient(135deg, #ff5e62 0%, #ff9966 100%)", foil: "silver", emoji: "😅", text: "Ritenta, sarai più fortunato!" },
-      { bg: "linear-gradient(135deg, #36d1dc 0%, #5b86e5 100%)", foil: "gold", emoji: "🙈", text: "Niente da fare! Qui c'è solo tanta simpatia." },
-      { bg: "linear-gradient(135deg, #f7971e 0%, #ffd200 100%)", foil: "silver", emoji: "💸", text: "Hai vinto... zero euro! Ma guarda qui sotto!" },
-      { bg: "linear-gradient(135deg, #834d9b 0%, #d04ed6 100%)", foil: "gold", emoji: "🐢", text: "Acqua! Nemmeno un centesimo bucato." },
-      { bg: "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)", foil: "silver", emoji: "🤡", text: "Sorpresa! Hai vinto il diritto di grattare ancora." },
-      { bg: "linear-gradient(135deg, #ee0979 0%, #ff6a00 100%)", foil: "gold", emoji: "🌵", text: "Deserto totale! Però si è sbloccato un indizio..." },
-      { bg: "linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)", foil: "silver", emoji: "🍌", text: "Scivolato sulla buccia di banana! Biglietto vuoto." },
-      { bg: "linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%)", foil: "gold", emoji: "🧊", text: "Ghiacciato! Nessuna vincita su questa scheda." },
-      { bg: "linear-gradient(135deg, #00b09b 0%, #96c93d 100%)", foil: "silver", emoji: "🦖", text: "Il premio qui si è estinto milioni di anni fa!" },
-      { bg: "linear-gradient(135deg, #fc466b 0%, #3f5efb 100%)", foil: "gold", emoji: "🧦", text: "Hai vinto un calzino spaiato invisibile!" },
-      { bg: "linear-gradient(135deg, #f857a6 0%, #ff5858 100%)", foil: "silver", emoji: "🛸", text: "Gli alieni hanno rapito il premio di questo biglietto." },
-      { bg: "linear-gradient(135deg, #00c6ff 0%, #0072ff 100%)", foil: "gold", emoji: "🐌", text: "Piano piano ci arriviamo... ma qui non hai vinto!" },
-      { bg: "linear-gradient(135deg, #f953c6 0%, #b91d73 100%)", foil: "silver", emoji: "🍋", text: "Che amarezza! Biglietto completamente bianco." },
-      { bg: "linear-gradient(135deg, #1d976c 0%, #93f9b9 100%)", foil: "gold", emoji: "🎲", text: "Hai fatto 1 con i dadi! Nessun premio qui." },
-      { bg: "linear-gradient(135deg, #eb3349 0%, #f45c43 100%)", foil: "silver", emoji: "🧲", text: "La sfortuna ti attira come una calamita! Ritenta." },
-      { bg: "linear-gradient(135deg, #614385 0%, #516395 100%)", foil: "gold", emoji: "🔮", text: "La sfera di cristallo dice: non hai vinto nemmeno stavolta." },
-      { bg: "linear-gradient(135deg, #ff8008 0%, #ffc837 100%)", foil: "silver", emoji: "🍿", text: "Hai vinto una manciata di aria fresca!" },
-      { bg: "linear-gradient(135deg, #ec008c 0%, #fc6767 100%)", foil: "gold", emoji: "🎭", text: "Scherzetto! Anche questa scheda è non vincente." },
-      { bg: "linear-gradient(135deg, #1488cc 0%, #2b32b2 100%)", foil: "silver", emoji: "🕵️", text: "Abbiamo cercato il premio ovunque, ma non c'era!" },
-      { bg: "linear-gradient(135deg, #f12711 0%, #f5af19 100%)", foil: "gold", emoji: "🥁", text: "Rullo di tamburi... nulla! Ma attenzione alla prossima!" },
-      { bg: "linear-gradient(135deg, #065f46 0%, #10b981 50%, #f59e0b 100%)", foil: "gold", isFinal: true }
+    const loseSymbols = ["🍒", "🍋", "🎲", "⭐", "🔔", "🍀", "💎", "🍊", "🍇"];
+    const loseMessages = [
+      "Quasi! Ritenta al prossimo giro.",
+      "Niente stavolta, ma ci sei vicina!",
+      "Un altro giro fortunato ti aspetta!",
+      "Ritenta, il prossimo potrebbe essere quello giusto!",
+      "Ops, rulli sfortunati! Riprova."
     ];
 
-    const bodyEl = document.body;
-    const ticketCard = document.getElementById("ticketCard");
-    const scratchZone = document.getElementById("scratchZone");
-    const underneathContent = document.getElementById("underneathContent");
-    const canvas = document.getElementById("scratchCanvas");
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const reelEls = [
+      document.getElementById("reel0"),
+      document.getElementById("reel1"),
+      document.getElementById("reel2")
+    ];
+    const spinBtn = document.getElementById("spinBtn");
+    const spinCountEl = document.getElementById("spinCountEl");
+    const wonCountEl = document.getElementById("wonCountEl");
+    const slotStatus = document.getElementById("slotStatus");
+    const wonPrizesBox = document.getElementById("wonPrizesBox");
+    const wonPrizesList = document.getElementById("wonPrizesList");
 
-    const nextCardBtn = document.getElementById("nextCardBtn");
-    const clueBox = document.getElementById("clueBox");
-    const clueCountBadge = document.getElementById("clueCountBadge");
-    const clueList = document.getElementById("clueList");
+    const prizeModalOverlay = document.getElementById("prizeModalOverlay");
+    const prizeModalCard = document.getElementById("prizeModalCard");
+    const prizeModalEmoji = document.getElementById("prizeModalEmoji");
+    const prizeModalBadge = document.getElementById("prizeModalBadge");
+    const prizeModalTitle = document.getElementById("prizeModalTitle");
+    const prizeModalSub = document.getElementById("prizeModalSub");
+    const prizeModalOkBtn = document.getElementById("prizeModalOkBtn");
 
-    const clueModalOverlay = document.getElementById("clueModalOverlay");
-    const modalClueLevel = document.getElementById("modalClueLevel");
-    const modalClueText = document.getElementById("modalClueText");
-    const confirmClueBtn = document.getElementById("confirmClueBtn");
-
-    const secretWordInput = document.getElementById("secretWordInput");
-    const verifyWordBtn = document.getElementById("verifyWordBtn");
-    const wrongWordMsg = document.getElementById("wrongWordMsg");
-
-    const victoryOverlay = document.getElementById("victoryOverlay");
-    const openDublinAppBtn = document.getElementById("openDublinAppBtn");
-
-    let currentIndex = 0;
-    let isCompleted = false;
-    let isDrawing = false;
-    let lastPos = null;
-    let moveCounter = 0;
-    let unlockedClues = [];
-    let pendingClue = null;
-    let victoryBtnTimer = null;
+    let spinCount = 0;
+    let wonPrizes = [];
+    let isSpinning = false;
+    let pendingFinal = false;
 
     let audioCtx = null;
     function playTone(type) {
@@ -1352,355 +1340,172 @@
         if (audioCtx.state === "suspended") audioCtx.resume();
 
         const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        if (type === "win") {
-          const notes = [523.25, 659.25, 783.99, 1046.5];
-          notes.forEach((freq, i) => {
+        if (type === "tick") {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = "triangle";
+          o.frequency.setValueAtTime(220 + Math.random() * 140, now);
+          g.gain.setValueAtTime(0.03, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.start(now);
+          o.stop(now + 0.045);
+        } else if (type === "prize") {
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "sine";
+            o.frequency.setValueAtTime(freq, now + i * 0.09);
+            g.gain.setValueAtTime(0.11, now + i * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.35);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + i * 0.09);
+            o.stop(now + i * 0.09 + 0.35);
+          });
+        } else if (type === "win") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
             const o = audioCtx.createOscillator();
             const g = audioCtx.createGain();
             o.type = "triangle";
             o.frequency.setValueAtTime(freq, now + i * 0.1);
             g.gain.setValueAtTime(0.14, now + i * 0.1);
-            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.45);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.5);
             o.connect(g);
             g.connect(audioCtx.destination);
             o.start(now + i * 0.1);
-            o.stop(now + i * 0.1 + 0.45);
+            o.stop(now + i * 0.1 + 0.5);
           });
-        } else {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(420, now);
-          osc.frequency.exponentialRampToValueAtTime(580, now + 0.16);
-          gain.gain.setValueAtTime(0.1, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-          osc.start(now);
-          osc.stop(now + 0.18);
         }
       } catch (e) {}
     }
 
-    function initScratchFoil(foilStyle) {
-      const rect = scratchZone.getBoundingClientRect();
-      const w = Math.max(260, Math.round(rect.width));
-      const h = Math.max(170, Math.round(rect.height));
-
-      canvas.width = w;
-      canvas.height = h;
-      canvas.classList.remove("cleared");
-
-      ctx.globalCompositeOperation = "source-over";
-
-      const grad = ctx.createLinearGradient(0, 0, w, h);
-      if (foilStyle === "gold") {
-        grad.addColorStop(0, "#d4af37");
-        grad.addColorStop(0.3, "#f9e076");
-        grad.addColorStop(0.55, "#c59b27");
-        grad.addColorStop(0.8, "#fbe58b");
-        grad.addColorStop(1, "#b8860b");
-      } else {
-        grad.addColorStop(0, "#94a3b8");
-        grad.addColorStop(0.3, "#e2e8f0");
-        grad.addColorStop(0.55, "#9ca3af");
-        grad.addColorStop(0.8, "#f1f5f9");
-        grad.addColorStop(1, "#64748b");
+    function randomLoseSymbols() {
+      const a = loseSymbols[Math.floor(Math.random() * loseSymbols.length)];
+      let b = loseSymbols[Math.floor(Math.random() * loseSymbols.length)];
+      let c = loseSymbols[Math.floor(Math.random() * loseSymbols.length)];
+      // Evita che escano 3 simboli uguali nei giri non vincenti
+      if (a === b && b === c) {
+        c = loseSymbols[(loseSymbols.indexOf(c) + 1) % loseSymbols.length];
       }
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
-      ctx.lineWidth = 2;
-      for (let i = -h; i < w + h; i += 14) {
-        ctx.beginPath();
-        ctx.moveTo(i, 0);
-        ctx.lineTo(i + h, h);
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
-      ctx.font = "800 16px 'Plus Jakarta Sans', sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("GRATTA QUI", w / 2, h / 2 - 8);
-
-      ctx.font = "700 11px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("Strofina con il dito", w / 2, h / 2 + 13);
+      return [a, b, c];
     }
 
-    function loadTicket(index) {
-      currentIndex = index;
-      isCompleted = false;
-      isDrawing = false;
-      lastPos = null;
-      moveCounter = 0;
-
-      const item = tickets[index];
-      bodyEl.style.background = item.bg;
-
-      nextCardBtn.classList.add("hidden");
-      wrongWordMsg.classList.add("hidden");
-      ticketCard.classList.remove("animate-bump");
-
-      if (item.isFinal) {
-        underneathContent.className = "w-full h-full flex flex-col items-center justify-center p-4 text-center bg-emerald-50";
-        underneathContent.innerHTML = `
-          <div class="text-5xl mb-2 drop-shadow-sm">☘️</div>
-          <p class="font-display text-2xl font-bold text-emerald-800 leading-snug">
-            HAI VINTO!
-          </p>
-        `;
-      } else {
-        underneathContent.className = "w-full h-full flex flex-col items-center justify-center p-4 text-center bg-slate-50";
-        underneathContent.innerHTML = `
-          <div class="text-4xl mb-2">${item.emoji}</div>
-          <p class="font-display text-base sm:text-lg font-bold text-slate-800 leading-snug">
-            ${item.text}
-          </p>
-        `;
-      }
-
-      requestAnimationFrame(() => {
-        initScratchFoil(item.foil);
-      });
-    }
-
-    function getPointerPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      const clientX = e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches && e.touches.length > 0 ? e.touches[0].clientY : e.clientY;
-      return {
-        x: ((clientX - rect.left) / rect.width) * canvas.width,
-        y: ((clientY - rect.top) / rect.height) * canvas.height
-      };
-    }
-
-    function scratchStroke(pos) {
-      if (isCompleted) return;
-
-      ctx.globalCompositeOperation = "destination-out";
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.lineWidth = Math.max(34, canvas.width * 0.12);
-
-      ctx.beginPath();
-      if (lastPos) {
-        ctx.moveTo(lastPos.x, lastPos.y);
-        ctx.lineTo(pos.x, pos.y);
-      } else {
-        ctx.moveTo(pos.x, pos.y);
-        ctx.lineTo(pos.x + 0.1, pos.y + 0.1);
-      }
-      ctx.stroke();
-      lastPos = pos;
-
-      moveCounter++;
-      if (moveCounter % 6 === 0) {
-        evaluateScratchPercentage();
-      }
-    }
-
-    function evaluateScratchPercentage() {
-      if (isCompleted) return;
-
-      const w = canvas.width;
-      const h = canvas.height;
-      const data = ctx.getImageData(0, 0, w, h).data;
-      let cleared = 0;
-      let sampled = 0;
-
-      for (let i = 3; i < data.length; i += 16) {
-        sampled++;
-        if (data[i] < 128) cleared++;
-      }
-
-      const pct = (cleared / sampled) * 100;
-      const isFinalCard = !!tickets[currentIndex].isFinal;
-      const targetPct = isFinalCard ? 80 : 76;
-
-      if (pct >= targetPct) {
-        completeCurrentTicket();
-      }
-    }
-
-    function triggerBump() {
-      ticketCard.classList.remove("animate-bump");
-      void ticketCard.offsetWidth;
-      ticketCard.classList.add("animate-bump");
-    }
-
-    function renderSavedClues() {
-      if (unlockedClues.length === 0) {
-        clueBox.classList.add("hidden");
+    function renderWonPrizes() {
+      if (wonPrizes.length === 0) {
+        wonPrizesBox.classList.add("hidden");
         return;
       }
-      clueCountBadge.textContent = `${unlockedClues.length} / 7`;
-      clueList.innerHTML = unlockedClues
+      wonPrizesBox.classList.remove("hidden");
+      wonPrizesList.innerHTML = wonPrizes
         .map(
-          (item, idx) => `
-          <div class="bg-white/90 border border-amber-200/80 rounded-xl p-2.5 text-left">
-            <div class="flex items-center justify-between mb-0.5">
-              <span class="text-[10px] font-extrabold text-amber-800 uppercase">Indizio #${idx + 1}</span>
-              <span class="text-[9px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded-full">${item.level}</span>
-            </div>
-            <p class="text-slate-800 text-xs font-semibold leading-snug">${item.text}</p>
-          </div>
+          (p) => `
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 animate-pop">
+            <span>${p.emoji}</span>
+            <span>${p.label}</span>
+          </span>
         `
         )
         .join("");
-      clueBox.classList.remove("hidden");
-      clueList.scrollTop = clueList.scrollHeight;
+      wonCountEl.textContent = wonPrizes.length;
     }
 
-    function openClueModal(clue) {
-      pendingClue = clue;
-      modalClueLevel.textContent = clue.level;
-      modalClueText.textContent = clue.text;
-      clueModalOverlay.style.display = "";
-      clueModalOverlay.classList.remove("hidden");
-    }
+    function openPrizeModal(prize) {
+      prizeModalEmoji.textContent = prize.emoji;
+      prizeModalBadge.textContent = prize.badge;
+      prizeModalTitle.textContent = prize.title;
+      prizeModalSub.textContent = prize.sub;
 
-    confirmClueBtn.addEventListener("click", () => {
-      if (pendingClue) {
-        const alreadyExists = unlockedClues.some((c) => c.text === pendingClue.text);
-        if (!alreadyExists) {
-          unlockedClues.push(pendingClue);
-        }
-        pendingClue = null;
-      }
-      clueModalOverlay.classList.add("hidden");
-      clueModalOverlay.style.display = "none";
-      renderSavedClues();
-      nextCardBtn.classList.remove("hidden");
-    });
-
-    function showVictory() {
-      localStorage.setItem(UNLOCK_STORAGE_KEY, "true");
-      openDublinAppBtn.classList.add("hidden");
-      victoryOverlay.style.display = "";
-      victoryOverlay.classList.remove("hidden");
-
-      if (victoryBtnTimer) clearTimeout(victoryBtnTimer);
-      victoryBtnTimer = setTimeout(() => {
-        openDublinAppBtn.classList.remove("hidden");
-      }, 10000);
-    }
-
-    function completeCurrentTicket() {
-      if (isCompleted) return;
-      isCompleted = true;
-      isDrawing = false;
-
-      canvas.classList.add("cleared");
-      triggerBump();
-
-      const isFinalCard = !!tickets[currentIndex].isFinal;
-
-      if (isFinalCard) {
-        playTone("win");
-        launchConfetti();
-        setTimeout(() => {
-          showVictory();
-        }, 750);
+      if (prize.isFinal) {
+        prizeModalCard.classList.remove("border-amber-400");
+        prizeModalCard.classList.add("border-emerald-500");
+        pendingFinal = true;
       } else {
-        playTone("pop");
-        const clue = progressiveClues[currentIndex];
-        if (clue) {
-          setTimeout(() => {
-            openClueModal(clue);
-          }, 420);
-        } else {
-          nextCardBtn.classList.remove("hidden");
-        }
+        prizeModalCard.classList.remove("border-emerald-500");
+        prizeModalCard.classList.add("border-amber-400");
+        pendingFinal = false;
       }
+
+      prizeModalOverlay.style.display = "";
+      prizeModalOverlay.classList.remove("hidden");
     }
 
-    canvas.addEventListener("touchstart", (e) => {
-      e.preventDefault();
-      isDrawing = true;
-      lastPos = getPointerPos(e);
-      scratchStroke(lastPos);
-    }, { passive: false });
+    prizeModalOkBtn.addEventListener("click", () => {
+      prizeModalOverlay.classList.add("hidden");
+      prizeModalOverlay.style.display = "none";
+      reelEls.forEach(r => r.classList.remove("win-glow"));
 
-    canvas.addEventListener("touchmove", (e) => {
-      e.preventDefault();
-      if (!isDrawing) return;
-      scratchStroke(getPointerPos(e));
-    }, { passive: false });
-
-    canvas.addEventListener("touchend", () => {
-      if (isDrawing) {
-        isDrawing = false;
-        lastPos = null;
-        evaluateScratchPercentage();
-      }
-    });
-
-    canvas.addEventListener("touchcancel", () => {
-      isDrawing = false;
-      lastPos = null;
-    });
-
-    canvas.addEventListener("mousedown", (e) => {
-      isDrawing = true;
-      lastPos = getPointerPos(e);
-      scratchStroke(lastPos);
-    });
-
-    window.addEventListener("mousemove", (e) => {
-      if (!isDrawing) return;
-      scratchStroke(getPointerPos(e));
-    });
-
-    window.addEventListener("mouseup", () => {
-      if (isDrawing) {
-        isDrawing = false;
-        lastPos = null;
-        evaluateScratchPercentage();
-      }
-    });
-
-    nextCardBtn.addEventListener("click", () => {
-      if (currentIndex < tickets.length - 1) {
-        loadTicket(currentIndex + 1);
-      }
-    });
-
-    function checkSecretWord() {
-      const value = secretWordInput.value.trim().toLowerCase();
-      if (!value) return;
-
-      if (value === "irlanda") {
-        wrongWordMsg.classList.add("hidden");
-        secretWordInput.blur();
-        playTone("win");
-        launchConfetti();
-        showVictory();
+      if (pendingFinal) {
+        localStorage.setItem(UNLOCK_STORAGE_KEY, "true");
+        activateTravelMode();
       } else {
-        wrongWordMsg.classList.remove("hidden");
-        secretWordInput.classList.add("ring-2", "ring-rose-500");
-        setTimeout(() => {
-          secretWordInput.classList.remove("ring-2", "ring-rose-500");
-        }, 700);
-      }
-    }
-
-    verifyWordBtn.addEventListener("click", checkSecretWord);
-    secretWordInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        checkSecretWord();
+        spinBtn.disabled = false;
+        slotStatus.textContent = `Ti restano ${MAX_SPINS - spinCount} tentativi!`;
       }
     });
 
-    openDublinAppBtn.addEventListener("click", () => {
-      if (victoryBtnTimer) clearTimeout(victoryBtnTimer);
-      victoryOverlay.classList.add("hidden");
-      victoryOverlay.style.display = "none";
-      localStorage.setItem(UNLOCK_STORAGE_KEY, "true");
-      activateTravelMode();
+    spinBtn.addEventListener("click", () => {
+      if (isSpinning || spinCount >= MAX_SPINS) return;
+      isSpinning = true;
+      spinBtn.disabled = true;
+
+      spinCount++;
+      spinCountEl.textContent = spinCount;
+      slotStatus.textContent = "I rulli girano... incrocia le dita!";
+
+      const prize = scheduledPrizes[spinCount] || null;
+      const finalSymbols = prize
+        ? [prize.emoji, prize.emoji, prize.emoji]
+        : randomLoseSymbols();
+
+      reelEls.forEach((r) => {
+        r.classList.remove("win-glow");
+        r.classList.add("spinning");
+      });
+
+      const tickInterval = setInterval(() => {
+        reelEls.forEach((r) => {
+          const sym = loseSymbols[Math.floor(Math.random() * loseSymbols.length)];
+          r.querySelector(".reel-symbol").textContent = sym;
+        });
+        playTone("tick");
+      }, 95);
+
+      const stopDelays = [700, 1050, 1400];
+
+      stopDelays.forEach((delay, idx) => {
+        setTimeout(() => {
+          reelEls[idx].classList.remove("spinning");
+          reelEls[idx].querySelector(".reel-symbol").textContent = finalSymbols[idx];
+
+          if (idx === 2) {
+            clearInterval(tickInterval);
+            isSpinning = false;
+
+            if (prize) {
+              reelEls.forEach((r) => r.classList.add("win-glow"));
+              wonPrizes.push({ emoji: prize.emoji, label: prize.label });
+              renderWonPrizes();
+
+              if (prize.isFinal) {
+                playTone("win");
+                launchConfetti();
+                slotStatus.textContent = "🎉 JACKPOT FINALE! 🎉";
+              } else {
+                playTone("prize");
+                slotStatus.textContent = `✨ ${prize.title}`;
+              }
+
+              setTimeout(() => openPrizeModal(prize), 550);
+            } else {
+              const msg = loseMessages[Math.floor(Math.random() * loseMessages.length)];
+              slotStatus.textContent = `${msg} (${MAX_SPINS - spinCount} rimasti)`;
+              spinBtn.disabled = false;
+            }
+          }
+        }, delay);
+      });
     });
 
     // =========================================================================
@@ -2220,8 +2025,6 @@
     window.addEventListener("load", () => {
       if (localStorage.getItem(UNLOCK_STORAGE_KEY) === "true") {
         activateTravelMode();
-      } else {
-        loadTicket(0);
       }
     });
   </script>
