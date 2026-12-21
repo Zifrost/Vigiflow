@@ -123,6 +123,63 @@
       letter-spacing: 2px;
     }
 
+    /* Campo sblocco di sicurezza */
+    .unlock-box {
+      margin-top: 28px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .unlock-box input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 9px 12px;
+      color: #ffffff;
+      font-size: 0.85rem;
+      outline: none;
+      text-align: center;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .unlock-box input::placeholder {
+      color: rgba(255, 255, 255, 0.35);
+    }
+
+    .unlock-box input:focus {
+      border-color: rgba(251, 191, 36, 0.65);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .unlock-box button {
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fbbf24;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .unlock-box button:active {
+      transform: scale(0.95);
+    }
+
+    .unlock-error {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: #f87171;
+      min-height: 18px;
+      font-weight: 600;
+    }
+
     body.locked {
       overflow: hidden !important;
       height: 100dvh !important;
@@ -918,11 +975,24 @@
 <body class="slot-mode locked">
 
   <!-- =========================================================================
-       SCHERMATA DI BLOCCO COUNTDOWN (SBLOCCO: 25/12/2026 ORE 18:00)
+       SCHERMATA DI BLOCCO COUNTDOWN (SBLOCCO: 25/12/2026 ORE 18:00 o parola chiave)
        ========================================================================= -->
   <div id="gnettix-lock">
     <h1>devi aspettare gnettix</h1>
     <div id="gnettix-timer">00:00:00</div>
+
+    <div class="unlock-box">
+      <input
+        type="password"
+        id="unlockKeywordInput"
+        placeholder="Parola chiave..."
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+      />
+      <button type="button" id="unlockKeywordBtn">Sblocca</button>
+    </div>
+    <div class="unlock-error" id="unlockError"></div>
   </div>
 
   <!-- Canvas Coriandoli -->
@@ -1279,21 +1349,61 @@
 
   <script>
     // =========================================================================
-    // LOGICA BLOCCO COUNTDOWN (25 DICEMBRE 2026, ORE 18:00 CET)
+    // LOGICA BLOCCO COUNTDOWN (25 DICEMBRE 2026, ORE 18:00 CET) + SBLOCCO SICUREZZA
     // =========================================================================
     (function () {
       const targetDate = new Date("2026-12-25T18:00:00+01:00").getTime();
+      const OVERRIDE_KEY = "gnettix_lock_override_v1";
+      const SECRET_KEYWORD = "mirtomalva";
+
       const lockScreen = document.getElementById("gnettix-lock");
       const timerDisplay = document.getElementById("gnettix-timer");
+      const unlockInput = document.getElementById("unlockKeywordInput");
+      const unlockBtn = document.getElementById("unlockKeywordBtn");
+      const unlockError = document.getElementById("unlockError");
+
+      let lockInterval = null;
+
+      function unlockPage() {
+        if (lockInterval) clearInterval(lockInterval);
+        lockScreen.style.display = "none";
+        document.body.classList.remove("locked");
+      }
+
+      // Se già sbloccato tramite parola chiave in precedenza
+      if (localStorage.getItem(OVERRIDE_KEY) === "true") {
+        unlockPage();
+        return;
+      }
+
+      function tryKeywordUnlock() {
+        const val = unlockInput.value.trim().toLowerCase();
+        if (!val) return;
+        if (val === SECRET_KEYWORD) {
+          localStorage.setItem(OVERRIDE_KEY, "true");
+          unlockError.textContent = "";
+          unlockPage();
+        } else {
+          unlockError.textContent = "Parola chiave errata";
+          unlockInput.value = "";
+          unlockInput.focus();
+        }
+      }
+
+      unlockBtn.addEventListener("click", tryKeywordUnlock);
+      unlockInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          tryKeywordUnlock();
+        }
+      });
 
       function updateLockCountdown() {
         const now = Date.now();
         const distance = targetDate - now;
 
         if (distance <= 0) {
-          clearInterval(lockInterval);
-          lockScreen.style.display = "none";
-          document.body.classList.remove("locked");
+          unlockPage();
           return;
         }
 
@@ -1310,7 +1420,7 @@
         timerDisplay.textContent = `${d}${h}:${m}:${s}`;
       }
 
-      const lockInterval = setInterval(updateLockCountdown, 1000);
+      lockInterval = setInterval(updateLockCountdown, 1000);
       updateLockCountdown();
     })();
 
