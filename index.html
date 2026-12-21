@@ -81,14 +81,17 @@
     }
 
     /* =========================================================
-       SCHERMATA DI BLOCCO COUNTDOWN (GNETTIX)
+       SCHERMATA DI BLOCCO NATALIZIA (GNETTIX)
        ========================================================= */
     #gnettix-lock {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100dvh;
-      background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 100%);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(220, 38, 38, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(22, 101, 52, 0.55) 0%, transparent 50%),
+        linear-gradient(160deg, #450a0a 0%, #143624 55%, #0a1f16 100%);
       color: #ffffff;
       display: flex;
       flex-direction: column;
@@ -100,46 +103,120 @@
       padding: 20px;
       user-select: none;
       -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    /* Fiocchi di neve animati */
+    .snowflakes {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10%;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 1rem;
+      user-select: none;
+      animation-name: snowfall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+    }
+
+    @keyframes snowfall {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.9;
+      }
+      90% {
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(115dvh) translateX(25px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .lock-card {
+      position: relative;
+      z-index: 2;
+      background: rgba(15, 23, 18, 0.58);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      border-radius: 28px;
+      padding: 32px 24px 26px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.55),
+        0 0 35px rgba(220, 38, 38, 0.22),
+        inset 0 0 20px rgba(251, 191, 36, 0.08);
+    }
+
+    .xmas-icons {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      letter-spacing: 6px;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
     }
 
     #gnettix-lock h1 {
       font-family: 'Fredoka', sans-serif;
-      font-size: clamp(1.8rem, 6vw, 2.8rem);
+      font-size: clamp(1.75rem, 6vw, 2.5rem);
       font-weight: 700;
       margin: 0 0 18px 0;
       letter-spacing: 0.5px;
+      color: #fef3c7;
+      text-shadow: 0 2px 12px rgba(220, 38, 38, 0.5);
+    }
+
+    .unlock-date-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #fca5a5;
+      margin-bottom: 8px;
     }
 
     #gnettix-timer {
-      font-size: clamp(2rem, 8vw, 3.6rem);
+      font-size: clamp(1.35rem, 5vw, 1.75rem);
       font-weight: 800;
-      font-family: monospace;
-      color: #fbbf24;
-      background: rgba(255, 255, 255, 0.06);
-      border: 2px solid rgba(251, 191, 36, 0.35);
-      padding: 14px 24px;
-      border-radius: 20px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
-      letter-spacing: 2px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #fde68a;
+      background: linear-gradient(135deg, rgba(153, 27, 27, 0.55), rgba(20, 83, 45, 0.55));
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      padding: 14px 20px;
+      border-radius: 18px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      letter-spacing: 0.5px;
+      line-height: 1.35;
     }
 
     /* Campo sblocco di sicurezza */
     .unlock-box {
-      margin-top: 28px;
+      margin-top: 24px;
       display: flex;
       gap: 8px;
       align-items: center;
       justify-content: center;
       width: 100%;
-      max-width: 280px;
     }
 
     .unlock-box input {
       flex: 1;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(251, 191, 36, 0.35);
       border-radius: 12px;
-      padding: 9px 12px;
+      padding: 10px 12px;
       color: #ffffff;
       font-size: 0.85rem;
       outline: none;
@@ -148,24 +225,29 @@
     }
 
     .unlock-box input::placeholder {
-      color: rgba(255, 255, 255, 0.35);
+      color: rgba(255, 255, 255, 0.45);
     }
 
     .unlock-box input:focus {
-      border-color: rgba(251, 191, 36, 0.65);
-      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(251, 191, 36, 0.85);
+      background: rgba(255, 255, 255, 0.14);
     }
 
     .unlock-box button {
-      background: rgba(251, 191, 36, 0.18);
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      color: #fbbf24;
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fef3c7;
       border-radius: 12px;
-      padding: 9px 14px;
-      font-size: 0.82rem;
+      padding: 10px 16px;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
+      transition: transform 0.1s, filter 0.2s;
+      box-shadow: 0 4px 12px rgba(153, 27, 27, 0.45);
+    }
+
+    .unlock-box button:hover {
+      filter: brightness(1.1);
     }
 
     .unlock-box button:active {
@@ -175,7 +257,7 @@
     .unlock-error {
       margin-top: 8px;
       font-size: 0.78rem;
-      color: #f87171;
+      color: #fca5a5;
       min-height: 18px;
       font-weight: 600;
     }
@@ -975,24 +1057,35 @@
 <body class="slot-mode locked">
 
   <!-- =========================================================================
-       SCHERMATA DI BLOCCO COUNTDOWN (SBLOCCO: 25/12/2026 ORE 18:00 o parola chiave)
+       SCHERMATA DI BLOCCO NATALIZIA (SBLOCCO: 25/12/2026 ORE 18:00 o parola chiave)
        ========================================================================= -->
   <div id="gnettix-lock">
-    <h1>devi aspettare gnettix</h1>
-    <div id="gnettix-timer">00:00:00</div>
+    <!-- Fiocchi di neve animati -->
+    <div class="snowflakes" id="snowflakes"></div>
 
-    <div class="unlock-box">
-      <input
-        type="password"
-        id="unlockKeywordInput"
-        placeholder="Parola chiave..."
-        autocomplete="off"
-        autocapitalize="none"
-        spellcheck="false"
-      />
-      <button type="button" id="unlockKeywordBtn">Sblocca</button>
+    <div class="lock-card">
+      <div class="xmas-icons">🎄🎁✨</div>
+      <h1>devi aspettare gnettix</h1>
+
+      <div class="unlock-date-label">Sblocco previsto il</div>
+      <div id="gnettix-timer">
+        25 Dicembre 2026<br />
+        <span style="font-size: 0.88em; color: #ffffff;">ore 18:00</span>
+      </div>
+
+      <div class="unlock-box">
+        <input
+          type="password"
+          id="unlockKeywordInput"
+          placeholder="Parola chiave..."
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+        <button type="button" id="unlockKeywordBtn">Sblocca</button>
+      </div>
+      <div class="unlock-error" id="unlockError"></div>
     </div>
-    <div class="unlock-error" id="unlockError"></div>
   </div>
 
   <!-- Canvas Coriandoli -->
@@ -1349,7 +1442,7 @@
 
   <script>
     // =========================================================================
-    // LOGICA BLOCCO COUNTDOWN (25 DICEMBRE 2026, ORE 18:00 CET) + SBLOCCO SICUREZZA
+    // LOGICA BLOCCO NATALIZIO (SBLOCCO: 25 DICEMBRE 2026, ORE 18:00 CET)
     // =========================================================================
     (function () {
       const targetDate = new Date("2026-12-25T18:00:00+01:00").getTime();
@@ -1357,21 +1450,34 @@
       const SECRET_KEYWORD = "giolas";
 
       const lockScreen = document.getElementById("gnettix-lock");
-      const timerDisplay = document.getElementById("gnettix-timer");
+      const snowflakesContainer = document.getElementById("snowflakes");
       const unlockInput = document.getElementById("unlockKeywordInput");
       const unlockBtn = document.getElementById("unlockKeywordBtn");
       const unlockError = document.getElementById("unlockError");
 
-      let lockInterval = null;
+      let lockCheckInterval = null;
+
+      // Genera fiocchi di neve natalizi
+      const flakes = ["❄", "❅", "❆", "•"];
+      for (let i = 0; i < 28; i++) {
+        const span = document.createElement("span");
+        span.className = "snowflake";
+        span.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+        span.style.left = Math.random() * 100 + "%";
+        span.style.fontSize = (0.65 + Math.random() * 1.1) + "rem";
+        span.style.animationDuration = (6 + Math.random() * 8) + "s";
+        span.style.animationDelay = (-Math.random() * 12) + "s";
+        snowflakesContainer.appendChild(span);
+      }
 
       function unlockPage() {
-        if (lockInterval) clearInterval(lockInterval);
+        if (lockCheckInterval) clearInterval(lockCheckInterval);
         lockScreen.style.display = "none";
         document.body.classList.remove("locked");
       }
 
-      // Se già sbloccato tramite parola chiave in precedenza
-      if (localStorage.getItem(OVERRIDE_KEY) === "true") {
+      // Se già sbloccato tramite parola chiave in precedenza o ora superata
+      if (localStorage.getItem(OVERRIDE_KEY) === "true" || Date.now() >= targetDate) {
         unlockPage();
         return;
       }
@@ -1398,30 +1504,12 @@
         }
       });
 
-      function updateLockCountdown() {
-        const now = Date.now();
-        const distance = targetDate - now;
-
-        if (distance <= 0) {
+      // Controllo periodico silenzioso per lo sblocco automatico allo scattare dell'ora
+      lockCheckInterval = setInterval(() => {
+        if (Date.now() >= targetDate) {
           unlockPage();
-          return;
         }
-
-        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-        const d = days > 0 ? days + "g " : "";
-        const h = String(hours).padStart(2, "0");
-        const m = String(minutes).padStart(2, "0");
-        const s = String(seconds).padStart(2, "0");
-
-        timerDisplay.textContent = `${d}${h}:${m}:${s}`;
-      }
-
-      lockInterval = setInterval(updateLockCountdown, 1000);
-      updateLockCountdown();
+      }, 5000);
     })();
 
     // =========================================================================
