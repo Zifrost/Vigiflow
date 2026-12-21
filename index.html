@@ -81,6 +81,61 @@
     }
 
     /* =========================================================
+       SCHERMATA DI BLOCCO COUNTDOWN (GNETTIX)
+       ========================================================= */
+    #gnettix-lock {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 99999;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      text-align: center;
+      padding: 20px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #gnettix-lock h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.8rem, 6vw, 2.8rem);
+      font-weight: 700;
+      margin: 0 0 18px 0;
+      letter-spacing: 0.5px;
+    }
+
+    #gnettix-timer {
+      font-size: clamp(2rem, 8vw, 3.6rem);
+      font-weight: 800;
+      font-family: monospace;
+      color: #fbbf24;
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid rgba(251, 191, 36, 0.35);
+      padding: 14px 24px;
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      letter-spacing: 2px;
+    }
+
+    body.locked {
+      overflow: hidden !important;
+      height: 100dvh !important;
+      touch-action: none;
+    }
+
+    body.locked #slotApp,
+    body.locked #travelApp {
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+    /* =========================================================
        STILI MODALITÀ 1: SLOT MACHINE
        ========================================================= */
     body.slot-mode {
@@ -860,7 +915,15 @@
     }
   </style>
 </head>
-<body class="slot-mode">
+<body class="slot-mode locked">
+
+  <!-- =========================================================================
+       SCHERMATA DI BLOCCO COUNTDOWN (SBLOCCO: 25/12/2026 ORE 18:00)
+       ========================================================================= -->
+  <div id="gnettix-lock">
+    <h1>devi aspettare gnettix</h1>
+    <div id="gnettix-timer">00:00:00</div>
+  </div>
 
   <!-- Canvas Coriandoli -->
   <canvas id="confettiCanvas"></canvas>
@@ -1216,6 +1279,42 @@
 
   <script>
     // =========================================================================
+    // LOGICA BLOCCO COUNTDOWN (25 DICEMBRE 2026, ORE 18:00 CET)
+    // =========================================================================
+    (function () {
+      const targetDate = new Date("2026-12-25T18:00:00+01:00").getTime();
+      const lockScreen = document.getElementById("gnettix-lock");
+      const timerDisplay = document.getElementById("gnettix-timer");
+
+      function updateLockCountdown() {
+        const now = Date.now();
+        const distance = targetDate - now;
+
+        if (distance <= 0) {
+          clearInterval(lockInterval);
+          lockScreen.style.display = "none";
+          document.body.classList.remove("locked");
+          return;
+        }
+
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        const d = days > 0 ? days + "g " : "";
+        const h = String(hours).padStart(2, "0");
+        const m = String(minutes).padStart(2, "0");
+        const s = String(seconds).padStart(2, "0");
+
+        timerDisplay.textContent = `${d}${h}:${m}:${s}`;
+      }
+
+      const lockInterval = setInterval(updateLockCountdown, 1000);
+      updateLockCountdown();
+    })();
+
+    // =========================================================================
     // CONTROLLO STATO SBLOCCO PERMANENTE (Se già vinto, apre subito l'itinerario)
     // =========================================================================
     const UNLOCK_STORAGE_KEY = "dublin_slot_unlocked_v1";
@@ -1356,7 +1455,6 @@
       const a = loseSymbols[Math.floor(Math.random() * loseSymbols.length)];
       let b = loseSymbols[Math.floor(Math.random() * loseSymbols.length)];
       let c = loseSymbols[Math.floor(Math.random() * loseSymbols.length)];
-      // Evita che escano 3 simboli uguali nei giri non vincenti
       if (a === b && b === c) {
         c = loseSymbols[(loseSymbols.indexOf(c) + 1) % loseSymbols.length];
       }
