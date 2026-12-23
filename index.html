@@ -1940,11 +1940,14 @@
 
       const tickInterval = setInterval(() => {
         reelEls.forEach((r) => {
-          const sym = loseSymbols[Math.floor(Math.random() * loseSymbols.length)];
-          r.querySelector(".reel-symbol").textContent = sym;
+          if (r.classList.contains("spinning")) {
+            const sym = loseSymbols[Math.floor(Math.random() * loseSymbols.length)];
+            r.querySelector(".reel-symbol").textContent = sym;
+          }
         });
         playTone("tick");
       }, 95);
+
 
       const stopDelays = [700, 1050, 1400];
 
