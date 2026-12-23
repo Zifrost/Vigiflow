@@ -81,15 +81,16 @@
     }
 
     /* =========================================================
-       SCHERMATA DI BLOCCO "SCOPERTA IN AEROPORTO"
+       SCHERMATE DI BLOCCO (NATALIZIA + AEROPORTO)
        ========================================================= */
+    #gnettix-lock,
     #airport-lock {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100dvh;
       color: #ffffff;
-      display: none;
+      display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
@@ -100,10 +101,59 @@
       user-select: none;
       -webkit-user-select: none;
       overflow: hidden;
+    }
+
+    #gnettix-lock {
+      background:
+        radial-gradient(circle at 20% 15%, rgba(220, 38, 38, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(22, 101, 52, 0.55) 0%, transparent 50%),
+        linear-gradient(160deg, #450a0a 0%, #143624 55%, #0a1f16 100%);
+    }
+
+    #airport-lock {
+      display: none;
       background:
         radial-gradient(circle at 20% 15%, rgba(16, 185, 129, 0.35) 0%, transparent 45%),
         radial-gradient(circle at 80% 85%, rgba(245, 158, 11, 0.25) 0%, transparent 50%),
         linear-gradient(160deg, #0f172a 0%, #1e1b4b 55%, #064e3b 100%);
+    }
+
+    /* Fiocchi di neve animati */
+    .snowflakes {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10%;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 1rem;
+      user-select: none;
+      animation-name: snowfall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+    }
+
+    @keyframes snowfall {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.9;
+      }
+      90% {
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(115dvh) translateX(25px) rotate(360deg);
+        opacity: 0;
+      }
     }
 
     .lock-card {
@@ -130,6 +180,7 @@
       filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
     }
 
+    #gnettix-lock h1,
     #airport-lock h1 {
       font-family: 'Fredoka', sans-serif;
       font-size: clamp(1.65rem, 6vw, 2.3rem);
@@ -145,22 +196,27 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 1.5px;
-      color: #6ee7b7;
+      color: #fca5a5;
       margin-bottom: 8px;
     }
 
+    #gnettix-timer,
     #airport-timer {
       font-size: clamp(1.35rem, 5vw, 1.75rem);
       font-weight: 800;
       font-family: 'Plus Jakarta Sans', sans-serif;
       color: #fde68a;
-      background: linear-gradient(135deg, rgba(6, 95, 70, 0.6), rgba(30, 27, 75, 0.65));
+      background: linear-gradient(135deg, rgba(153, 27, 27, 0.55), rgba(20, 83, 45, 0.55));
       border: 2px solid rgba(251, 191, 36, 0.55);
       padding: 14px 20px;
       border-radius: 18px;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
       letter-spacing: 0.5px;
       line-height: 1.35;
+    }
+
+    #airport-timer {
+      background: linear-gradient(135deg, rgba(6, 95, 70, 0.6), rgba(30, 27, 75, 0.65));
     }
 
     /* Campo sblocco di sicurezza */
@@ -1031,7 +1087,38 @@
     }
   </style>
 </head>
-<body class="slot-mode">
+<body class="slot-mode locked">
+
+  <!-- =========================================================================
+       SCHERMATA DI BLOCCO NATALIZIA (SBLOCCO: 25/12/2026 ORE 18:00 o parola chiave)
+       ========================================================================= -->
+  <div id="gnettix-lock">
+    <div class="snowflakes" id="snowflakes"></div>
+
+    <div class="lock-card">
+      <div class="xmas-icons">🎄🎁✨</div>
+      <h1>devi aspettare gnettix</h1>
+
+      <div class="unlock-date-label">Sblocco previsto il</div>
+      <div id="gnettix-timer">
+        25 Dicembre 2026<br />
+        <span style="font-size: 0.88em; color: #ffffff;">ore 18:00</span>
+      </div>
+
+      <div class="unlock-box">
+        <input
+          type="password"
+          id="unlockKeywordInput"
+          placeholder="Parola chiave..."
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+        <button type="button" id="unlockKeywordBtn">Sblocca</button>
+      </div>
+      <div class="unlock-error" id="unlockError"></div>
+    </div>
+  </div>
 
   <!-- =========================================================================
        SCHERMATA DI BLOCCO "SCOPERTA IN AEROPORTO" (SBLOCCO: 19/01/2027 ORE 11:00)
@@ -1045,7 +1132,7 @@
         Lo scoprirai direttamente in aeroporto!
       </p>
 
-      <div class="unlock-date-label">Sblocco app previsto il</div>
+      <div class="unlock-date-label" style="color: #6ee7b7;">Sblocco app previsto il</div>
       <div id="airport-timer">
         19 Gennaio 2027<br />
         <span style="font-size: 0.88em; color: #ffffff;">ore 11:00</span>
@@ -1477,6 +1564,74 @@
     const AIRPORT_UNLOCK_TIME = new Date("2027-01-19T11:00:00+01:00").getTime();
 
     // =========================================================================
+    // LOGICA BLOCCO NATALIZIO (SBLOCCO: 25 DICEMBRE 2026, ORE 18:00 CET)
+    // =========================================================================
+    (function () {
+      const targetDate = new Date("2026-12-25T18:00:00+01:00").getTime();
+      const OVERRIDE_KEY = "gnettix_lock_override_v1";
+
+      const lockScreen = document.getElementById("gnettix-lock");
+      const snowflakesContainer = document.getElementById("snowflakes");
+      const unlockInput = document.getElementById("unlockKeywordInput");
+      const unlockBtn = document.getElementById("unlockKeywordBtn");
+      const unlockError = document.getElementById("unlockError");
+
+      let lockCheckInterval = null;
+
+      // Genera fiocchi di neve natalizi
+      const flakes = ["❄", "❅", "❆", "•"];
+      for (let i = 0; i < 28; i++) {
+        const span = document.createElement("span");
+        span.className = "snowflake";
+        span.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+        span.style.left = Math.random() * 100 + "%";
+        span.style.fontSize = (0.65 + Math.random() * 1.1) + "rem";
+        span.style.animationDuration = (6 + Math.random() * 8) + "s";
+        span.style.animationDelay = (-Math.random() * 12) + "s";
+        snowflakesContainer.appendChild(span);
+      }
+
+      function unlockPage() {
+        if (lockCheckInterval) clearInterval(lockCheckInterval);
+        lockScreen.style.display = "none";
+        document.body.classList.remove("locked");
+      }
+
+      if (localStorage.getItem(OVERRIDE_KEY) === "true" || Date.now() >= targetDate) {
+        unlockPage();
+        return;
+      }
+
+      function tryKeywordUnlock() {
+        const val = unlockInput.value.trim().toLowerCase();
+        if (!val) return;
+        if (val === SECRET_KEYWORD) {
+          localStorage.setItem(OVERRIDE_KEY, "true");
+          unlockError.textContent = "";
+          unlockPage();
+        } else {
+          unlockError.textContent = "Parola chiave errata";
+          unlockInput.value = "";
+          unlockInput.focus();
+        }
+      }
+
+      unlockBtn.addEventListener("click", tryKeywordUnlock);
+      unlockInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          tryKeywordUnlock();
+        }
+      });
+
+      lockCheckInterval = setInterval(() => {
+        if (Date.now() >= targetDate) {
+          unlockPage();
+        }
+      }, 5000);
+    })();
+
+    // =========================================================================
     // LOGICA BLOCCO "AEROPORTO" (SBLOCCO: 19 GENNAIO 2027, ORE 11:00 CET)
     // =========================================================================
     const airportLockEl = document.getElementById("airport-lock");
@@ -1721,12 +1876,13 @@
       } catch (e) {}
     }
 
+    // Genera combo randomica garantendo che NON esca MAI un tris
     function randomLoseSymbols() {
       const a = loseSymbols[Math.floor(Math.random() * loseSymbols.length)];
-      let b = loseSymbols[Math.floor(Math.random() * loseSymbols.length)];
+      const b = loseSymbols[Math.floor(Math.random() * loseSymbols.length)];
       let c = loseSymbols[Math.floor(Math.random() * loseSymbols.length)];
-      if (a === b && b === c) {
-        c = loseSymbols[(loseSymbols.indexOf(c) + 1) % loseSymbols.length];
+      while (a === b && b === c) {
+        c = loseSymbols[Math.floor(Math.random() * loseSymbols.length)];
       }
       return [a, b, c];
     }
