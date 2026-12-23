@@ -83,15 +83,12 @@
     /* =========================================================
        SCHERMATA DI BLOCCO NATALIZIA (GNETTIX)
        ========================================================= */
-    #gnettix-lock {
+    #gnettix-lock,
+    #airport-lock {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100dvh;
-      background:
-        radial-gradient(circle at 20% 15%, rgba(220, 38, 38, 0.45) 0%, transparent 45%),
-        radial-gradient(circle at 80% 85%, rgba(22, 101, 52, 0.55) 0%, transparent 50%),
-        linear-gradient(160deg, #450a0a 0%, #143624 55%, #0a1f16 100%);
       color: #ffffff;
       display: flex;
       flex-direction: column;
@@ -104,6 +101,21 @@
       user-select: none;
       -webkit-user-select: none;
       overflow: hidden;
+    }
+
+    #gnettix-lock {
+      background:
+        radial-gradient(circle at 20% 15%, rgba(220, 38, 38, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(22, 101, 52, 0.55) 0%, transparent 50%),
+        linear-gradient(160deg, #450a0a 0%, #143624 55%, #0a1f16 100%);
+    }
+
+    #airport-lock {
+      display: none;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(16, 185, 129, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(245, 158, 11, 0.25) 0%, transparent 50%),
+        linear-gradient(160deg, #0f172a 0%, #1e1b4b 55%, #064e3b 100%);
     }
 
     /* Fiocchi di neve animati */
@@ -168,9 +180,10 @@
       filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
     }
 
-    #gnettix-lock h1 {
+    #gnettix-lock h1,
+    #airport-lock h1 {
       font-family: 'Fredoka', sans-serif;
-      font-size: clamp(1.75rem, 6vw, 2.5rem);
+      font-size: clamp(1.65rem, 6vw, 2.3rem);
       font-weight: 700;
       margin: 0 0 18px 0;
       letter-spacing: 0.5px;
@@ -187,7 +200,8 @@
       margin-bottom: 8px;
     }
 
-    #gnettix-timer {
+    #gnettix-timer,
+    #airport-timer {
       font-size: clamp(1.35rem, 5vw, 1.75rem);
       font-weight: 800;
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -199,6 +213,10 @@
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
       letter-spacing: 0.5px;
       line-height: 1.35;
+    }
+
+    #airport-timer {
+      background: linear-gradient(135deg, rgba(6, 95, 70, 0.6), rgba(30, 27, 75, 0.65));
     }
 
     /* Campo sblocco di sicurezza */
@@ -269,6 +287,7 @@
     }
 
     body.locked #slotApp,
+    body.locked #choiceScreen,
     body.locked #travelApp {
       visibility: hidden !important;
       pointer-events: none !important;
@@ -277,7 +296,8 @@
     /* =========================================================
        STILI MODALITÀ 1: SLOT MACHINE
        ========================================================= */
-    body.slot-mode {
+    body.slot-mode,
+    body.choice-mode {
       font-family: 'Plus Jakarta Sans', sans-serif;
       background: radial-gradient(circle at top, #312e81 0%, #1e1b4b 55%, #0f172a 100%);
       display: flex;
@@ -287,6 +307,18 @@
       padding: 16px;
       user-select: none;
       -webkit-user-select: none;
+    }
+
+    #choiceScreen {
+      display: none;
+    }
+
+    body.choice-mode #slotApp {
+      display: none !important;
+    }
+
+    body.choice-mode #choiceScreen {
+      display: flex !important;
     }
 
     .font-display {
@@ -413,7 +445,8 @@
       animation: fadeIn 0.35s ease;
     }
 
-    body.travel-mode #slotApp {
+    body.travel-mode #slotApp,
+    body.travel-mode #choiceScreen {
       display: none !important;
     }
 
@@ -1060,12 +1093,11 @@
        SCHERMATA DI BLOCCO NATALIZIA (SBLOCCO: 25/12/2026 ORE 18:00 o parola chiave)
        ========================================================================= -->
   <div id="gnettix-lock">
-    <!-- Fiocchi di neve animati -->
     <div class="snowflakes" id="snowflakes"></div>
 
     <div class="lock-card">
-      <div class="xmas-icons">🎄🎁✨🎄🎁✨</div>
-      <h1>Devi aspettare il momento giusto per aprire i regali</h1>
+      <div class="xmas-icons">🎄🎁✨</div>
+      <h1>devi aspettare gnettix</h1>
 
       <div class="unlock-date-label">Sblocco previsto il</div>
       <div id="gnettix-timer">
@@ -1088,6 +1120,39 @@
     </div>
   </div>
 
+  <!-- =========================================================================
+       SCHERMATA DI BLOCCO "SCOPERTA IN AEROPORTO" (SBLOCCO: 19/01/2027 ORE 11:00)
+       ========================================================================= -->
+  <div id="airport-lock">
+    <div class="lock-card">
+      <div class="xmas-icons">✈️🤫🎁</div>
+      <h1>Sorpresa al sicuro!</h1>
+      <p style="font-size: 0.92rem; color: #cbd5e1; margin: 0 0 18px 0; line-height: 1.45;">
+        Hai scelto di non sapere nulla della destinazione.<br />
+        Lo scoprirai direttamente in aeroporto!
+      </p>
+
+      <div class="unlock-date-label" style="color: #6ee7b7;">Sblocco app previsto il</div>
+      <div id="airport-timer">
+        19 Gennaio 2027<br />
+        <span style="font-size: 0.88em; color: #ffffff;">ore 11:00</span>
+      </div>
+
+      <div class="unlock-box">
+        <input
+          type="password"
+          id="airportKeywordInput"
+          placeholder="Parola chiave..."
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+        <button type="button" id="airportKeywordBtn">Sblocca</button>
+      </div>
+      <div class="unlock-error" id="airportUnlockError"></div>
+    </div>
+  </div>
+
   <!-- Canvas Coriandoli -->
   <canvas id="confettiCanvas"></canvas>
 
@@ -1096,7 +1161,7 @@
        ========================================================================= -->
   <div id="slotApp" class="w-full flex flex-col items-center justify-center">
 
-    <!-- POPUP PREMIO (Bicchiere / Busta / Viaggio) -->
+    <!-- POPUP PREMIO (Bicchiere / Busta / Viaggio con sole date) -->
     <div id="prizeModalOverlay" style="display: none;" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div id="prizeModalCard" class="w-full max-w-sm bg-white rounded-3xl p-6 text-center shadow-2xl border-4 border-amber-400 animate-bump">
         <div id="prizeModalEmoji" class="w-20 h-20 mx-auto rounded-2xl bg-amber-100 flex items-center justify-center text-5xl mb-3 shadow-inner">
@@ -1157,7 +1222,59 @@
   </div>
 
   <!-- =========================================================================
-       SEZIONE 2: TRAVEL COMPANION DUBLINO 2027 (DOPO LA VITTORIA AL 20° TRY)
+       SEZIONE 1B: PAGINA DI SCELTA POST-VINCITA (NESSUN RIFERIMENTO ALLA META)
+       ========================================================================= -->
+  <div id="choiceScreen" class="w-full flex flex-col items-center justify-center z-10">
+    <main class="w-full max-w-[400px] flex flex-col items-center">
+      <div class="slot-cabinet w-full">
+        <div class="slot-inner text-center">
+          <div class="text-5xl mb-3">🎁</div>
+          <span class="inline-block text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 mb-2">
+            19 – 22 GENNAIO 2027
+          </span>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-wide mb-6 leading-snug">
+            Ora che sai qual è il regalo, a te la scelta
+          </h1>
+
+          <div class="flex flex-col gap-3">
+            <button id="choiceSurpriseBtn" type="button"
+              class="w-full py-4 px-4 rounded-2xl bg-gradient-to-b from-amber-500 to-amber-600 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg active:scale-95 transition leading-snug">
+              non voglio sapere nulla della destinazione. Lo scoprirò in aeroporto
+            </button>
+
+            <button id="choiceRevealBtn" type="button"
+              class="w-full py-4 px-4 rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-600 text-white font-extrabold text-sm sm:text-base shadow-lg active:scale-95 transition">
+              voglio sapere tutto
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Popup di conferma scelta -->
+    <div id="confirmChoiceOverlay" style="display: none;" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-white rounded-3xl p-6 text-center shadow-2xl border-4 border-amber-400 animate-pop">
+        <div id="confirmChoiceEmoji" class="text-5xl mb-2">🤔</div>
+        <h2 class="font-display text-2xl font-bold text-slate-900 mb-2">
+          Confermi la tua scelta?
+        </h2>
+        <p id="confirmChoiceText" class="text-slate-600 text-sm font-semibold mb-5 leading-relaxed"></p>
+        <div class="flex gap-2.5">
+          <button id="confirmChoiceCancelBtn" type="button"
+            class="flex-1 py-3 px-4 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm active:scale-95 transition">
+            Annulla
+          </button>
+          <button id="confirmChoiceOkBtn" type="button"
+            class="flex-1 py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md active:scale-95 transition">
+            Conferma
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SEZIONE 2: TRAVEL COMPANION DUBLINO 2027 (DOPO LA SCELTA "VOGLIO SAPERE TUTTO")
        ========================================================================= -->
   <div id="travelApp">
     <header>
@@ -1441,13 +1558,17 @@
   <div class="toast" id="toast">Copiato negli appunti!</div>
 
   <script>
+    const UNLOCK_STORAGE_KEY = "dublin_slot_unlocked_v1";
+    const AIRPORT_LOCK_KEY = "dublin_airport_surprise_lock_v1";
+    const SECRET_KEYWORD = "giolas";
+    const AIRPORT_UNLOCK_TIME = new Date("2027-01-19T11:00:00+01:00").getTime();
+
     // =========================================================================
     // LOGICA BLOCCO NATALIZIO (SBLOCCO: 25 DICEMBRE 2026, ORE 18:00 CET)
     // =========================================================================
     (function () {
       const targetDate = new Date("2026-12-25T18:00:00+01:00").getTime();
       const OVERRIDE_KEY = "gnettix_lock_override_v1";
-      const SECRET_KEYWORD = "giolas";
 
       const lockScreen = document.getElementById("gnettix-lock");
       const snowflakesContainer = document.getElementById("snowflakes");
@@ -1476,7 +1597,6 @@
         document.body.classList.remove("locked");
       }
 
-      // Se già sbloccato tramite parola chiave in precedenza o ora superata
       if (localStorage.getItem(OVERRIDE_KEY) === "true" || Date.now() >= targetDate) {
         unlockPage();
         return;
@@ -1504,7 +1624,6 @@
         }
       });
 
-      // Controllo periodico silenzioso per lo sblocco automatico allo scattare dell'ora
       lockCheckInterval = setInterval(() => {
         if (Date.now() >= targetDate) {
           unlockPage();
@@ -1513,13 +1632,71 @@
     })();
 
     // =========================================================================
-    // CONTROLLO STATO SBLOCCO PERMANENTE (Se già vinto, apre subito l'itinerario)
+    // LOGICA BLOCCO "AEROPORTO" (SBLOCCO: 19 GENNAIO 2027, ORE 11:00 CET)
     // =========================================================================
-    const UNLOCK_STORAGE_KEY = "dublin_slot_unlocked_v1";
+    const airportLockEl = document.getElementById("airport-lock");
+    const airportInput = document.getElementById("airportKeywordInput");
+    const airportBtn = document.getElementById("airportKeywordBtn");
+    const airportError = document.getElementById("airportUnlockError");
+    let airportInterval = null;
+
+    function activateAirportLock() {
+      stopConfetti();
+      airportLockEl.style.display = "flex";
+      document.body.classList.add("locked");
+
+      if (airportInterval) clearInterval(airportInterval);
+      airportInterval = setInterval(() => {
+        if (Date.now() >= AIRPORT_UNLOCK_TIME) {
+          localStorage.removeItem(AIRPORT_LOCK_KEY);
+          localStorage.setItem(UNLOCK_STORAGE_KEY, "true");
+          clearInterval(airportInterval);
+          airportLockEl.style.display = "none";
+          document.body.classList.remove("locked");
+          activateTravelMode();
+        }
+      }, 5000);
+    }
+
+    function tryAirportUnlock() {
+      const val = airportInput.value.trim().toLowerCase();
+      if (!val) return;
+      if (val === SECRET_KEYWORD) {
+        airportError.textContent = "";
+        localStorage.removeItem(AIRPORT_LOCK_KEY);
+        localStorage.setItem(UNLOCK_STORAGE_KEY, "true");
+        if (airportInterval) clearInterval(airportInterval);
+        airportLockEl.style.display = "none";
+        document.body.classList.remove("locked");
+        activateTravelMode();
+      } else {
+        airportError.textContent = "Parola chiave errata";
+        airportInput.value = "";
+        airportInput.focus();
+      }
+    }
+
+    airportBtn.addEventListener("click", tryAirportUnlock);
+    airportInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        tryAirportUnlock();
+      }
+    });
+
+    // =========================================================================
+    // CONTROLLO STATO SCHERMATE (SCELTA / TRAVEL MODE)
+    // =========================================================================
+    function activateChoiceScreen() {
+      stopConfetti();
+      document.body.classList.remove("slot-mode", "travel-mode");
+      document.body.classList.add("choice-mode");
+      document.title = "A te la scelta • 19–22 Gennaio";
+    }
 
     function activateTravelMode() {
       stopConfetti();
-      document.body.classList.remove("slot-mode");
+      document.body.classList.remove("slot-mode", "choice-mode");
       document.body.classList.add("travel-mode");
       document.title = "Dublino 2027 • Travel Companion";
       const metaTheme = document.getElementById("metaThemeColor");
@@ -1529,6 +1706,56 @@
       renderChecklist();
       updateCountdown();
     }
+
+    // Eventi pagina di scelta e conferma
+    const choiceSurpriseBtn = document.getElementById("choiceSurpriseBtn");
+    const choiceRevealBtn = document.getElementById("choiceRevealBtn");
+    const confirmChoiceOverlay = document.getElementById("confirmChoiceOverlay");
+    const confirmChoiceEmoji = document.getElementById("confirmChoiceEmoji");
+    const confirmChoiceText = document.getElementById("confirmChoiceText");
+    const confirmChoiceCancelBtn = document.getElementById("confirmChoiceCancelBtn");
+    const confirmChoiceOkBtn = document.getElementById("confirmChoiceOkBtn");
+
+    let pendingChoice = null; // "surprise" | "reveal"
+
+    function openConfirmChoice(type) {
+      pendingChoice = type;
+      if (type === "surprise") {
+        confirmChoiceEmoji.textContent = "🤫";
+        confirmChoiceText.textContent =
+          "Confermi che non vuoi sapere nulla della destinazione? L'app si bloccherà fino al 19 Gennaio alle ore 11:00!";
+      } else {
+        confirmChoiceEmoji.textContent = "🗺️";
+        confirmChoiceText.textContent =
+          "Confermi che vuoi sapere tutto e aprire subito l'itinerario completo con tutte le prenotazioni?";
+      }
+      confirmChoiceOverlay.style.display = "";
+      confirmChoiceOverlay.classList.remove("hidden");
+    }
+
+    choiceSurpriseBtn.addEventListener("click", () => openConfirmChoice("surprise"));
+    choiceRevealBtn.addEventListener("click", () => openConfirmChoice("reveal"));
+
+    confirmChoiceCancelBtn.addEventListener("click", () => {
+      pendingChoice = null;
+      confirmChoiceOverlay.classList.add("hidden");
+      confirmChoiceOverlay.style.display = "none";
+    });
+
+    confirmChoiceOkBtn.addEventListener("click", () => {
+      confirmChoiceOverlay.classList.add("hidden");
+      confirmChoiceOverlay.style.display = "none";
+
+      if (pendingChoice === "surprise") {
+        localStorage.setItem(AIRPORT_LOCK_KEY, "true");
+        localStorage.removeItem(UNLOCK_STORAGE_KEY);
+        activateAirportLock();
+      } else if (pendingChoice === "reveal") {
+        localStorage.removeItem(AIRPORT_LOCK_KEY);
+        localStorage.setItem(UNLOCK_STORAGE_KEY, "true");
+        activateTravelMode();
+      }
+    });
 
     // =========================================================================
     // LOGICA SLOT MACHINE (20 TENTATIVI, 4 PREMI PROGRAMMATI)
@@ -1565,7 +1792,7 @@
         label: "Viaggio!",
         badge: "JACKPOT FINALE • GIOCATA 20",
         title: "Brava Gnettixx! Hai vinto un viaggio!",
-        sub: "Premi OK per scoprire l'itinerario e tutte le prenotazioni!",
+        sub: "Dal 19 al 22 Gennaio 2027",
         isFinal: true
       }
     };
@@ -1685,8 +1912,7 @@
       reelEls.forEach(r => r.classList.remove("win-glow"));
 
       if (pendingFinal) {
-        localStorage.setItem(UNLOCK_STORAGE_KEY, "true");
-        activateTravelMode();
+        activateChoiceScreen();
       } else {
         spinBtn.disabled = false;
         slotStatus.textContent = "Premi GIRA per continuare!";
@@ -2268,7 +2494,15 @@
     // AVVIO APPLICAZIONE
     // =========================================================================
     window.addEventListener("load", () => {
-      if (localStorage.getItem(UNLOCK_STORAGE_KEY) === "true") {
+      if (localStorage.getItem(AIRPORT_LOCK_KEY) === "true") {
+        if (Date.now() >= AIRPORT_UNLOCK_TIME) {
+          localStorage.removeItem(AIRPORT_LOCK_KEY);
+          localStorage.setItem(UNLOCK_STORAGE_KEY, "true");
+          activateTravelMode();
+        } else {
+          activateAirportLock();
+        }
+      } else if (localStorage.getItem(UNLOCK_STORAGE_KEY) === "true") {
         activateTravelMode();
       }
     });
